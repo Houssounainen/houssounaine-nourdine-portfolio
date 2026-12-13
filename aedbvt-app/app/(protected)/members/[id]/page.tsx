@@ -6,6 +6,8 @@ import { MemberPhoto } from "@/components/member-photo";
 import { UiIcon } from "@/components/ui-icon";
 import { formatAriary, formatDate } from "@/lib/official-documents";
 import { setMemberPhoto, updateMember, updateMemberAccount } from "./actions";
+import { createMemberAccessLink, inviteMember } from "../actions";
+import { AccessLinkButton } from "@/components/access-link-button";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,7 @@ const ROLES: AppRole[] = ["admin", "bureau", "tresorier", "secretaire", "membre"
 type Due = { id: string; amount_due: number; paid_amount: number; waived_amount: number; status: string; membership_dues_cycles: { label: string; due_on: string | null } | { label: string; due_on: string | null }[] | null };
 
 /** Fiche membre complète : informations modifiables, compte, cotisations, reçus et postes. */
-export default async function MemberDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function MemberDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string; invite?: string }> }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const context = await getAccessContext("members_manage");
   if (!context.allowed) notFound();
@@ -49,7 +51,9 @@ export default async function MemberDetailPage({ params, searchParams }: { param
       <div className="header-actions"><Link className="button secondary" href={"/members/" + member.id + "/card"}><UiIcon name="shield"/>Carte de membre</Link><span className={"badge mg-status mg-status-" + member.status + (member.status === "active" ? " ok" : "")}>{STATUS_LABELS[member.status] || member.status}</span></div>
     </header>
 
-    {query.saved && <article className="panel"><span className="badge ok">Enregistré</span><p>{query.saved === "compte" ? "Le compte de connexion a été mis à jour." : "La fiche du membre a été mise à jour."}</p></article>}
+    {query.saved && <article className="panel"><span className="badge ok">{query.saved === "nouveau" ? "Membre ajouté" : "Enregistré"}</span><p>{query.saved === "nouveau" ? "La fiche est créée. Crée maintenant son lien d’invitation dans « Accès à l’application » et envoie-le-lui." : query.saved === "compte" ? "Le compte de connexion a été mis à jour." : "La fiche du membre a été mise à jour."}</p></article>}
+    {query.invite === "invited" && <article className="panel"><span className="badge ok">Invitation envoyée</span><p>Le membre a reçu un email pour créer son mot de passe.</p></article>}
+    {query.invite === "error" && <div className="error-box">L’email n’a pas pu être envoyé. Utilise plutôt « Copier le lien d’invitation » et envoie-le par WhatsApp ou SMS.</div>}
     {query.error && <div className="error-box">{query.error}</div>}
 
     <div className="member-file-summary">
@@ -81,7 +85,13 @@ export default async function MemberDetailPage({ params, searchParams }: { param
 
       <article className="panel form-stack">
         <div><span className="eyebrow">Accès</span><h2>Compte de connexion</h2></div>
-        {!account && <p className="muted">Ce membre n’a pas encore de compte. Ajoute son email puis utilise « Envoyer l’accès » dans la liste des membres.</p>}
+        {!member.account_activated_at && member.status === "active" && member.email && <div className={"member-access-invite" + (query.saved === "nouveau" ? " is-highlighted" : "")}>
+          <p>{member.invitation_sent_at ? "Invitation créée le " + formatDate(member.invitation_sent_at) + ". Le membre n’a pas encore choisi son mot de passe." : "Le membre n’a pas encore accès à l’application."} Crée un lien et envoie-le-lui (WhatsApp, SMS…) : il l’ouvre et choisit son mot de passe.</p>
+          <AccessLinkButton memberId={member.id} action={createMemberAccessLink} label={member.invitation_sent_at ? "Créer un nouveau lien" : "Copier le lien d’invitation"}/>
+          <form action={inviteMember}><input type="hidden" name="member_id" value={member.id}/><input type="hidden" name="return_to" value={"/members/" + member.id}/><button className="button ghost-link" type="submit"><UiIcon name="send"/>Envoyer plutôt par email</button></form>
+        </div>}
+        {!member.account_activated_at && (member.status !== "active" || !member.email) && <p className="muted">Pour inviter ce membre, {member.status !== "active" ? "passe son statut à « Actif »" : ""}{member.status !== "active" && !member.email ? " et " : ""}{!member.email ? "ajoute son adresse email (elle sert d’identifiant)" : ""} dans le formulaire ci-contre.</p>}
+        {member.account_activated_at && <p className="muted">Compte activé le {formatDate(member.account_activated_at)}. Le membre se connecte avec son email et son mot de passe.</p>}
         {account && !isAdmin && <p className="muted">Rôle : <b>{ROLE_LABELS[normalizeRole(account.role)]}</b>. Seul l’administrateur peut le modifier.</p>}
         {account && isAdmin && <form action={updateMemberAccount} className="form-stack">
           <input type="hidden" name="member_id" value={member.id}/>

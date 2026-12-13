@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { UiIcon } from "@/components/ui-icon";
+import { AccessLinkButton } from "@/components/access-link-button";
 
 export type MemberDirectoryRow={
   id:string;
@@ -24,11 +25,13 @@ export function MemberDirectory({
   members,
   avatars={},
   inviteAction,
+  linkAction,
 }:{
   members:MemberDirectoryRow[];
   /** Photo de profil par profile_id (facultatif). */
   avatars?:Record<string,string|null>;
   inviteAction:(formData:FormData)=>Promise<void>;
+  linkAction:(memberId:string)=>Promise<{link?:string;error?:string}>;
 }){
   const [query,setQuery]=useState("");
   const [village,setVillage]=useState("all");
@@ -89,10 +92,13 @@ export function MemberDirectory({
           <td><span className={"badge onboarding-"+(member.account_activated_at?"active":member.profile_id?"invited":"pending")}>{onboarding}</span></td>
           <td><span className={"badge mg-status mg-status-"+member.status+(member.status==="active"?" ok":"")}>{member.status}</span></td>
           <td>
-            {canInvite?<form action={inviteAction}>
-              <input type="hidden" name="member_id" value={member.id}/>
-              <button className="button secondary" type="submit">{member.profile_id?"Renvoyer":"Envoyer"} l’accès</button>
-            </form>:member.account_activated_at?<small className="muted">Compte actif</small>:<small className="muted">{member.email?"Active le membre":"Email requis"}</small>}
+            {canInvite?<div className="mg-access-actions">
+              <AccessLinkButton memberId={member.id} action={linkAction} label={member.profile_id?"Nouveau lien":"Copier le lien"} compact/>
+              <form action={inviteAction}>
+                <input type="hidden" name="member_id" value={member.id}/>
+                <button className="button ghost-link" type="submit" title="Envoyer l’invitation par email"><UiIcon name="send"/>{member.profile_id?"Renvoyer":"Par"} email</button>
+              </form>
+            </div>:member.account_activated_at?<small className="muted">Compte actif</small>:<Link className="mg-access-fix" href={"/members/"+member.id}>{member.email?"Activer le membre →":"Ajouter un email →"}</Link>}
           </td>
         </tr>;
       })}</tbody></table>

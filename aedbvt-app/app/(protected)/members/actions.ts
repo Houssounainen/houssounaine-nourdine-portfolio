@@ -46,8 +46,14 @@ export async function addMember(formData: FormData) {
     fail("L’ajout du membre a échoué. Vérifie les informations puis réessaie.");
   }
 
+  const access=String(formData.get("access")||"link");
   let invite="skipped";
-  if(member.status==="active"&&member.email){
+  if(access==="link"){
+    revalidatePath("/members");
+    revalidatePath("/dashboard");
+    redirect("/members/"+member.id+"?saved=nouveau");
+  }
+  if(access==="email"&&member.status==="active"&&member.email){
     const result=await provisionMemberAccount({
       memberId:member.id,
       email:member.email,
@@ -85,5 +91,25 @@ export async function inviteMember(formData:FormData){
   },{resend:true});
 
   revalidatePath("/members");
-  redirect("/members?invite="+encodeURIComponent(result.ok?result.state:"error"));
+  const back=String(formData.get("return_to")||"");
+  const target=back.startsWith("/members/")&&!back.includes("?")?back:"/members";
+  redirect(target+"?invite="+encodeURIComponent(result.ok?result.state:"error"));
+}
+
+/** Crée un lien d’accès à usage unique, sans envoyer d’email, que l’administration transmet elle-même au membre. */
+export async function createMemberAccessLink(memberId:string):Promise<{link?:string;error?:string}>{
+  const {allowed,supabase}=await getAccessContext("members_manage");
+  if(!allowed) return {error:"Accès administrateur requis."};
+  const {data:member}=await supabase.from("members").select("id,full_name,email,status").eq("id",memberId).maybeSingle();
+  if(!member) return {error:"Membre introuvable."};
+  if(member.status!=="active") return {error:"Passe d’abord le membre en statut « Actif »."};
+  if(!member.email) return {error:"Ajoute une adresse email sur la fiche : elle sert d’identifiant de connexion."};
+  const result=await provisionMemberAccount({memberId:member.id,email:member.email,fullName:member.full_name},{deliver:"link"});
+  revalidatePath("/members");
+  if(!result.ok||!result.link){
+    if(result.state==="config") return {error:"La création de lien n’est pas disponible sur cette version : la clé serveur Supabase n’y est pas configurée."};
+    if(result.state==="linked") return {error:"Ce membre a déjà créé son mot de passe : il peut se connecter directement."};
+    return {error:result.error||"Le lien n’a pas pu être créé."};
+  }
+  return {link:result.link};
 }

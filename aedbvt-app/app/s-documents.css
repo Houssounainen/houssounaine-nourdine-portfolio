@@ -163,3 +163,19 @@
   .card-print-sheet .id-card { width: 85.6mm; max-width: none; box-shadow: none; outline: .2mm dashed #9ca3af; outline-offset: 1.5mm; }
   .card-print-note { display: none; }
 }
+
+/* ———— Invitation par lien ———— */
+.access-link { display: grid; gap: 8px; }
+.access-link .button { gap: 6px; }
+.access-link-result { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-muted); }
+.access-link-result input { width: 100%; min-height: 36px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: 12px var(--mono); }
+.access-link-result > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.access-link-result small { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.access-link.is-compact .button { min-height: 32px; padding: 5px 9px; font-size: 12px; }
+.access-link.is-compact .access-link-result { width: min(320px, 70vw); }
+.mg-access-actions { display: grid; gap: 4px; justify-items: start; }
+.ghost-link { min-height: 30px; padding: 4px 6px; border: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 600; gap: 5px; box-shadow: none; }
+.mg-access-fix { color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.member-access-invite { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--bg-muted); }
+.member-access-invite p { margin: 0; font-size: 13px; }
+.member-access-invite.is-highlighted { outline: 2px solid var(--accent); outline-offset: 2px; }
