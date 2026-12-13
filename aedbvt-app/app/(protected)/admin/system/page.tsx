@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isPushConfigured } from "@/lib/push";
 import { isEmailConfigured } from "@/lib/email-notifications";
 import { PageIcon } from "@/components/manage/page-icon";
+import { VapidKeyGenerator } from "@/components/vapid-key-generator";
 
 function Check({ok,label,detail}:{ok:boolean;label:string;detail?:string}){
   return <div className="system-check"><span className={"system-check-dot "+(ok?"ok":"warn")} aria-hidden="true"/><div><b>{label}</b>{detail&&<small>{detail}</small>}</div><strong>{ok?"OK":"À configurer"}</strong></div>;
@@ -58,6 +59,12 @@ export default async function SystemPage(){
         <div className="system-links"><a href="/manifest.webmanifest" target="_blank">Manifest PWA ↗</a><a href="/sw.js" target="_blank">Service worker ↗</a><a href="/.well-known/assetlinks.json" target="_blank">Asset Links ↗</a></div>
       </article>
     </div>
+
+    <article className="panel system-checks" id="push">
+      <div><span className="eyebrow">Notifications</span><h2>Clés des notifications push</h2>
+        <p className="muted" style={{margin:"4px 0 0"}}>{isPushConfigured()?"Les notifications push sont actives. Créer de nouvelles clés obligerait chaque membre à réactiver ses alertes.":"Crée les deux clés ici. Elles sont fabriquées sur cet appareil et ne passent par aucun serveur."}</p></div>
+      {!isPushConfigured()&&<VapidKeyGenerator/>}
+    </article>
 
     <article className="panel system-checks">
       <div><span className="eyebrow">Institutionnel</span><h2>Paramètres essentiels</h2></div>
