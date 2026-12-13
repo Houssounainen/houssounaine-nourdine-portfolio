@@ -6,6 +6,8 @@ type ProvisionResult={
   state:"invited"|"linked"|"skipped"|"config"|"error";
   userId?:string;
   error?:string;
+  /** Lien d’accès à transmettre soi-même (mode « link ») : aucun email n’est envoyé. */
+  link?:string;
 };
 
 function appOrigin(){
@@ -33,6 +35,19 @@ async function findAuthUserByEmail(email:string){
   return null;
 }
 
+/** Crée un lien d’accès (création ou changement du mot de passe) sans envoyer d’email. */
+async function generateAccessLink(email:string,type:"invite"|"recovery",data?:Record<string,unknown>){
+  const admin=createAdminClient();
+  const redirectTo=inviteRedirect();
+  if(!admin||!redirectTo) return {ok:false as const,error:"Configuration d’invitation incomplète."};
+  const {data:result,error}=type==="invite"
+    ? await admin.auth.admin.generateLink({type:"invite",email,options:{redirectTo,data}})
+    : await admin.auth.admin.generateLink({type:"recovery",email,options:{redirectTo}});
+  const link=result?.properties?.action_link;
+  if(error||!link) return {ok:false as const,error:error?.message||"Le lien n’a pas pu être créé."};
+  return {ok:true as const,link,user:result.user};
+}
+
 async function sendAccessEmail(email:string){
   const admin=createAdminClient();
   const redirectTo=inviteRedirect();
@@ -48,8 +63,9 @@ export async function provisionMemberAccount(
     email:string|null|undefined;
     fullName:string;
   },
-  options:{resend?:boolean}={}
+  options:{resend?:boolean;deliver?:"email"|"link"}={}
 ):Promise<ProvisionResult>{
+  const byLink=options.deliver==="link";
   const email=(input.email||"").trim().toLowerCase();
   if(!email) return {ok:true,state:"skipped"};
 
@@ -66,6 +82,12 @@ export async function provisionMemberAccount(
   if(memberError||!member) return {ok:false,state:"error",error:"Membre introuvable."};
 
   if(member.profile_id){
+    if(byLink){
+      const generated=await generateAccessLink(email,"recovery");
+      if(!generated.ok) return {ok:false,state:"error",userId:member.profile_id,error:generated.error};
+      await admin.from("members").update({invitation_sent_at:new Date().toISOString()}).eq("id",input.memberId);
+      return {ok:true,state:"invited",userId:member.profile_id,link:generated.link};
+    }
     if(options.resend||!member.account_activated_at){
       const sent=await sendAccessEmail(email);
       if(!sent.ok) return {ok:false,state:"error",userId:member.profile_id,error:sent.error};
@@ -78,6 +100,15 @@ export async function provisionMemberAccount(
   let authUser=await findAuthUserByEmail(email);
   let invited=false;
   let applicantPasswordAccount=false;
+  let link:string|undefined;
+
+  if(!authUser&&byLink){
+    const generated=await generateAccessLink(email,"invite",{full_name:input.fullName,member_id:input.memberId});
+    if(!generated.ok||!generated.user) return {ok:false,state:"error",error:generated.ok?"Le compte n’a pas pu être créé.":generated.error};
+    authUser=generated.user;
+    link=generated.link;
+    invited=true;
+  }
 
   if(!authUser){
     const {data,error}=await admin.auth.admin.inviteUserByEmail(email,{
@@ -134,6 +165,16 @@ export async function provisionMemberAccount(
 
   if(applicantPasswordAccount){
     return {ok:true,state:"linked",userId:authUser.id};
+  }
+
+  if(byLink){
+    if(!link){
+      const generated=await generateAccessLink(email,"recovery");
+      if(!generated.ok) return {ok:false,state:"error",userId:authUser.id,error:generated.error};
+      link=generated.link;
+    }
+    await admin.from("members").update({invitation_sent_at:new Date().toISOString()}).eq("id",input.memberId);
+    return {ok:true,state:"invited",userId:authUser.id,link};
   }
 
   if(!invited){

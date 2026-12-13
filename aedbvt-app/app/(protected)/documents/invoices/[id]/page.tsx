@@ -45,7 +45,8 @@ export default async function InvoiceDetailPage({params}:{params:Promise<{id:str
         <article className="panel">
           <span className="eyebrow">Actions</span><h2>Facture</h2>
           <div className="tool-stack">
-            <a className="button secondary" href={"/api/documents/invoices/"+invoice.id}>Télécharger PDF</a>
+            <Link className="button primary" href={"/documents/invoices/"+invoice.id+"/print"}>Version officielle A4 (imprimer)</Link>
+            <a className="button secondary" href={"/api/documents/invoices/"+invoice.id}>PDF simple</a>
             {invoice.quote_id&&<Link className="button secondary" href={"/documents/quotes/"+invoice.quote_id}>Voir le devis source</Link>}
             {invoice.status!=="paid"&&invoice.status!=="cancelled"&&<form action={cancelInvoice}><input type="hidden" name="invoice_id" value={invoice.id}/><button className="button danger-button">Annuler la facture</button></form>}
           </div>

@@ -40,7 +40,8 @@ export default async function QuoteDetailPage({params}:{params:Promise<{id:strin
         <article className="panel">
           <span className="eyebrow">Actions</span><h2>Devis</h2>
           <div className="tool-stack">
-            <a className="button secondary" href={"/api/documents/quotes/"+quote.id}>Télécharger PDF</a>
+            <Link className="button primary" href={"/documents/quotes/"+quote.id+"/print"}>Version officielle A4 (imprimer)</Link>
+            <a className="button secondary" href={"/api/documents/quotes/"+quote.id}>PDF simple</a>
             {quote.status==="draft"&&<form action={updateQuoteStatus}><input type="hidden" name="quote_id" value={quote.id}/><input type="hidden" name="status" value="issued"/><button className="button primary">Marquer envoyé</button></form>}
             {quote.status!=="cancelled"&&quote.status!=="accepted"&&<form action={updateQuoteStatus}><input type="hidden" name="quote_id" value={quote.id}/><input type="hidden" name="status" value="cancelled"/><button className="button danger-button">Annuler le devis</button></form>}
           </div>
