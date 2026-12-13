@@ -7,7 +7,8 @@ import { EventTicket } from "@/components/agenda/event-ticket";
 import { relativeTime, isMissingTable } from "@/lib/format";
 import { getPeople } from "@/lib/people";
 import { routeColor } from "@/lib/navigation";
-import { ROLE_LABELS, normalizeRole } from "@/lib/access";
+import { ROLE_LABELS, normalizeRole, can } from "@/lib/access";
+import { AdminSearchBar } from "@/components/admin-search-bar";
 
 const TZ="Indian/Antananarivo";
 
@@ -134,6 +135,7 @@ export default async function DashboardPage() {
             {contentManager&&<Link className="hm-glass-btn is-solid" href="/content?new=1"><UiIcon name="plus"/>Publier</Link>}
           </div>
         </div>
+        {can(role,"staff")&&<AdminSearchBar/>}
         <div className={"hm-due"+(nextDue?" is-due":"")}>
           {nextDue?<>
             <span className="icon-tile solid lg" style={{"--tile":"#f7b500"} as React.CSSProperties}><UiIcon name="wallet"/></span>

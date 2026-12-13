@@ -29,7 +29,7 @@ export default async function InstitutionalSettingsPage(){
     <header className="page-header"><div><PageIcon href="/admin"/><h1>Paramètres</h1></div><Link className="button secondary" href="/admin">← Administration</Link></header>
 
     <form action={updateInstitutionalSettings} className="settings-form">
-      <article className="panel form-stack">
+      <article className="panel form-stack" id="identite">
         <div><span className="eyebrow">Identité</span><h2>Association</h2></div>
         <label>Nom officiel<input name="association_name" defaultValue={value("association_name","Association des Étudiants de Darsalama et Bandrani-Vouani à Tuléar")} required/></label>
         <label>Nom court<input name="association_short_name" defaultValue={value("association_short_name","AEDBVT")} required/></label>
@@ -37,7 +37,7 @@ export default async function InstitutionalSettingsPage(){
         <label>Adresse officielle<textarea name="official_address" rows={3} defaultValue={value("official_address")}/></label>
       </article>
 
-      <article className="panel form-stack">
+      <article className="panel form-stack" id="contacts">
         <div><span className="eyebrow">Contacts</span><h2>Coordonnées</h2></div>
         <label>Email général<input type="email" name="contact_email" defaultValue={value("contact_email")}/></label>
         <label>Email support<input type="email" name="support_email" defaultValue={value("support_email")}/></label>
@@ -45,7 +45,7 @@ export default async function InstitutionalSettingsPage(){
         <label>Téléphone<input name="contact_phone" defaultValue={value("contact_phone")}/></label>
       </article>
 
-      <article className="panel form-stack">
+      <article className="panel form-stack" id="application">
         <div><span className="eyebrow">Application</span><h2>Affichage & cotisation</h2></div>
         <label>Administrateur affiché<input name="administrator_display_name" defaultValue={value("administrator_display_name","Houssounaine Nourdine")}/></label>
         <label>Cotisation annuelle par défaut (Ar)<input type="number" min="1" name="annual_dues_ariary" defaultValue={Number(value("annual_dues_ariary","30000"))}/></label>
