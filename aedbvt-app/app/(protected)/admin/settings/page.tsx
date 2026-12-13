@@ -4,12 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { updateInstitutionalSettings } from "./actions";
 import { PageIcon } from "@/components/manage/page-icon";
+import { isEmailConfigured } from "@/lib/email-notifications";
 
 const keys=[
   "association_name","association_short_name","association_city","association_country",
   "contact_email","contact_phone","official_address","support_email","privacy_email",
   "homepage_message","legal_status_note","administrator_display_name","annual_dues_ariary",
-  "mobile_money_mvola","mobile_money_orange","mobile_money_airtel","mobile_money_holder","mobile_money_instructions",
+  "mobile_money_mvola","mobile_money_orange","mobile_money_airtel","mobile_money_holder","mobile_money_instructions","email_notifications_enabled",
 ];
 
 export default async function InstitutionalSettingsPage(){
@@ -57,6 +58,12 @@ export default async function InstitutionalSettingsPage(){
         <div className="form-two"><label>Numéro MVola<input name="mobile_money_mvola" type="tel" placeholder="034 00 000 00" defaultValue={value("mobile_money_mvola")}/></label><label>Numéro Orange Money<input name="mobile_money_orange" type="tel" placeholder="032 00 000 00" defaultValue={value("mobile_money_orange")}/></label></div>
         <div className="form-two"><label>Numéro Airtel Money<input name="mobile_money_airtel" type="tel" placeholder="033 00 000 00" defaultValue={value("mobile_money_airtel")}/></label><label>Nom du bénéficiaire affiché<input name="mobile_money_holder" placeholder="AEDBVT · Trésorerie" defaultValue={value("mobile_money_holder")}/></label></div>
         <label>Consignes complémentaires (facultatif)<textarea name="mobile_money_instructions" rows={2} placeholder="Ex. Indiquez la référence AED-… dans le motif du transfert." defaultValue={value("mobile_money_instructions")}/></label>
+      </article>
+
+      <article className="panel form-stack" id="emails">
+        <div><h2>Notifications par e-mail</h2><p className="muted" style={{margin:"4px 0 0"}}>Envoie aussi les annonces, les nouveaux articles et l’alerte des messages privés aux membres qui ont un e-mail sur leur fiche. Chaque membre peut se désinscrire dans ses réglages. Formule gratuite : 100 e-mails par jour au maximum.</p></div>
+        <label className="settings-check"><input type="checkbox" name="email_notifications_enabled" defaultChecked={value("email_notifications_enabled")==="true"} disabled={!isEmailConfigured()}/> Envoyer aussi par e-mail</label>
+        {!isEmailConfigured()&&<p className="muted" style={{margin:0}}>Indisponible tant que les variables RESEND_API_KEY et AEDBVT_EMAIL_FROM ne sont pas ajoutées dans Vercel. Aucun e-mail ne part pour l’instant.</p>}
       </article>
 
       <div className="settings-save-bar"><p>Les informations publiques sont réutilisées par l’accueil, le support et les pages institutionnelles.</p><button className="button primary">Enregistrer les paramètres</button></div>

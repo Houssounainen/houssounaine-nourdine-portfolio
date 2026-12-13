@@ -97,6 +97,7 @@ export function navigationForRole(role:string|null|undefined):[string,string][]{
     ["/notifications","Notifications"],
     ["/news","Actualités"],
     ["/agenda","Agenda"],
+    ["/messages","Messages"],
     ["/chat","Discussion"],
     ["/community","Communauté"],
     ["/people","Annuaire"],

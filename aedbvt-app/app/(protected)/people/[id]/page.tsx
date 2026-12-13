@@ -8,6 +8,7 @@ import { Avatar } from "@/components/avatar";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { Tabs } from "@/components/sheet";
 import { UiIcon } from "@/components/ui-icon";
+import { startConversation } from "@/app/(protected)/messages/actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Profil" };
@@ -86,7 +87,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         <div className="soc-profile-actions">
           {isMe
             ? <Link className="button secondary" href="/me"><UiIcon name="pencil"/>Modifier mon profil</Link>
-            : <Link className="button primary" href="/chat"><UiIcon name="chat"/>Écrire dans la discussion</Link>}
+            : <form action={startConversation}><input type="hidden" name="profile_id" value={person.id}/><button className="button primary"><UiIcon name="mail"/>Envoyer un message</button></form>}
         </div>
       </div>
       <div className="soc-profile-id">

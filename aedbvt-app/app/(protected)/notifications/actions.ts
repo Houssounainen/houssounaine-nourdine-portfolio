@@ -8,7 +8,7 @@ export async function updateNotificationPreferences(formData:FormData){
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) return;
 
-  await supabase.from("notification_preferences").upsert({
+  const base={
     profile_id:user.id,
     announcements:formData.get("announcements")==="on",
     agenda:formData.get("agenda")==="on",
@@ -16,7 +16,17 @@ export async function updateNotificationPreferences(formData:FormData){
     administration:formData.get("administration")==="on",
     cases:formData.get("cases")==="on",
     updated_at:new Date().toISOString(),
+  };
+  const {error}=await supabase.from("notification_preferences").upsert({
+    ...base,
+    messages:formData.get("messages")==="on",
+    community:formData.get("community")==="on",
+    email:formData.get("email")==="on",
   },{onConflict:"profile_id"});
+  // Tant que la migration 029 n’est pas appliquée, on enregistre les anciennes préférences seules.
+  if(error&&["PGRST204","42703"].includes(error.code||"")){
+    await supabase.from("notification_preferences").upsert(base,{onConflict:"profile_id"});
+  }
 
   revalidatePath("/notifications");
 }
