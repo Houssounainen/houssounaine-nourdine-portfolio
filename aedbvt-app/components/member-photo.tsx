@@ -9,7 +9,7 @@ import { toast } from "@/components/toaster";
 import { cropSquare, uploadAvatar } from "@/lib/square-image";
 
 /** Photo d’identité de la carte : recadrée en carré, compressée, stockée dans un espace privé. */
-export function MemberPhoto({ url, name, editable = true, syncAvatar = true }: { url: string | null; name: string; editable?: boolean; syncAvatar?: boolean }) {
+export function MemberPhoto({ url, name, editable = true, syncAvatar = true, saveAction }: { url: string | null; name: string; editable?: boolean; syncAvatar?: boolean; /** Enregistre la photo sur une autre fiche que la sienne (administration). Renvoie un message d’erreur ou null. */ saveAction?: (path: string) => Promise<string | null> }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -23,8 +23,13 @@ export function MemberPhoto({ url, name, editable = true, syncAvatar = true }: {
       setPreview(URL.createObjectURL(file));
       const square = await cropSquare(file);
       const { path } = await uploadImage(square, { bucket: "identity-photos", folder: "card", maxSize: 720 });
-      const { error: rpcError } = await createClient().rpc("set_my_member_photo", { p_path: path });
-      if (rpcError) throw new Error("La photo n’a pas pu être associée à votre fiche.");
+      if (saveAction) {
+        const failure = await saveAction(path);
+        if (failure) throw new Error(failure);
+      } else {
+        const { error: rpcError } = await createClient().rpc("set_my_member_photo", { p_path: path });
+        if (rpcError) throw new Error("La photo n’a pas pu être associée à votre fiche.");
+      }
       // La même photo devient la photo de profil visible dans la discussion, le fil, le marché…
       if (syncAvatar) await uploadAvatar(file).catch(() => undefined);
       toast("Photo enregistrée");

@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { MemberCardActions } from "@/components/member-card-actions";
+import { MemberIdCard } from "@/components/member-id-card";
+import { getMemberCardData, type MemberCardMember } from "@/lib/member-card";
+import { getPublicSettings } from "@/lib/public-settings";
+import { getSignatories } from "@/lib/official-documents";
 import { MemberPhoto } from "@/components/member-photo";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { UiIcon } from "@/components/ui-icon";
@@ -84,10 +87,12 @@ export default async function MySpacePage() {
   const due=currentDue?Number(currentDue.balance||0):0;
   const dueProgress=effectiveDue>0?Math.min(100,Math.round(paid/effectiveDue*100)):100;
   const dueLabels:Record<string,string>={due:"À régler",partial:"Paiement partiel",paid:"À jour",overdue:"En retard",exempt:"Exonéré"};
-  const appUrl=(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/,"");
-  const verificationUrl=appUrl+"/verify/member/"+member.verification_token;
-  const photoUrl=member.photo_path?(await supabase.storage.from("identity-photos").createSignedUrl(member.photo_path,3600)).data?.signedUrl||null:null;
-  const qr=await QRCode.toDataURL(verificationUrl,{width:220,margin:1,errorCorrectionLevel:"M"});
+  const [cardData, settings, [president]] = await Promise.all([
+    getMemberCardData(supabase, member as MemberCardMember),
+    getPublicSettings(),
+    getSignatories(supabase, [{ slug: "president", title: "Le Président" }]),
+  ]);
+  const verificationUrl = cardData.verificationUrl;
 
   return (
     <section className="page my-space">
@@ -99,14 +104,7 @@ export default async function MySpacePage() {
       <h2 className="soc-me-section no-print"><UiIcon name="shield"/>Ma carte de membre</h2>
 
       <div className="member-hero" id="carte">
-        <article className="member-card printable-card">
-          <div className="member-card-top"><Image src="/aedbvt-logo.webp" alt="AEDBVT" width={64} height={64}/><div><span>CARTE DE MEMBRE</span><b>AEDBVT</b></div></div>
-          <div className="member-card-body">
-            <MemberPhoto url={photoUrl} name={member.full_name}/><div><small>Nom complet</small><h2>{member.full_name}</h2><small>Numéro</small><strong>{member.member_number}</strong><div className="card-meta"><span>{member.village || "Village non renseigné"}</span><span>{member.program || "Filière non renseignée"}</span><span>{member.study_level || "Niveau non renseigné"}</span></div></div>
-            <div className="qr-wrap"><img src={qr} alt="QR code de vérification de la carte membre"/><small>Scanner pour vérifier</small></div>
-          </div>
-          <div className="member-card-foot"><span>Adhésion : {member.joined_at ? new Date(member.joined_at).toLocaleDateString("fr-FR") : "—"}</span><span>Statut : {member.status === "active" ? "ACTIF" : member.status.toUpperCase()}</span></div>
-        </article>
+        <MemberIdCard data={cardData} associationName={settings.association_name} shortName={settings.association_short_name} contact={[settings.contact_phone, settings.contact_email, settings.association_city].filter(Boolean).join(" · ")} presidentName={president.name} photo={<MemberPhoto url={cardData.photoUrl} name={member.full_name}/>}/>
         <div className="member-side">
           <MemberCardActions verificationUrl={verificationUrl}/>
           <div className="dues-card panel">
@@ -141,7 +139,7 @@ export default async function MySpacePage() {
         <article className="panel" id="recus">
           <div className="panel-head"><div><span className="eyebrow">Finances personnelles</span><h2>Mes reçus</h2></div><span>{payments?.length||0}</span></div>
           <div className="receipt-list">
-            {(payments||[]).map((p)=><div key={p.id}><span><b>{p.receipt_number||"Reçu"}</b><small>{new Date(p.paid_at||Date.now()).toLocaleDateString("fr-FR")} · {p.method}</small></span><strong>{Number(p.amount).toLocaleString("fr-FR")} Ar</strong><a className="button secondary" href={"/api/receipts/"+p.id}>PDF</a></div>)}
+            {(payments||[]).map((p)=><div key={p.id}><span><b>{p.receipt_number||"Reçu"}</b><small>{new Date(p.paid_at||Date.now()).toLocaleDateString("fr-FR")} · {p.method}</small></span><strong>{Number(p.amount).toLocaleString("fr-FR")} Ar</strong><Link className="button secondary" href={"/receipts/"+p.id}>Reçu A4</Link></div>)}
             {!payments?.length&&<p>Aucun paiement confirmé pour le moment.</p>}
           </div>
         </article>

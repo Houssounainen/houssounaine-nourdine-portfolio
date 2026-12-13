@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { UiIcon } from "@/components/ui-icon";
 
@@ -80,7 +81,7 @@ export function MemberDirectory({
         const onboarding=member.account_activated_at?"Activé":member.profile_id?"Invité":"À inviter";
         const canInvite=member.status==="active"&&Boolean(member.email)&&!member.account_activated_at;
         return <tr key={member.id}>
-          <td><span className="mg-person"><Avatar name={member.full_name} url={member.profile_id?avatars[member.profile_id]:null} size={36}/><span><b>{member.full_name||"Sans nom"}</b>{member.email&&<small className="member-email">{member.email}</small>}</span></span></td>
+          <td><span className="mg-person"><Avatar name={member.full_name} url={member.profile_id?avatars[member.profile_id]:null} size={36}/><span><Link className="mg-person-link" href={"/members/"+member.id}><b>{member.full_name||"Sans nom"}</b></Link>{member.email&&<small className="member-email">{member.email}</small>}</span></span></td>
           <td><span className="mg-mono">{member.member_number||"—"}</span></td>
           <td>{member.village||"—"}</td>
           <td>{[member.program,member.study_level].filter(Boolean).join(" · ")||"—"}</td>

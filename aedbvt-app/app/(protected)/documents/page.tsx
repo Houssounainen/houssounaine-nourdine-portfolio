@@ -82,7 +82,7 @@ export default async function DocumentsPage() {
         <div className="row-end">
           <strong>{fmt(Number(q.total||0))}</strong>
           <span className={"badge"+(statusClass[q.status]||"")}>{quoteStatus[q.status]||q.status}</span>
-          <a className="button secondary" href={"/api/documents/quotes/"+q.id}><UiIcon name="download"/>PDF</a>
+          <Link className="button secondary" href={"/documents/quotes/"+q.id+"/print"}><UiIcon name="document"/>A4</Link><a className="button secondary" href={"/api/documents/quotes/"+q.id}><UiIcon name="download"/>PDF</a>
         </div>
       </div>,
     }))}
@@ -108,7 +108,7 @@ export default async function DocumentsPage() {
             <strong>{fmt(Number(i.total||0))}</strong>
             {late&&<span className="badge overdue">Échue</span>}
             <span className={"badge"+(statusClass[derived]||"")}>{invoiceStatus[derived]||derived}</span>
-            <a className="button secondary" href={"/api/documents/invoices/"+i.id}><UiIcon name="download"/>PDF</a>
+            <Link className="button secondary" href={"/documents/invoices/"+i.id+"/print"}><UiIcon name="document"/>A4</Link><a className="button secondary" href={"/api/documents/invoices/"+i.id}><UiIcon name="download"/>PDF</a>
           </div>
         </div>,
       };
@@ -121,7 +121,7 @@ export default async function DocumentsPage() {
       {(memberPayments||[]).map((p:any)=>{const member=Array.isArray(p.members)?p.members[0]:p.members;return <div className="list-row is-static stack-sm" key={p.id}>
         <span className="row-icon"><UiIcon name="user"/></span>
         <div><b>{p.receipt_number||"Reçu"}</b><small>{member?.full_name||"Membre"}{p.paid_at?" · "+day(p.paid_at):""}</small></div>
-        <div className="row-end"><strong>{fmt(Number(p.amount))}</strong><a className="button secondary" href={"/api/receipts/"+p.id}><UiIcon name="download"/>PDF</a></div>
+        <div className="row-end"><strong>{fmt(Number(p.amount))}</strong><Link className="button secondary" href={"/receipts/"+p.id}><UiIcon name="receipt"/>Reçu A4</Link><a className="button secondary" href={"/api/receipts/"+p.id}><UiIcon name="download"/>PDF</a></div>
       </div>;})}
       {!memberPayments?.length&&<div className="empty-state mg-empty-auto">Aucun reçu de cotisation.</div>}
     </div>

@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getAccessContext } from "@/lib/server-access";
+import { can, normalizeRole, ROLE_LABELS, type AppRole } from "@/lib/access";
+import { MemberPhoto } from "@/components/member-photo";
+import { UiIcon } from "@/components/ui-icon";
+import { formatAriary, formatDate } from "@/lib/official-documents";
+import { setMemberPhoto, updateMember, updateMemberAccount } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+const STATUS_LABELS: Record<string, string> = { active: "Actif", pending: "En attente", inactive: "Inactif" };
+const DUE_LABELS: Record<string, string> = { due: "À régler", partial: "Partielle", paid: "Réglée", exempt: "Exonérée", overdue: "En retard" };
+const ROLES: AppRole[] = ["admin", "bureau", "tresorier", "secretaire", "membre"];
+
+type Due = { id: string; amount_due: number; paid_amount: number; waived_amount: number; status: string; membership_dues_cycles: { label: string; due_on: string | null } | { label: string; due_on: string | null }[] | null };
+
+/** Fiche membre complète : informations modifiables, compte, cotisations, reçus et postes. */
+export default async function MemberDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const context = await getAccessContext("members_manage");
+  if (!context.allowed) notFound();
+  const { supabase, role, user } = context;
+
+  const { data: member } = await supabase.from("members")
+    .select("id,member_number,full_name,village,program,study_level,phone,email,status,joined_at,photo_path,profile_id,invitation_sent_at,account_activated_at")
+    .eq("id", id).maybeSingle();
+  if (!member) notFound();
+
+  const [{ data: account }, { data: dues }, { data: payments }, { data: positions }, photo] = await Promise.all([
+    member.profile_id ? supabase.from("profiles").select("id,role,active,avatar_url").eq("id", member.profile_id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("member_dues").select("id,amount_due,paid_amount,waived_amount,status,membership_dues_cycles(label,due_on)").eq("member_id", id).order("created_at", { ascending: false }),
+    can(role, "finance_manage")
+      ? supabase.from("payments").select("id,amount,method,receipt_number,paid_at,status").eq("member_id", id).order("paid_at", { ascending: false })
+      : Promise.resolve({ data: [] as { id: string; amount: number; method: string | null; receipt_number: string | null; paid_at: string | null; status: string }[] }),
+    supabase.from("organization_positions").select("slug,title").eq("member_id", id).order("sort_order"),
+    member.photo_path ? supabase.storage.from("identity-photos").createSignedUrl(member.photo_path, 3600) : Promise.resolve({ data: null }),
+  ]);
+
+  const isAdmin = can(role, "admin_manage");
+  const isSelf = member.profile_id === user?.id;
+  const savePhoto = setMemberPhoto.bind(null, member.id);
+  const totalPaid = (payments || []).filter(p => p.status === "confirmed").reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const totalDue = ((dues || []) as Due[]).reduce((sum, d) => sum + Math.max(0, Number(d.amount_due) - Number(d.paid_amount) - Number(d.waived_amount)), 0);
+
+  return <section className="page member-file">
+    <header className="page-header">
+      <div><Link className="back-link" href="/members">← Membres</Link><h1>{member.full_name}</h1><p>{member.member_number || "Sans numéro"} · {member.village || "Village non renseigné"}</p></div>
+      <div className="header-actions"><Link className="button secondary" href={"/members/" + member.id + "/card"}><UiIcon name="shield"/>Carte de membre</Link><span className={"badge mg-status mg-status-" + member.status + (member.status === "active" ? " ok" : "")}>{STATUS_LABELS[member.status] || member.status}</span></div>
+    </header>
+
+    {query.saved && <article className="panel"><span className="badge ok">Enregistré</span><p>{query.saved === "compte" ? "Le compte de connexion a été mis à jour." : "La fiche du membre a été mise à jour."}</p></article>}
+    {query.error && <div className="error-box">{query.error}</div>}
+
+    <div className="member-file-summary">
+      <article className="panel member-file-id">
+        <MemberPhoto url={photo.data?.signedUrl || null} name={member.full_name} syncAvatar={false} saveAction={savePhoto}/>
+        <dl>
+          <div><dt>Numéro</dt><dd>{member.member_number || "—"}</dd></div>
+          <div><dt>Adhésion</dt><dd>{formatDate(member.joined_at)}</dd></div>
+          <div><dt>Compte</dt><dd>{account ? (account.active ? ROLE_LABELS[normalizeRole(account.role)] : "Désactivé") : member.invitation_sent_at ? "Invité" : "Pas encore de compte"}</dd></div>
+          <div><dt>Postes</dt><dd>{positions?.length ? positions.map(p => <Link key={p.slug} href="/organization">{p.title}</Link>) : "—"}</dd></div>
+        </dl>
+      </article>
+      <Link className="panel member-file-stat" href="#cotisations"><small>Reste à régler</small><strong>{formatAriary(totalDue)}</strong><span>Voir les cotisations →</span></Link>
+      {can(role, "finance_manage") && <Link className="panel member-file-stat" href="#recus"><small>Total payé</small><strong>{formatAriary(totalPaid)}</strong><span>{payments?.length || 0} reçu{(payments?.length || 0) > 1 ? "s" : ""} →</span></Link>}
+      {account && <Link className="panel member-file-stat" href={"/people/" + account.id}><small>Profil public</small><strong><UiIcon name="eye"/></strong><span>Ouvrir le profil →</span></Link>}
+    </div>
+
+    <div className="content-grid">
+      <form action={updateMember} className="panel form-stack">
+        <input type="hidden" name="member_id" value={member.id}/>
+        <div><span className="eyebrow">Fiche</span><h2>Modifier les informations</h2></div>
+        <label>Nom complet<input name="full_name" defaultValue={member.full_name} required/></label>
+        <div className="form-two"><label>N° membre<input name="member_number" defaultValue={member.member_number || ""}/></label><label>Village<select name="village" defaultValue={member.village || "Darsalama"}><option>Darsalama</option><option>Bandrani-Vouani</option></select></label></div>
+        <div className="form-two"><label>Filière<input name="program" defaultValue={member.program || ""}/></label><label>Niveau<input name="study_level" defaultValue={member.study_level || ""}/></label></div>
+        <div className="form-two"><label>Téléphone<input name="phone" type="tel" defaultValue={member.phone || ""}/></label><label>Email<input name="email" type="email" defaultValue={member.email || ""}/></label></div>
+        <div className="form-two"><label>Statut<select name="status" defaultValue={member.status}><option value="active">Actif</option><option value="pending">En attente</option><option value="inactive">Inactif</option></select></label><label>Date d’adhésion<input name="joined_at" type="date" defaultValue={member.joined_at || ""}/></label></div>
+        <button className="button primary" type="submit">Enregistrer les modifications</button>
+      </form>
+
+      <article className="panel form-stack">
+        <div><span className="eyebrow">Accès</span><h2>Compte de connexion</h2></div>
+        {!account && <p className="muted">Ce membre n’a pas encore de compte. Ajoute son email puis utilise « Envoyer l’accès » dans la liste des membres.</p>}
+        {account && !isAdmin && <p className="muted">Rôle : <b>{ROLE_LABELS[normalizeRole(account.role)]}</b>. Seul l’administrateur peut le modifier.</p>}
+        {account && isAdmin && <form action={updateMemberAccount} className="form-stack">
+          <input type="hidden" name="member_id" value={member.id}/>
+          <label>Rôle dans l’application<select name="role" defaultValue={normalizeRole(account.role)} disabled={isSelf}>{ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select></label>
+          <label>État du compte<select name="active" defaultValue={account.active ? "true" : "false"} disabled={isSelf}><option value="true">Actif</option><option value="false">Désactivé</option></select></label>
+          {isSelf ? <p className="muted">C’est ton propre compte : ton rôle d’administrateur est protégé.</p> : <button className="button secondary" type="submit">Mettre à jour le compte</button>}
+        </form>}
+      </article>
+    </div>
+
+    <article className="panel" id="cotisations">
+      <div className="panel-head"><div><span className="eyebrow">Cotisations</span><h2>Suivi des cotisations</h2></div><Link className="button secondary" href="/finance/dues">Gérer les cotisations</Link></div>
+      <div className="doc-list">
+        {((dues || []) as Due[]).map(due => {
+          const cycle = Array.isArray(due.membership_dues_cycles) ? due.membership_dues_cycles[0] : due.membership_dues_cycles;
+          const rest = Math.max(0, Number(due.amount_due) - Number(due.paid_amount) - Number(due.waived_amount));
+          return <div key={due.id}><span><small>{cycle?.due_on ? "Échéance " + formatDate(cycle.due_on) : "Sans échéance"}</small><b>{cycle?.label || "Cotisation"}</b><em>{DUE_LABELS[due.status] || due.status}{rest > 0 ? " · reste " + formatAriary(rest) : ""}</em></span><strong>{formatAriary(Number(due.amount_due))}</strong></div>;
+        })}
+        {!dues?.length && <p>Aucune cotisation enregistrée pour ce membre.</p>}
+      </div>
+    </article>
+
+    {can(role, "finance_manage") && <article className="panel" id="recus">
+      <div className="panel-head"><div><span className="eyebrow">Paiements</span><h2>Reçus du membre</h2></div><strong>{formatAriary(totalPaid)}</strong></div>
+      <div className="doc-list">
+        {(payments || []).map(p => <div key={p.id}><span><small>{formatDate(p.paid_at)} · {p.method || "—"}</small><b>{p.receipt_number || "Reçu"}</b><em>{p.status === "confirmed" ? "Confirmé" : p.status}</em></span><strong>{formatAriary(Number(p.amount))}</strong>{p.status === "confirmed" && <Link className="button secondary" href={"/receipts/" + p.id}><UiIcon name="document"/>Reçu A4</Link>}</div>)}
+        {!payments?.length && <p>Aucun paiement enregistré pour ce membre.</p>}
+      </div>
+    </article>}
+  </section>;
+}

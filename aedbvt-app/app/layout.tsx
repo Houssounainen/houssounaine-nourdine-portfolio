@@ -9,6 +9,7 @@ import "./s-social.css";
 import "./s-home.css";
 import "./s-shop.css";
 import "./s-admin.css";
+import "./s-documents.css";
 
 export const metadata: Metadata = {
   applicationName:"AEDBVT",
