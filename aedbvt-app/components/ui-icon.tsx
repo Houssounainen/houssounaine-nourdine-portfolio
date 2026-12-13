@@ -6,6 +6,8 @@ const paths = {
   bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>,
   chat: <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5a9.5 9.5 0 0 1 19 0Z"/><path d="M7 10h9m-9 4h6"/></>,
   send: <><path d="m22 2-7 20-4-9-9-4Z"/><path d="m22 2-11 11"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></>,
+  whatsapp: <><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1Z"/><path d="M9 8.8c0 3.4 2.8 6.2 6.2 6.2l1.3-1.6-2-1-1 .8a4.6 4.6 0 0 1-2.7-2.7l.8-1-1-2Z"/></>,
   user: <><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>,
   users: <><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/></>,
   document: <path d="M14 3H5v18h14V8Zm0 0v5h5M8 12h8m-8 4h6"/>,
@@ -63,6 +65,6 @@ export function UiIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: Ico
 }
 
 export function routeIcon(href: string): IconName {
-  const icons: Record<string, IconName> = {dashboard:"home",me:"user",notifications:"bell",agenda:"calendar",events:"calendar",news:"document",announcements:"bell",members:"users",applications:"users",organization:"users",governance:"shield",cases:"shield",search:"search",finance:"wallet",analytics:"chart",partners:"heart",soutiens:"heart",association:"users",content:"document",documents:"document",administration:"document",exports:"document",communication:"bell",pay:"wallet",community:"image",people:"users",communaute:"image",market:"tag",marche:"tag",library:"book",bibliotheque:"book",games:"game",jeux:"game"};
+  const icons: Record<string, IconName> = {dashboard:"home",me:"user",messages:"mail",notifications:"bell",agenda:"calendar",events:"calendar",news:"document",announcements:"bell",members:"users",applications:"users",organization:"users",governance:"shield",cases:"shield",search:"search",finance:"wallet",analytics:"chart",partners:"heart",soutiens:"heart",association:"users",content:"document",documents:"document",administration:"document",exports:"document",communication:"bell",pay:"wallet",community:"image",people:"users",communaute:"image",market:"tag",marche:"tag",library:"book",bibliotheque:"book",games:"game",jeux:"game"};
   return href === "/chat" ? "chat" : icons[href.split("/")[1]] || "grid";
 }

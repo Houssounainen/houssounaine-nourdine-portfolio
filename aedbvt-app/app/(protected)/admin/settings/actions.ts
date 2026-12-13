@@ -42,6 +42,12 @@ export async function updateInstitutionalSettings(formData:FormData){
     });
   }
 
+  rows.push({
+    key:"email_notifications_enabled",
+    value:formData.get("email_notifications_enabled")==="on"?"true":"false",
+    updated_at:new Date().toISOString(),
+  });
+
   for(const row of rows){
     await supabase.from("app_settings").upsert(row,{onConflict:"key"});
   }

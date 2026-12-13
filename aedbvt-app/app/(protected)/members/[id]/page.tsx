@@ -8,6 +8,9 @@ import { formatAriary, formatDate } from "@/lib/official-documents";
 import { setMemberPhoto, updateMember, updateMemberAccount } from "./actions";
 import { createMemberAccessLink, inviteMember } from "../actions";
 import { AccessLinkButton } from "@/components/access-link-button";
+import { startConversation } from "@/app/(protected)/messages/actions";
+import { memberWhatsappMessage, whatsappLink } from "@/lib/whatsapp";
+import "@/app/messages.css";
 
 export const dynamic = "force-dynamic";
 
@@ -45,10 +48,14 @@ export default async function MemberDetailPage({ params, searchParams }: { param
   const totalPaid = (payments || []).filter(p => p.status === "confirmed").reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const totalDue = ((dues || []) as Due[]).reduce((sum, d) => sum + Math.max(0, Number(d.amount_due) - Number(d.paid_amount) - Number(d.waived_amount)), 0);
 
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://aedbvt-houssounourdine-2288.vercel.app").replace(/\/$/, "");
+  const whatsapp = whatsappLink(member.phone, memberWhatsappMessage(member.full_name, appUrl));
+  const canMessage = Boolean(member.profile_id && !isSelf && account?.active !== false);
+
   return <section className="page member-file">
     <header className="page-header">
       <div><Link className="back-link" href="/members">← Membres</Link><h1>{member.full_name}</h1><p>{member.member_number || "Sans numéro"} · {member.village || "Village non renseigné"}</p></div>
-      <div className="header-actions"><Link className="button secondary" href={"/members/" + member.id + "/card"}><UiIcon name="shield"/>Carte de membre</Link><span className={"badge mg-status mg-status-" + member.status + (member.status === "active" ? " ok" : "")}>{STATUS_LABELS[member.status] || member.status}</span></div>
+      <div className="header-actions">{canMessage && <form action={startConversation}><input type="hidden" name="profile_id" value={member.profile_id!}/><button className="button primary"><UiIcon name="mail"/>Envoyer un message</button></form>}{whatsapp && <a className="button secondary whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer" title="Ouvre WhatsApp avec un message déjà écrit, que vous envoyez vous-même"><UiIcon name="whatsapp"/>WhatsApp</a>}<Link className="button secondary" href={"/members/" + member.id + "/card"}><UiIcon name="shield"/>Carte de membre</Link><span className={"badge mg-status mg-status-" + member.status + (member.status === "active" ? " ok" : "")}>{STATUS_LABELS[member.status] || member.status}</span></div>
     </header>
 
     {query.saved && <article className="panel"><span className="badge ok">{query.saved === "nouveau" ? "Membre ajouté" : "Enregistré"}</span><p>{query.saved === "nouveau" ? "La fiche est créée. Crée maintenant son lien d’invitation dans « Accès à l’application » et envoie-le-lui." : query.saved === "compte" ? "Le compte de connexion a été mis à jour." : "La fiche du membre a été mise à jour."}</p></article>}

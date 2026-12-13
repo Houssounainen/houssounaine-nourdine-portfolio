@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
 import { can } from "@/lib/access";
 import { safeImageUrls } from "@/lib/format";
+import { sendPushToAll } from "@/lib/push";
 
 const CATEGORIES = ["annonce", "fete", "social", "partage", "photo"];
 
@@ -16,7 +17,11 @@ export async function createPost(formData: FormData) {
   if (!CATEGORIES.includes(category)) category = "social";
   if (category === "annonce" && !can(context.role, "staff")) category = "social";
   if (!body && !images.length) return;
-  await context.supabase.from("community_posts").insert({ body, images, category: images.length && !body && category === "social" ? "photo" : category });
+  const { data: post } = await context.supabase.from("community_posts").insert({ body, images, category: images.length && !body && category === "social" ? "photo" : category }).select("id").maybeSingle();
+  if (post) {
+    const author = context.profile?.full_name || "Un membre";
+    await sendPushToAll({ title: `${author} a publié`, body: body.slice(0, 140) || "Nouvelle photo partagée.", url: `/community#post-${post.id}`, tag: "community-post" }, "community").catch(() => undefined);
+  }
   revalidatePath("/community");
   revalidatePath("/dashboard");
 }

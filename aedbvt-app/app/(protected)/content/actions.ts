@@ -5,6 +5,7 @@ import { safeImageUrls } from "@/lib/format";
 import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
 import { sendPushToAll } from "@/lib/push";
+import { sendEmailNotice } from "@/lib/email-notifications";
 import { ARTICLE_CATEGORIES, slugifyArticle } from "@/lib/content";
 
 function parseStatus(formData:FormData){
@@ -47,6 +48,11 @@ async function notifyPublished(title:string,excerpt:string|null,slug:string,noti
     body:excerpt||"Une nouvelle actualité vient d’être publiée.",
     url:"/news/"+slug,
     tag:"article-published",
+  },"announcements").catch(()=>undefined);
+  await sendEmailNotice("all",{
+    subject:"AEDBVT · "+title,
+    text:excerpt||"Une nouvelle actualité vient d’être publiée.",
+    url:"/news/"+slug,
   },"announcements").catch(()=>undefined);
 }
 

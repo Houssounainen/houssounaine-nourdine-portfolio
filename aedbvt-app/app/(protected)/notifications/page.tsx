@@ -12,6 +12,10 @@ const KIND_STYLE: Record<string,{icon:IconName;color:string;label:string}>={
   deadline:{icon:"clock",color:"#f79009",label:"Échéance"},
   decision:{icon:"shield",color:"#15b79e",label:"Décision"},
   warning:{icon:"bell",color:"#f2545b",label:"Alerte"},
+  message:{icon:"mail",color:"#12b76a",label:"Message privé"},
+  post:{icon:"image",color:"#ee46bc",label:"Publication"},
+  article:{icon:"document",color:"#2453d6",label:"Article"},
+  announcement:{icon:"bell",color:"#f79009",label:"Annonce"},
 };
 const LEVEL_COLOR: Record<string,string>={alert:"#f2545b",warning:"#f79009",urgent:"#f2545b",info:"#0ba5ec",success:"#12b76a"};
 
@@ -33,11 +37,11 @@ export default async function NotificationsPage(){
   ]=await Promise.all([
     supabase.from("internal_notifications").select("id,kind,title,message,href,read_at,created_at").eq("recipient_id",user!.id).order("created_at",{ascending:false}).limit(60),
     supabase.from("announcements").select("id,title,message,level,pinned,published_at,created_at").not("published_at","is",null).order("created_at",{ascending:false}).limit(20),
-    supabase.from("notification_preferences").select("announcements,agenda,operations,administration,cases").eq("profile_id",user!.id).maybeSingle(),
+    supabase.from("notification_preferences").select("*").eq("profile_id",user!.id).maybeSingle(),
     supabase.from("push_subscriptions").select("id").eq("profile_id",user!.id).eq("enabled",true),
   ]);
 
-  const prefs=preferences||{announcements:true,agenda:true,operations:true,administration:true,cases:true};
+  const prefs={announcements:true,agenda:true,operations:true,administration:true,cases:true,messages:true,community:true,email:true,...(preferences||{})} as Record<string,boolean>;
   const unread=(notifications||[]).filter((n)=>!n.read_at);
   const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY||"";
 
@@ -87,11 +91,14 @@ export default async function NotificationsPage(){
 
       <form action={updateNotificationPreferences} className="panel notification-preferences">
         <div><span className="eyebrow">Préférences</span><h2>Ce que je veux recevoir</h2></div>
-        <label><input type="checkbox" name="announcements" defaultChecked={prefs.announcements}/> <span><b>Annonces</b><small>Informations, alertes et communications générales.</small></span></label>
+        <label><input type="checkbox" name="announcements" defaultChecked={prefs.announcements}/> <span><b>Annonces</b><small>Annonces, nouveaux articles et communications générales.</small></span></label>
+        <label><input type="checkbox" name="messages" defaultChecked={prefs.messages}/> <span><b>Messages privés</b><small>Quand un membre vous écrit. Le texte du message n’apparaît jamais dans l’alerte.</small></span></label>
+        <label><input type="checkbox" name="community" defaultChecked={prefs.community}/> <span><b>Publications</b><small>Nouvelles publications et photos dans la communauté.</small></span></label>
         <label><input type="checkbox" name="agenda" defaultChecked={prefs.agenda}/> <span><b>Agenda</b><small>Nouveaux événements et réunions publiés.</small></span></label>
         <label><input type="checkbox" name="operations" defaultChecked={prefs.operations}/> <span><b>Pilotage</b><small>Tâches attribuées et alertes opérationnelles vous concernant.</small></span></label>
         <label><input type="checkbox" name="administration" defaultChecked={prefs.administration}/> <span><b>Secrétariat</b><small>Documents délivrés et suivis administratifs vous concernant.</small></span></label>
         <label><input type="checkbox" name="cases" defaultChecked={prefs.cases}/> <span><b>Dossiers confidentiels</b><small>Alertes génériques lorsqu’un signalement confidentiel reçoit une mise à jour. Aucun contenu sensible n’apparaît dans le push.</small></span></label>
+        <label><input type="checkbox" name="email" defaultChecked={prefs.email}/> <span><b>E-mail</b><small>Recevoir aussi les annonces, les nouveaux articles et les messages privés sur l’adresse e-mail de votre fiche, quand l’association a activé l’envoi par e-mail.</small></span></label>
         <button className="button secondary">Enregistrer mes préférences</button>
       </form>
     </div>

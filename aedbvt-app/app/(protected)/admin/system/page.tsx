@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPushConfigured } from "@/lib/push";
+import { isEmailConfigured } from "@/lib/email-notifications";
 import { PageIcon } from "@/components/manage/page-icon";
 
 function Check({ok,label,detail}:{ok:boolean;label:string;detail?:string}){
@@ -46,6 +47,7 @@ export default async function SystemPage(){
         <Check ok={Boolean(createAdminClient())} label="Supabase service role" detail="Invitations et opérations administrateur"/>
         <Check ok={Boolean(appUrl)} label="URL officielle de l’application" detail={appUrl||"NEXT_PUBLIC_APP_URL absent"}/>
         <Check ok={isPushConfigured()} label="Notifications push" detail="VAPID public/private + subject"/>
+        <Check ok={isEmailConfigured()} label="Notifications par e-mail" detail="RESEND_API_KEY + AEDBVT_EMAIL_FROM"/>
       </article>
 
       <article className="panel system-checks">

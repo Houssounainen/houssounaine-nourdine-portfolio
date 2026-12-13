@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPushToAll } from "@/lib/push";
+import { sendEmailNotice } from "@/lib/email-notifications";
 
 export async function publishDueArticles(){
   const supabase=createAdminClient();
@@ -15,6 +16,11 @@ export async function publishDueArticles(){
       body:article.excerpt||"Une nouvelle actualité vient d’être publiée.",
       url:"/news/"+article.slug,
       tag:"article-published",
+    },"announcements").catch(()=>undefined);
+    await sendEmailNotice("all",{
+      subject:"AEDBVT · "+article.title,
+      text:article.excerpt||"Une nouvelle actualité vient d’être publiée.",
+      url:"/news/"+article.slug,
     },"announcements").catch(()=>undefined);
   }
 

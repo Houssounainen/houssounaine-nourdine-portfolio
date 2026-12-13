@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { sendPushToAll } from "@/lib/push";
+import { sendEmailNotice } from "@/lib/email-notifications";
 
 async function staffContext() {
   const supabase = await createClient();
@@ -37,6 +38,11 @@ export async function createAnnouncement(formData: FormData) {
       url:"/announcements",
       tag:"announcement",
     },"announcements").catch(()=>undefined);
+    await sendEmailNotice("all",{
+      subject:(level==="urgent"?"AEDBVT · Urgent : ":"AEDBVT · ")+title,
+      text:message,
+      url:"/announcements",
+    },"announcements",user.id).catch(()=>undefined);
   }
 
   revalidatePath("/announcements");

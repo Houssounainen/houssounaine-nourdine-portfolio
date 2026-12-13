@@ -14,6 +14,7 @@ const KEYWORDS: Record<string, string> = {
   "/notifications": "alertes",
   "/pay": "payer cotisation adhésion mvola orange money airtel mobile reçu",
   "/agenda": "événements réunions calendrier",
+  "/messages": "messages privés mp conversation boîte de réception",
   "/chat": "messages discussion groupe",
   "/community": "fil photos publications fête social partage annonce j'aime",
   "/people": "annuaire membres profils étudiants village filière",
