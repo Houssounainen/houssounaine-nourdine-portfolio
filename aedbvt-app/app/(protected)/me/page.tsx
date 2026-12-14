@@ -12,7 +12,8 @@ import { MemberPhoto } from "@/components/member-photo";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { UiIcon } from "@/components/ui-icon";
 import { normalizeRole, ROLE_LABELS } from "@/lib/access";
-import { createMyRequest, updateMyBio, updateMyProfile } from "./actions";
+import { createMyRequest, updateMyBio, updateMyBirthday, updateMyProfile } from "./actions";
+import { DataSaverToggle } from "@/components/data-saver";
 
 const requestLabels: Record<string,string> = {
   attestation:"Attestation", information:"Information", correction:"Correction", aide:"Demande d’aide", document:"Document", autre:"Autre"
@@ -76,6 +77,10 @@ export default async function MySpacePage() {
     supabase.from("meeting_attendance").select("meeting_id,status").eq("user_id",user.id).eq("status","confirmed"),
     supabase.from("member_dues_overview").select("id,cycle_id,cycle_label,starts_on,ends_on,due_on,cycle_status,amount_due,waived_amount,paid_amount,balance,current_status").eq("member_id",member.id).order("starts_on",{ascending:false}),
   ]);
+  // Présences pointées par le Bureau (QR ou à la main) : visibles par le membre lui-même.
+  const { data: checkins } = await supabase.from("attendance_checkins").select("id,target_kind,target_id,checked_in_at").eq("member_id", member.id).order("checked_in_at",{ascending:false});
+  const presentEvents = new Set((checkins||[]).filter(c=>c.target_kind==="event").map(c=>c.target_id));
+  const presentMeetings = new Set((checkins||[]).filter(c=>c.target_kind==="meeting").map(c=>c.target_id));
 
   const eventIds=(eventRegs||[]).map((x)=>x.event_id);
   const meetingIds=(meetingRegs||[]).map((x)=>x.meeting_id);
@@ -130,6 +135,14 @@ export default async function MySpacePage() {
           <button className="button secondary">Enregistrer mes informations</button>
         </form>
 
+        <form action={updateMyBirthday} className="panel form-stack" id="anniversaire">
+          <div><span className="eyebrow">Anniversaire</span><h2>Ma date de naissance</h2></div>
+          <label>Date de naissance<input type="date" name="birth_date" defaultValue={member.birth_date||""} max={new Date().toISOString().slice(0,10)}/></label>
+          <label className="checkbox-row"><input type="checkbox" name="birthday_visible" defaultChecked={member.birthday_visible!==false}/>Prévenir les membres le jour J (jour et mois seulement, jamais l’année)</label>
+          <p className="form-hint">L’AEDBVT vous souhaitera votre anniversaire par notification.</p>
+          <button className="button secondary">Enregistrer</button>
+        </form>
+
         <form action={createMyRequest} className="panel form-stack">
           <div><span className="eyebrow">Secrétariat</span><h2>Faire une demande</h2></div>
           <label>Type<select name="request_type"><option value="attestation">Attestation</option><option value="information">Information</option><option value="correction">Correction de données</option><option value="aide">Demande d’aide</option><option value="document">Document</option><option value="autre">Autre</option></select></label>
@@ -165,6 +178,8 @@ export default async function MySpacePage() {
         </div>
       </article>
 
+      <DataSaverToggle/>
+
       <article className="panel no-print member-documents">
         <div className="panel-head"><div><span className="eyebrow">Secrétariat</span><h2>Mes documents administratifs</h2></div><span>{issuedDocs?.length||0}</span></div>
         <div className="member-document-list">
@@ -175,9 +190,10 @@ export default async function MySpacePage() {
 
       <article className="panel no-print" id="participations">
         <span className="eyebrow">Vie associative</span><h2>Mes participations</h2>
+        {(checkins||[]).length>0&&<p className="participation-summary"><UiIcon name="check"/>Présent à {(checkins||[]).length} rendez-vous pointé{(checkins||[]).length>1?"s":""} par le Bureau.</p>}
         <div className="participation-grid">
-          {(events||[]).map((event:any)=><div key={"e-"+event.id}><span className="badge">Événement</span><b>{event.title}</b><small>{new Date(event.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · {event.location||"Lieu à confirmer"}</small></div>)}
-          {(meetings||[]).map((meeting:any)=><div key={"m-"+meeting.id}><span className="badge pinned">Réunion</span><b>{meeting.title}</b><small>{new Date(meeting.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · {meeting.location||"Lieu à confirmer"}</small></div>)}
+          {(events||[]).map((event:any)=><div key={"e-"+event.id}><span className="badge">Événement</span>{presentEvents.has(event.id)&&<span className="badge ok">Présent</span>}<b>{event.title}</b><small>{new Date(event.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · {event.location||"Lieu à confirmer"}</small></div>)}
+          {(meetings||[]).map((meeting:any)=><div key={"m-"+meeting.id}><span className="badge pinned">Réunion</span>{presentMeetings.has(meeting.id)&&<span className="badge ok">Présent</span>}<b>{meeting.title}</b><small>{new Date(meeting.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · {meeting.location||"Lieu à confirmer"}</small></div>)}
           {!events?.length&&!meetings?.length&&<p>Aucune participation enregistrée.</p>}
         </div>
       </article>

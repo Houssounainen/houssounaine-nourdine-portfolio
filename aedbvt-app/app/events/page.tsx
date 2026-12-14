@@ -1,3 +1,4 @@
+import { ShareButton } from "@/components/share-button";
 import { createClient } from "@/lib/supabase/server";
 import { PublicNav } from "@/components/public-nav";
 import { PublicFooter } from "@/components/public-footer";
@@ -22,13 +23,14 @@ export default async function PublicEventsPage(){
     </header>
     <section className="pub-page">
       {events.length?<ul className="pub-timeline">
-        {events.map((event:any)=><li key={event.id} className="pub-event-card">
+        {events.map((event:any)=><li key={event.id} id={"evt-"+event.id} className="pub-event-card">
           <time className="pub-date-chip" dateTime={event.starts_at}><b>{fmt(event.starts_at,{day:"numeric"})}</b><small>{fmt(event.starts_at,{month:"short"})}</small></time>
           <div>
             <small>{fmt(event.starts_at,{weekday:"long",day:"numeric",month:"long"})} · {new Date(event.starts_at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:TZ})}{event.category?" · "+event.category:""}</small>
             <h3>{event.title}</h3>
             <p><UiIcon name="pin"/>{event.location||"Lieu à confirmer"}</p>
             {event.description&&<p className="pub-desc">{event.description}</p>}
+            <ShareButton title={event.title} text={`Événement AEDBVT : ${event.title}\n${fmt(event.starts_at,{weekday:"long",day:"numeric",month:"long"})}${event.location?" · "+event.location:""}`} url={"/events#evt-"+event.id} className="button secondary pub-share"/>
           </div>
         </li>)}
       </ul>:<div className="pub-empty"><span className="icon-tile lg" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="calendar"/></span><p>Aucun événement public n’est programmé pour l’instant.</p></div>}

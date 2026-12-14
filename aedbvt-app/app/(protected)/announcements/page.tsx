@@ -1,3 +1,4 @@
+import { ShareButton } from "@/components/share-button";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
@@ -68,7 +69,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
               <p className="hm-ann-meta"><span className="hm-ann-level">{level.label}</span>{item.pinned&&<span className="hm-ann-pin"><UiIcon name="pin"/>Épinglée</span>}<time dateTime={date}>{relativeTime(date)}</time></p>
               <h2>{item.title}</h2>
               <p className="hm-ann-msg">{item.message}</p>
-              <p className="hm-ann-author"><Avatar name={author?.full_name || "Bureau AEDBVT"} url={author?.avatar_url || null} size={24}/><span>{author?.full_name || "Bureau AEDBVT"}</span></p>
+              <p className="hm-ann-author"><Avatar name={author?.full_name || "Bureau AEDBVT"} url={author?.avatar_url || null} size={24}/><span>{author?.full_name || "Bureau AEDBVT"}</span><ShareButton title={item.title} text={`Annonce AEDBVT : ${item.title}\n${String(item.message || "").slice(0, 240)}`} url="/announcements" compact className="icon-button hm-share"/></p>
             </div>
             {staff && <form action={toggleAnnouncementPin} className="hm-ann-action"><input type="hidden" name="id" value={item.id}/><input type="hidden" name="next" value={String(!item.pinned)}/><button className="button secondary"><UiIcon name="pin"/>{item.pinned?"Désépingler":"Épingler"}</button></form>}
           </article>;

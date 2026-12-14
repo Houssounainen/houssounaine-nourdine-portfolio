@@ -50,3 +50,15 @@ export async function updateMyBio(formData: FormData) {
   revalidatePath(`/people/${user.id}`);
   redirect(error ? "/me?error=bio#profil" : "/me?ok=Bio%20enregistr%C3%A9e#profil");
 }
+
+export async function updateMyBirthday(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const raw = String(formData.get("birth_date") || "").trim();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
+  const { error } = await supabase.rpc("set_my_birthday", { p_birth_date: date, p_visible: formData.get("birthday_visible") === "on" });
+  revalidatePath("/me");
+  revalidatePath("/dashboard");
+  redirect(error ? "/me?error=anniversaire#anniversaire" : "/me?ok=Anniversaire%20enregistr%C3%A9#anniversaire");
+}

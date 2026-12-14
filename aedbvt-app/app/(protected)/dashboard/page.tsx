@@ -12,6 +12,7 @@ import { routeColor } from "@/lib/navigation";
 import { ROLE_LABELS, normalizeRole, can } from "@/lib/access";
 import { AdminSearchBar } from "@/components/admin-search-bar";
 import { ROLE_MISSIONS, toolsForRole } from "@/lib/role-catalog";
+import { startConversation } from "../messages/actions";
 
 const TZ="Indian/Antananarivo";
 
@@ -63,6 +64,17 @@ export default async function DashboardPage() {
   ]);
 
   const memberId=(ownMember.data as {id?:string}|null)?.id;
+  // Vie des membres (migration 034) : chaque requête échoue proprement tant que la base n’est pas à jour.
+  const [birthdayResult,pollResult,aidResult]=await Promise.all([
+    supabase.rpc("upcoming_birthdays",{p_days:7}),
+    supabase.from("polls").select("id,question,closes_at,closed_at").is("closed_at",null).order("created_at",{ascending:false}).limit(6),
+    supabase.from("mutual_aid_posts").select("id",{count:"exact",head:true}).eq("status","ouvert").gt("expires_at",now),
+  ]);
+  const birthdays=((birthdayResult.error?[]:birthdayResult.data)||[]) as {member_id:string;profile_id:string|null;full_name:string;day:number;month:number;in_days:number}[];
+  const openPolls=((pollResult.error?[]:pollResult.data)||[]).filter((p:{closes_at:string|null})=>!p.closes_at||p.closes_at>now) as {id:string;question:string}[];
+  const {data:myVotes}=openPolls.length?await supabase.from("poll_votes").select("poll_id").eq("voter_id",user.id).in("poll_id",openPolls.map(p=>p.id)):{data:[] as {poll_id:string}[]};
+  const voted=new Set((myVotes||[]).map(v=>v.poll_id));
+  const birthdayPeople=await getPeople(supabase,birthdays.map(b=>b.profile_id));
   const [posts,listings,library,recentListings,duesResult]=await Promise.all([
     supabase.from("community_posts").select("id,author_id,author_name,body,images,category,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(8),
     supabase.from("market_listings").select("id",{count:"exact",head:true}).is("deleted_at",null).eq("status","available"),
@@ -86,6 +98,8 @@ export default async function DashboardPage() {
     ["/agenda","Agenda","Événements, réunions","calendar"],
     ["/chat","Discussion","Groupes et messages","chat"],
     ["/games","Jeux","Quiz et mot du jour","game"],
+    ["/polls","Sondages",pollResult.error?"Donner son avis":openPolls.length?openPolls.length+" ouvert"+(openPolls.length>1?"s":""):"Donner son avis","chart"],
+    ["/entraide","Entraide",aidResult.error?"Tutorat, logement, stages":(aidResult.count||0)+" annonce"+((aidResult.count||0)>1?"s":"")+" ouverte"+((aidResult.count||0)>1?"s":""),"heart"],
   ];
 
   const collected=(payments.data||[]).reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -171,6 +185,25 @@ export default async function DashboardPage() {
           <b>{label}</b><small>{meta}</small>
         </Link>)}
       </nav>
+
+      {(birthdays.length>0||openPolls.length>0)&&<section className="hm-section hm-week" aria-labelledby="hm-week-title">
+        <header className="hm-section-head"><h2 id="hm-week-title"><span className="icon-tile" style={{"--tile":"#ee46bc"} as React.CSSProperties}><UiIcon name="sparkle"/></span>Cette semaine</h2></header>
+        <div className="hm-week-grid">
+          {birthdays.length>0&&<article className="hm-week-card is-birthday">
+            <b className="hm-week-title"><UiIcon name="cup"/>Anniversaires</b>
+            <ul>{birthdays.slice(0,5).map(b=>{const p=b.profile_id?birthdayPeople.get(b.profile_id):undefined;const self=b.profile_id===user.id;return <li key={b.member_id}>
+              <Avatar name={b.full_name} url={p?.avatar_url||null} size={36} href={b.profile_id?`/people/${b.profile_id}`:undefined}/>
+              <span><b>{self?"Vous":b.full_name}</b><small>{b.in_days===0?"Aujourd’hui":b.in_days===1?"Demain":new Date(Date.UTC(2000,b.month-1,b.day)).toLocaleDateString("fr-FR",{weekday:undefined,day:"numeric",month:"long",timeZone:"UTC"})}</small></span>
+              {b.in_days===0&&!self&&b.profile_id&&<form action={startConversation}><input type="hidden" name="profile_id" value={b.profile_id}/><button className="button secondary">Souhaiter</button></form>}
+              {b.in_days===0&&self&&<span className="badge ok">Joyeux anniversaire !</span>}
+            </li>;})}</ul>
+          </article>}
+          {openPolls.length>0&&<article className="hm-week-card is-polls">
+            <b className="hm-week-title"><UiIcon name="chart"/>Sondages ouverts</b>
+            <ul>{openPolls.slice(0,3).map(p=><li key={p.id}><span><b>{p.question}</b><small>{voted.has(p.id)?"Vous avez voté":"Votre avis compte"}</small></span><Link className={"button "+(voted.has(p.id)?"secondary":"primary")} href={`/polls#poll-${p.id}`}>{voted.has(p.id)?"Résultats":"Voter"}</Link></li>)}</ul>
+          </article>}
+        </div>
+      </section>}
 
       {staff&&<section className="hm-section hm-workspace" aria-labelledby="hm-workspace-title">
         <header className="hm-section-head"><h2 id="hm-workspace-title"><span className="icon-tile" style={{"--tile":"#7a5af8"} as React.CSSProperties}><UiIcon name="lock"/></span>Mon espace de travail · {ROLE_MISSIONS[normalizeRole(role)].title}</h2></header>

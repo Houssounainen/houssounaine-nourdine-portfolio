@@ -100,6 +100,8 @@ export function navigationForRole(role:string|null|undefined):[string,string][]{
     ["/messages","Messages"],
     ["/chat","Discussion"],
     ["/community","Communauté"],
+    ["/polls","Sondages"],
+    ["/entraide","Entraide"],
     ["/people","Annuaire"],
     ["/market","Marché"],
     ["/library","Bibliothèque"],

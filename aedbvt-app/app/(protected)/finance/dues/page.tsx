@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Sheet, Tabs } from "@/components/sheet";
 import { UiIcon } from "@/components/ui-icon";
 import { FilterList } from "@/components/manage/filter-list";
-import { closeDuesCycle, createDuesCycle, openDuesCycle, sendDuesReminder, updateMemberDue } from "./actions";
+import { closeDuesCycle, createDuesCycle, openDuesCycle, sendAllDuesReminders, sendDuesReminder, setAutoReminders, updateMemberDue } from "./actions";
 import "@/app/manage.css";
 import { PageIcon } from "@/components/manage/page-icon";
 import { Avatar } from "@/components/avatar";
@@ -32,6 +32,9 @@ export default async function DuesPage({
       .order("starts_on",{ascending:false}),
     supabase.from("app_settings").select("value").eq("key","annual_dues_ariary").maybeSingle(),
   ]);
+  const {data:autoSetting}=await supabase.from("app_settings").select("value").eq("key","dues_auto_reminders").maybeSingle();
+  const autoReady=Boolean(autoSetting);
+  const autoOn=autoSetting?.value===true||autoSetting?.value==="true";
   const defaultAmount=Number(duesSetting?.value||30000);
 
   const selectedId=filters.cycle||cycles?.find((cycle)=>cycle.status==="open")?.id||cycles?.[0]?.id||null;
@@ -153,6 +156,14 @@ export default async function DuesPage({
     <Tabs tabs={[
       {id:"membres",label:"Membres",count:rows.length,content:<>
         {selected&&<div className="tab-head"><p>{selected.label} · {fmt(Number(selected.amount))} · échéance {new Date(selected.due_on+"T12:00:00").toLocaleDateString("fr-FR")} · {cycleLabels[selected.status]||selected.status}</p><div className="header-actions">{cycleActions(selected)}</div></div>}
+        {selected?.status==="open"&&<div className="panel dues-reminder-bar">
+          <span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="bell"/></span>
+          <div><b>Relances gratuites</b><small>Notification dans l’app et sur le téléphone, sans SMS payant. {autoReady?(autoOn?"Relances automatiques actives : 7 jours avant l’échéance, le jour même, puis 14 et 30 jours après.":"Relances automatiques désactivées."):"Les relances automatiques seront disponibles après la mise à jour de la base."}</small></div>
+          <div className="row-end">
+            <form action={sendAllDuesReminders}><input type="hidden" name="cycle_id" value={selected.id}/><button className="button primary" disabled={!rows.some((row)=>Number(row.balance)>0)}>Relancer tous ceux qui doivent</button></form>
+            {autoReady&&<form action={setAutoReminders}><input type="hidden" name="enabled" value={String(!autoOn)}/><button className="button secondary">{autoOn?"Couper l’automatique":"Activer l’automatique"}</button></form>}
+          </div>
+        </div>}
         {memberView}
       </>},
       {id:"exercices",label:"Exercices",count:(cycles||[]).length,content:cycleView},
