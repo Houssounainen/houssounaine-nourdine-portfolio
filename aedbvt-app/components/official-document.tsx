@@ -65,12 +65,18 @@ export async function OfficialDocument({
       <div className="official-body">{children}</div>
 
       <footer className="official-sign">
-        {signatories.map(person => <div className="official-signature" key={person.title}>
-          <small>{person.title}</small>
-          <b>{person.name || " "}</b>
-          <span className="official-signature-line">Signature</span>
-        </div>)}
-        <div className="official-stamp" aria-label="Emplacement du cachet"><span>Cachet de l’association</span></div>
+        {signatories.map(person => {
+          const signature = person.slug ? brand.signatureUrls[person.slug] : null;
+          return <div className="official-signature" key={person.title}>
+            <small>{person.title}</small>
+            <b>{person.name || " "}</b>
+            {signature && <img className="official-signature-img" src={signature} alt={"Signature, " + person.title}/>}
+            <span className="official-signature-line">Signature</span>
+          </div>;
+        })}
+        {brand.stampUrl
+          ? <div className="official-stamp has-stamp"><img className="official-stamp-img" src={brand.stampUrl} alt="Cachet de l’association"/></div>
+          : <div className="official-stamp" aria-label="Emplacement du cachet"><span>Cachet de l’association</span></div>}
       </footer>
 
       <p className="official-foot">
