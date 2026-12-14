@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { sendInternalBroadcast } from "./actions";
@@ -14,8 +14,9 @@ const segmentLabels:Record<string,string>={
 export default async function CommunicationPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:broadcasts}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("internal_broadcasts")
       .select("id,title,message,priority,segment_type,segment_value,recipient_count,sent_at,created_by")
       .order("sent_at",{ascending:false})

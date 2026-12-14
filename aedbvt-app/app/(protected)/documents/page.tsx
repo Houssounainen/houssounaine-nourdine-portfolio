@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { Sheet, Tabs } from "@/components/sheet";
@@ -18,7 +18,8 @@ const day = (value?: string | null) => value ? new Date(value.length <= 10 ? val
 export default async function DocumentsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id",user!.id).single();
+  if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id",user.id).single();
   if (!isStaff(profile?.role)) notFound();
   const finance = ["admin","bureau","tresorier"].includes(profile?.role || "");
 

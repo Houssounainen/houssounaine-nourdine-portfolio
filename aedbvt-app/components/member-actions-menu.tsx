@@ -35,30 +35,53 @@ export function MemberActionsMenu({
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [place, setPlace] = useState<CSSProperties>({});
+  const [sheet, setSheet] = useState(false);
   const ref = useRef<HTMLDetailsElement>(null);
 
-  // Le menu est placé par rapport à l’écran pour ne pas être coupé par le tableau qui défile.
+  // Sur téléphone, le menu s’ouvre en panneau en bas de l’écran. Sur ordinateur, il est placé par rapport
+  // à l’écran pour ne pas être coupé par le tableau qui défile.
   function onToggle() {
     const details = ref.current;
     if (!details?.open) return;
+    const small = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+    setSheet(small);
+    if (small) { setPlace({}); return; }
     const rect = details.querySelector("summary")!.getBoundingClientRect();
-    const right = Math.max(8, window.innerWidth - rect.right);
+    const right = Math.min(Math.max(8, window.innerWidth - rect.right), Math.max(8, window.innerWidth - 268));
     const below = window.innerHeight - rect.bottom;
     setPlace(below > 380 || below > rect.top
       ? { position: "fixed", top: rect.bottom + 6, right, maxHeight: below - 16 }
       : { position: "fixed", bottom: window.innerHeight - rect.top + 6, right, maxHeight: rect.top - 16 });
   }
 
+  function closeMenu() { if (ref.current) ref.current.open = false; }
+
   useEffect(() => {
-    function close(event: Event) {
+    let width = window.innerWidth;
+    function onPointer(event: Event) {
       const details = ref.current;
       if (!details?.open) return;
-      if (event.type === "scroll" || !details.contains(event.target as Node)) details.open = false;
+      const target = event.target as Node;
+      // Un appui sur le fond assombri (le panneau lui-même) ou hors du menu le ferme.
+      if (target === details || !details.contains(target)) details.open = false;
     }
-    document.addEventListener("pointerdown", close);
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", close);
-    return () => { document.removeEventListener("pointerdown", close); window.removeEventListener("scroll", close, true); window.removeEventListener("resize", close); };
+    function onScroll(event: Event) {
+      const details = ref.current;
+      if (!details?.open || details.classList.contains("is-sheet")) return;
+      // Faire défiler le menu lui-même ne doit pas le fermer.
+      if (event.target instanceof Node && details.contains(event.target)) return;
+      details.open = false;
+    }
+    function onResize() {
+      // Sur téléphone, la barre d’adresse change la hauteur de l’écran : seul un changement de largeur ferme le menu.
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      closeMenu();
+    }
+    document.addEventListener("pointerdown", onPointer);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", onResize);
+    return () => { document.removeEventListener("pointerdown", onPointer); window.removeEventListener("scroll", onScroll, true); window.removeEventListener("resize", onResize); };
   }, []);
   const hidden = <>
     <input type="hidden" name="member_id" value={member.id}/>
@@ -77,9 +100,10 @@ export function MemberActionsMenu({
     } finally { setBusy(false); }
   }
 
-  return <details className="menu-button member-actions-menu" ref={ref} onToggle={onToggle}>
+  return <details className={"menu-button member-actions-menu" + (sheet ? " is-sheet" : "")} ref={ref} onToggle={onToggle}>
     <summary className="button secondary compact" aria-label={"Actions pour " + member.full_name}><UiIcon name="menu"/>Actions</summary>
     <div role="menu" style={place}>
+      <div className="menu-sheet-head"><b>{member.full_name}</b><button type="button" onClick={closeMenu} aria-label="Fermer le menu"><UiIcon name="close"/></button></div>
       {showEdit && <Link href={"/members/" + member.id + "#fiche"}><UiIcon name="pencil"/>Modifier la fiche</Link>}
 
       <p className="menu-label">Statut d’adhésion</p>

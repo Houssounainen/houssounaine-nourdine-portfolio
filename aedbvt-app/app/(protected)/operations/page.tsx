@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { Sheet, Tabs } from "@/components/sheet";
@@ -23,6 +23,7 @@ const shortDay=(value:string)=>new Date(value+"T12:00:00").toLocaleDateString("f
 export default async function OperationsPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -35,7 +36,7 @@ export default async function OperationsPage(){
     {data:mandates},
     {data:notifications},
   ]=await Promise.all([
-    supabase.from("profiles").select("role,full_name").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role,full_name").eq("id",user.id).single(),
     supabase.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),
     supabase.from("operational_tasks").select("id,title,description,status,priority,progress,due_on,decision_id,assembly_id,commission_id,assignee_id,blocker_note,auto_generated,completed_at,created_at,updated_at").order("created_at",{ascending:false}),
     supabase.from("decision_register").select("id,number,title,outcome,decision_date").in("outcome",["adopted","elected"]).order("decision_date",{ascending:false}),
@@ -43,7 +44,7 @@ export default async function OperationsPage(){
     supabase.from("commissions").select("id,name,description,mandate,status,lead_profile_id,decision_id,starts_on,ends_on").order("created_at",{ascending:false}),
     supabase.from("commission_members").select("commission_id,profile_id,role,left_at"),
     supabase.from("bureau_mandates").select("id,profile_id,title,scope,starts_on,ends_on,status,appointment_basis,decision_id").order("starts_on",{ascending:false}),
-    supabase.from("internal_notifications").select("id,kind,title,message,href,source_task_id,read_at,created_at").eq("recipient_id",user!.id).order("created_at",{ascending:false}).limit(20),
+    supabase.from("internal_notifications").select("id,kind,title,message,href,source_task_id,read_at,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(20),
   ]);
 
   if(!isStaff(profile?.role)) notFound();

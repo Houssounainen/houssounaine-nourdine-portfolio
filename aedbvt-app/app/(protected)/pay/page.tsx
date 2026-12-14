@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getAccessContext } from "@/lib/server-access";
 import { isMvolaApiEnabled } from "@/lib/mvola";
@@ -16,7 +17,8 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const params = await searchParams;
   const context = await getAccessContext();
   const supabase = context.supabase;
-  const userId = context.user!.id;
+  if (!context.user) redirect("/login");
+  const userId = context.user.id;
 
   const { data: member } = await supabase.from("members").select("id,phone,full_name").eq("profile_id", userId).maybeSingle();
   const header = <header className="shop-hero shop-hero-pay pay-hero">

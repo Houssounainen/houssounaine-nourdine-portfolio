@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { issueDocument, reviewIssuance, submitIssuance, updateIssuanceDraft, uploadAdministrativeAttachment } from "../../actions";
@@ -8,6 +8,7 @@ export default async function IssuanceDetailPage({params}:{params:Promise<{id:st
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -15,7 +16,7 @@ export default async function IssuanceDetailPage({params}:{params:Promise<{id:st
     {data:profiles},
     {data:attachments},
   ]=await Promise.all([
-    supabase.from("profiles").select("role,full_name").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role,full_name").eq("id",user.id).single(),
     supabase.from("administrative_issuances").select("id,number,document_type,member_id,template_id,service_request_id,subject,purpose,body_snapshot,status,secretary_approved_by,secretary_approved_at,presidency_approved_by,presidency_approved_at,issued_at,verification_token,created_at,members(full_name,member_number,village,program,study_level)").eq("id",id).maybeSingle(),
     supabase.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),
     supabase.from("administrative_attachments").select("id,file_name,content_type,size_bytes,created_at").eq("entity_type","issuance").eq("entity_id",id).order("created_at",{ascending:false}),

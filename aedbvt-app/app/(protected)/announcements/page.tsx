@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { getPeople } from "@/lib/people";
@@ -18,8 +19,9 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{ data: profile }, { data: rows }] = await Promise.all([
-    supabase.from("profiles").select("role").eq("id", user!.id).single(),
+    supabase.from("profiles").select("role").eq("id", user.id).single(),
     supabase.from("announcements").select("id,title,message,level,pinned,published_at,created_at,created_by").order("created_at",{ascending:false}),
   ]);
   const staff = isStaff(profile?.role);

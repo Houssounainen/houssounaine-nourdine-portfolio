@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { Sheet, Tabs } from "@/components/sheet";
@@ -24,8 +24,9 @@ export default async function PartnersPage({
   const filters=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:partners},{data:commitments}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("partners").select("id,name,partner_type,status,contact_name,email,phone,created_at").order("name"),
     supabase.from("partner_commitments").select("id,partner_id,title,pledged_amount,received_amount,status,contribution_type,pledged_on,due_on").order("pledged_on",{ascending:false}),
   ]);

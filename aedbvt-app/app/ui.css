@@ -921,6 +921,15 @@ button.avatar-editor { padding: 0; border: 0; background: none; cursor: pointer;
 .member-actions-menu > div button.menu-danger, .member-actions-menu > div button.menu-danger svg { color: var(--red, #c0392b); }
 .member-actions-menu .menu-label { margin: 8px 10px 2px; color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .member-actions-menu .menu-hint { display: block; padding: 4px 10px 6px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.member-actions-menu > div { z-index: 1100; }
+.member-actions-menu .menu-sheet-head { display: none; }
+/* Sur téléphone : panneau en bas de l’écran, au-dessus de la barre de navigation, avec un fond assombri. */
+.member-actions-menu.is-sheet[open]::before { content: ""; position: fixed; inset: 0; z-index: 1099; background: #10182866; }
+.member-actions-menu.is-sheet > div { position: fixed; top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); min-width: 0; max-height: 78vh; padding: 6px 6px 10px; border-radius: 16px; box-shadow: 0 -8px 40px #0000002e; overscroll-behavior: contain; }
+.member-actions-menu.is-sheet .menu-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px 6px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.member-actions-menu.is-sheet .menu-sheet-head b { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.member-actions-menu.is-sheet .menu-sheet-head button { flex: 0 0 auto; justify-content: center; width: 40px; height: 40px; padding: 0; }
+.member-actions-menu.is-sheet > div button, .member-actions-menu.is-sheet > div a { height: 46px; font-size: 15px; }
 
 /* ———— Rôles et accès ———— */
 .roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }

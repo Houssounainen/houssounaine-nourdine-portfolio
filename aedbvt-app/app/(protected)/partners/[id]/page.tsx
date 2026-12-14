@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { createCommitment, recordPartnerReceipt, updateCommitmentStatus, updatePartner } from "../actions";
@@ -13,9 +13,10 @@ export default async function PartnerDetailPage({params}:{params:Promise<{id:str
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [{data:profile},{data:partner},{data:commitments},{data:categories},{data:accounts}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("partners").select("*").eq("id",id).maybeSingle(),
     supabase.from("partner_commitments").select("*").eq("partner_id",id).order("created_at",{ascending:false}),
     supabase.from("finance_categories").select("id,code,name,kind,active").eq("kind","income").eq("active",true).order("code"),

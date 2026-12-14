@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { addInvoiceItem, cancelInvoice, recordInvoicePayment } from "../../actions";
 import { uploadFinancialAttachment } from "@/lib/financial-files";
@@ -14,7 +14,8 @@ export default async function InvoiceDetailPage({params,searchParams}:{params:Pr
   const {erreur}=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
-  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user!.id).single();
+  if (!user) redirect("/login");
+  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();
   if(!["admin","bureau","tresorier"].includes(profile?.role||"")) notFound();
   const isAdmin=profile?.role==="admin";
 

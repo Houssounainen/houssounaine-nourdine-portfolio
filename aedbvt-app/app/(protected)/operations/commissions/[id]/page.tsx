@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { addCommissionMember, closeCommission, removeCommissionMember } from "../../actions";
@@ -8,6 +8,7 @@ export default async function CommissionPage({params}:{params:Promise<{id:string
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -16,7 +17,7 @@ export default async function CommissionPage({params}:{params:Promise<{id:string
     {data:profiles},
     {data:tasks},
   ]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("commissions").select("id,name,description,mandate,status,lead_profile_id,decision_id,starts_on,ends_on,created_at").eq("id",id).maybeSingle(),
     supabase.from("commission_members").select("commission_id,profile_id,role,joined_at,left_at").eq("commission_id",id).order("joined_at"),
     supabase.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),

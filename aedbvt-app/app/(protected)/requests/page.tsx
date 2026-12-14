@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { processRequest } from "./actions";
@@ -15,8 +15,9 @@ export default async function RequestsPage({
   const filters=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:requests},{data:issuances}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("member_service_requests").select("id,request_type,subject,details,status,response,created_at,updated_at,members(full_name,member_number,village)").order("created_at",{ascending:false}),
     supabase.from("administrative_issuances").select("id,service_request_id,status").not("service_request_id","is",null)
   ]);

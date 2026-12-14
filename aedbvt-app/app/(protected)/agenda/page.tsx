@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { saveMeetingMinutes } from "./actions";
@@ -9,8 +10,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{ data: profile }, { data: events }, { data: meetings }, { data: eventRegs }, { data: meetingRegs }] = await Promise.all([
-    supabase.from("profiles").select("role").eq("id", user!.id).single(),
+    supabase.from("profiles").select("role").eq("id", user.id).single(),
     supabase.from("events").select("id,title,description,location,category,starts_at,ends_at").order("starts_at"),
     supabase.from("meetings").select("id,title,starts_at,location,mode,agenda,minutes").order("starts_at"),
     supabase.from("event_registrations").select("event_id,user_id,status"),
@@ -25,8 +27,8 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   (eventRegs || []).filter((x) => x.status === "going").forEach((x) => eventCount.set(x.event_id, (eventCount.get(x.event_id) || 0) + 1));
   const meetingCount = new Map<string, number>();
   (meetingRegs || []).filter((x) => x.status === "confirmed").forEach((x) => meetingCount.set(x.meeting_id, (meetingCount.get(x.meeting_id) || 0) + 1));
-  const myEvents = new Set((eventRegs || []).filter((x) => x.user_id === user!.id && x.status === "going").map((x) => x.event_id));
-  const myMeetings = new Set((meetingRegs || []).filter((x) => x.user_id === user!.id && x.status === "confirmed").map((x) => x.meeting_id));
+  const myEvents = new Set((eventRegs || []).filter((x) => x.user_id === user.id && x.status === "going").map((x) => x.event_id));
+  const myMeetings = new Set((meetingRegs || []).filter((x) => x.user_id === user.id && x.status === "confirmed").map((x) => x.meeting_id));
 
   const items: AgendaItem[] = [
     ...(events || []).map((item) => ({ id: item.id, kind: "event" as const, title: item.title, starts_at: item.starts_at, ends_at: item.ends_at, location: item.location, label: item.category || "Événement", description: item.description, mine: myEvents.has(item.id), count: eventCount.get(item.id) || 0 })),

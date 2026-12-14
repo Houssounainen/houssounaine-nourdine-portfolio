@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { createVersion, proposeAmendment, publishVersion, reviewAmendment, reviewVersion, submitVersion, updateDraftVersion, withdrawAmendment } from "../actions";
@@ -8,9 +8,10 @@ export default async function GovernanceDocumentDetailPage({params}:{params:Prom
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [{data:profile},{data:doc},{data:versions},{data:amendments}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("governance_documents").select("id,title,category,version,published,current_version_id,updated_at").eq("id",id).maybeSingle(),
     supabase.from("governance_document_versions").select("id,version_label,title,body,change_summary,status,based_on_version_id,checksum,created_by,approved_by,approved_at,published_at,created_at,updated_at").eq("document_id",id).order("created_at",{ascending:false}),
     supabase.from("governance_amendments").select("id,number,title,rationale,proposed_text,status,proposed_by,decision_notes,decided_at,created_at").eq("document_id",id).order("created_at",{ascending:false}),
@@ -100,7 +101,7 @@ export default async function GovernanceDocumentDetailPage({params}:{params:Prom
           <h3>{a.title}</h3>{a.rationale&&<p><b>Motif :</b> {a.rationale}</p>}<div className="amendment-text">{a.proposed_text}</div>
           {a.decision_notes&&<p className="staff-response"><b>Décision :</b> {a.decision_notes}</p>}
           {staff&&!["adopted","rejected","withdrawn"].includes(a.status)&&<form action={reviewAmendment} className="review-box"><input type="hidden" name="amendment_id" value={a.id}/><input type="hidden" name="document_id" value={doc.id}/><label>Note<textarea name="decision_notes" rows={2}/></label><div className="review-actions"><button className="button secondary" name="status" value="review">Mettre en revue</button><button className="button primary" name="status" value="adopted">Marquer adopté</button><button className="button secondary" name="status" value="rejected">Rejeter</button></div></form>}
-          {a.proposed_by===user!.id&&["proposed","review"].includes(a.status)&&<form action={withdrawAmendment}><input type="hidden" name="amendment_id" value={a.id}/><input type="hidden" name="document_id" value={doc.id}/><button className="button secondary">Retirer ma proposition</button></form>}
+          {a.proposed_by===user.id&&["proposed","review"].includes(a.status)&&<form action={withdrawAmendment}><input type="hidden" name="amendment_id" value={a.id}/><input type="hidden" name="document_id" value={doc.id}/><button className="button secondary">Retirer ma proposition</button></form>}
         </article>)}
         {!amendments?.length&&<div className="panel empty-state">Aucun amendement.</div>}
       </div>

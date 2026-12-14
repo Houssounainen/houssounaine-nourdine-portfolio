@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { closeCorrespondence, dispatchCorrespondence, reviewCorrespondence, startIncomingCorrespondenceReview, submitCorrespondence, updateCorrespondenceDraft, uploadAdministrativeAttachment } from "../../actions";
@@ -8,6 +8,7 @@ export default async function CorrespondenceDetailPage({params}:{params:Promise<
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -15,7 +16,7 @@ export default async function CorrespondenceDetailPage({params}:{params:Promise<
     {data:profiles},
     {data:attachments},
   ]=await Promise.all([
-    supabase.from("profiles").select("role,full_name").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role,full_name").eq("id",user.id).single(),
     supabase.from("correspondence_register").select("id,number,direction,category,subject,correspondent_name,correspondent_contact,body,received_on,sent_on,status,member_id,service_request_id,decision_id,assigned_to,secretary_approved_by,secretary_approved_at,presidency_approved_by,presidency_approved_at,dispatched_at,notes,created_by,created_at,updated_at").eq("id",id).maybeSingle(),
     supabase.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),
     supabase.from("administrative_attachments").select("id,file_name,content_type,size_bytes,created_at").eq("entity_type","correspondence").eq("entity_id",id).order("created_at",{ascending:false}),

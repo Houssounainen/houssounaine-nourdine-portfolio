@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { addTaskUpdate, updateTaskAssignment, updateTaskState } from "../../actions";
@@ -12,6 +12,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -20,7 +21,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
     {data:commissions},
     {data:profiles},
   ]=await Promise.all([
-    supabase.from("profiles").select("id,role,full_name").eq("id",user!.id).single(),
+    supabase.from("profiles").select("id,role,full_name").eq("id",user.id).single(),
     supabase.from("operational_tasks").select("id,title,description,status,priority,progress,due_on,decision_id,assembly_id,commission_id,assignee_id,blocker_note,auto_generated,completed_at,created_at,updated_at").eq("id",id).maybeSingle(),
     supabase.from("task_updates").select("id,update_type,body,created_by,created_at").eq("task_id",id).order("created_at",{ascending:false}),
     supabase.from("commissions").select("id,name,status").eq("status","active").order("name"),
@@ -29,7 +30,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
 
   if(!task) notFound();
   const staff=isStaff(profile?.role);
-  const visibleProfiles=staff?(profiles||[]):((profiles||[]).filter(p=>p.id===user!.id));
+  const visibleProfiles=staff?(profiles||[]):((profiles||[]).filter(p=>p.id===user.id));
   const profileMap=new Map(visibleProfiles.map(p=>[p.id,p]));
 
   const [{data:decision},{data:assembly}]=await Promise.all([
@@ -52,7 +53,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
           {task.description&&<div className="article-body">{task.description}</div>}
           <dl className="task-meta-list">
             <div><dt>Échéance</dt><dd>{task.due_on?new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR"):"Non définie"}</dd></div>
-            <div><dt>Responsable</dt><dd>{task.assignee_id===user!.id?"Vous":profileMap.get(task.assignee_id||"")?.full_name||"Non attribué"}</dd></div>
+            <div><dt>Responsable</dt><dd>{task.assignee_id===user.id?"Vous":profileMap.get(task.assignee_id||"")?.full_name||"Non attribué"}</dd></div>
             <div><dt>Commission</dt><dd>{(commissions||[]).find(c=>c.id===task.commission_id)?.name||"Aucune"}</dd></div>
             <div><dt>Créée le</dt><dd>{new Date(task.created_at).toLocaleString("fr-FR")}</dd></div>
           </dl>
@@ -70,7 +71,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
             <textarea name="body" rows={3} required placeholder="Ajouter une note de suivi…"/>
             <button className="button secondary">Ajouter au journal</button>
           </form>
-          <div className="task-update-list">{(updates||[]).map(update=><div key={update.id}><span className={"badge update-"+update.update_type}>{update.update_type}</span><p>{update.body}</p><small>{update.created_by===user!.id?"Vous":profileMap.get(update.created_by||"")?.full_name||"Membre du projet"} · {new Date(update.created_at).toLocaleString("fr-FR")}</small></div>)}{!updates?.length&&<p>Aucune mise à jour.</p>}</div>
+          <div className="task-update-list">{(updates||[]).map(update=><div key={update.id}><span className={"badge update-"+update.update_type}>{update.update_type}</span><p>{update.body}</p><small>{update.created_by===user.id?"Vous":profileMap.get(update.created_by||"")?.full_name||"Membre du projet"} · {new Date(update.created_at).toLocaleString("fr-FR")}</small></div>)}{!updates?.length&&<p>Aucune mise à jour.</p>}</div>
         </article>
       </div>
 

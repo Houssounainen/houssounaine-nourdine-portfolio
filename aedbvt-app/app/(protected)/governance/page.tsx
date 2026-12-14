@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
@@ -21,8 +22,9 @@ function DateChip({value}:{value?:string|null}){
 export default async function GovernancePage() {
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:docs},{data:assemblies},{data:elections},{data:decisions}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("governance_documents").select("id,title,category,version,published,updated_at").order("category").order("title"),
     supabase.from("assemblies").select("id,title,assembly_type,starts_at,location,mode,status,quorum_percent").order("starts_at",{ascending:false}),
     supabase.from("elections").select("id,title,starts_at,ends_at,status,description").order("starts_at",{ascending:false}),

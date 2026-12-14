@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import {
@@ -13,6 +13,7 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -27,23 +28,23 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
     {data:recordedVotes},
     quorumResult
   ]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("assemblies").select("id,title,assembly_type,starts_at,location,mode,status,quorum_percent,agenda,notice,minutes,minutes_published,published_at,closed_at").eq("id",id).maybeSingle(),
     supabase.from("motions").select("id,title,body,vote_method,majority_rule,status,opens_at,closes_at").eq("assembly_id",id).order("created_at"),
     supabase.from("assembly_rsvps").select("user_id,status").eq("assembly_id",id),
     supabase.from("assembly_attendance").select("member_id,present,checked_in_at").eq("assembly_id",id),
     supabase.from("assembly_proxies").select("id,grantor_member_id,holder_member_id,status,created_at").eq("assembly_id",id).order("created_at",{ascending:false}),
-    supabase.from("members").select("id,full_name,member_number").eq("profile_id",user!.id).maybeSingle(),
+    supabase.from("members").select("id,full_name,member_number").eq("profile_id",user.id).maybeSingle(),
     supabase.rpc("list_proxy_eligible_members"),
-    supabase.from("motion_vote_receipts").select("motion_id").eq("user_id",user!.id),
-    supabase.from("recorded_motion_votes").select("motion_id,choice").eq("user_id",user!.id),
+    supabase.from("motion_vote_receipts").select("motion_id").eq("user_id",user.id),
+    supabase.from("recorded_motion_votes").select("motion_id,choice").eq("user_id",user.id),
     supabase.rpc("get_assembly_quorum",{p_assembly_id:id}),
   ]);
 
   if(!assembly) notFound();
   const staff=isStaff(profile?.role);
   const memberMap=new Map((directory||[]).map((m:any)=>[m.id,m]));
-  const myRsvp=(rsvps||[]).find((r:any)=>r.user_id===user!.id)?.status||null;
+  const myRsvp=(rsvps||[]).find((r:any)=>r.user_id===user.id)?.status||null;
   const voted=new Set([
     ...(motionReceipts||[]).map((x:any)=>x.motion_id),
     ...(recordedVotes||[]).map((x:any)=>x.motion_id),

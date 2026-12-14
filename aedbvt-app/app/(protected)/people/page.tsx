@@ -79,7 +79,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         return <Link className="soc-person-card" key={person.id} href={`/people/${person.id}`}>
           <span className="soc-person-cover" aria-hidden="true"/>
           <Avatar name={person.full_name} url={person.avatar_url} size={76} ring/>
-          <b>{person.full_name}{person.id === context.user!.id && <small> · vous</small>}</b>
+          <b>{person.full_name}{person.id === context.user.id && <small> · vous</small>}</b>
           <span className="soc-role-badge" style={{ "--role": color } as React.CSSProperties}>{ROLE_LABELS[role]}</span>
           <span className="soc-person-meta">
             {(person.program || person.study_level) && <span><UiIcon name="cap"/>{[person.program, person.study_level].filter(Boolean).join(" · ")}</span>}

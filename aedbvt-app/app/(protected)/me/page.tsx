@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -23,16 +24,17 @@ const statusLabels: Record<string,string> = {
 export default async function MySpacePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [{ data: profile }, { data: member }] = await Promise.all([
-    supabase.from("profiles").select("full_name,role,active").eq("id", user!.id).single(),
-    supabase.from("members").select("*").eq("profile_id", user!.id).maybeSingle(),
+    supabase.from("profiles").select("full_name,role,active").eq("id", user.id).single(),
+    supabase.from("members").select("*").eq("profile_id", user.id).maybeSingle(),
   ]);
 
   // Profil social (photo, bio) et compteurs d’activité : requêtes séparées pour dégrader proprement.
   const [{ data: social }, { count: postCount }] = await Promise.all([
-    supabase.from("profiles").select("avatar_url,bio").eq("id", user!.id).maybeSingle(),
-    supabase.from("community_posts").select("id", { count: "exact", head: true }).eq("author_id", user!.id).is("deleted_at", null),
+    supabase.from("profiles").select("avatar_url,bio").eq("id", user.id).maybeSingle(),
+    supabase.from("community_posts").select("id", { count: "exact", head: true }).eq("author_id", user.id).is("deleted_at", null),
   ]);
   const displayName = member?.full_name || profile?.full_name || "Membre";
   const hero = (stats: { label: string; value: number; href: string }[]) => <article className="soc-me-hero panel no-print" id="profil">
@@ -44,7 +46,7 @@ export default async function MySpacePage() {
         <p><span className="soc-role-badge">{ROLE_LABELS[normalizeRole(profile?.role)]}</span>{member?.member_number && <span className="soc-me-number">{member.member_number}</span>}</p>
       </div>
       <div className="soc-me-links">
-        <Link className="button secondary" href={`/people/${user!.id}`}><UiIcon name="eye"/>Voir mon profil public</Link>
+        <Link className="button secondary" href={`/people/${user.id}`}><UiIcon name="eye"/>Voir mon profil public</Link>
         <Link className="button secondary" href="/update-password"><UiIcon name="lock"/>Mot de passe</Link>
       </div>
     </div>
@@ -60,7 +62,7 @@ export default async function MySpacePage() {
   if (!member) {
     return (
       <section className="page">
-        {hero([{ label: "Publications", value: postCount || 0, href: `/people/${user!.id}` }])}
+        {hero([{ label: "Publications", value: postCount || 0, href: `/people/${user.id}` }])}
         <article className="panel warning"><h2>Compte non lié à une fiche membre</h2><p>Ton compte existe, mais aucune fiche membre AEDBVT n’est encore liée. L’administration doit effectuer le rattachement avant d’activer la carte et l’historique personnel.</p></article>
       </section>
     );
@@ -70,8 +72,8 @@ export default async function MySpacePage() {
     supabase.from("payments").select("id,amount,method,receipt_number,paid_at,status,dues_cycle_id,membership_dues_cycles(label)").eq("member_id", member.id).eq("status","confirmed").order("paid_at",{ascending:false}),
     supabase.from("member_service_requests").select("id,request_type,subject,details,status,response,created_at,updated_at").eq("member_id",member.id).order("created_at",{ascending:false}),
     supabase.from("administrative_issuances").select("id,number,document_type,subject,purpose,issued_at,verification_token").eq("member_id",member.id).eq("status","issued").order("issued_at",{ascending:false}),
-    supabase.from("event_registrations").select("event_id,status").eq("user_id",user!.id).eq("status","going"),
-    supabase.from("meeting_attendance").select("meeting_id,status").eq("user_id",user!.id).eq("status","confirmed"),
+    supabase.from("event_registrations").select("event_id,status").eq("user_id",user.id).eq("status","going"),
+    supabase.from("meeting_attendance").select("meeting_id,status").eq("user_id",user.id).eq("status","confirmed"),
     supabase.from("member_dues_overview").select("id,cycle_id,cycle_label,starts_on,ends_on,due_on,cycle_status,amount_due,waived_amount,paid_amount,balance,current_status").eq("member_id",member.id).order("starts_on",{ascending:false}),
   ]);
 
@@ -99,7 +101,7 @@ export default async function MySpacePage() {
   return (
     <section className="page my-space">
       {hero([
-        { label: "Publications", value: postCount || 0, href: `/people/${user!.id}` },
+        { label: "Publications", value: postCount || 0, href: `/people/${user.id}` },
         { label: "Reçus", value: payments?.length || 0, href: "#recus" },
         { label: "Participations", value: (eventRegs?.length || 0) + (meetingRegs?.length || 0), href: "#participations" },
       ])}

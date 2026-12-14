@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { getPeople } from "@/lib/people";
@@ -20,8 +21,9 @@ const ROOT_COLOR = "#101828";
 export default async function OrganizationPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{ data: profile }, { data: positions }, { data: members }] = await Promise.all([
-    supabase.from("profiles").select("role").eq("id", user!.id).single(),
+    supabase.from("profiles").select("role").eq("id", user.id).single(),
     supabase.from("organization_positions").select("id,slug,title,mission,parent_slug,sort_order,member_id,members(full_name,village,member_number,profile_id,photo_path)").eq("active",true).order("sort_order"),
     supabase.from("members").select("id,full_name,member_number,village").eq("status","active").order("full_name"),
   ]);

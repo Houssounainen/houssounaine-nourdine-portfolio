@@ -1,5 +1,5 @@
 import { getPeople } from "@/lib/people";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
@@ -28,8 +28,9 @@ export default async function CaseDetailPage({params}:{params:Promise<{id:string
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:item},{data:updates}]=await Promise.all([
-    supabase.from("profiles").select("role,full_name").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role,full_name").eq("id",user.id).single(),
     supabase.from("confidential_cases")
       .select("id,case_number,submitted_by,member_id,category,subject,details,desired_outcome,priority,status,assigned_to,resolution_summary,resolved_at,closed_at,created_at,updated_at")
       .eq("id",id).maybeSingle(),
