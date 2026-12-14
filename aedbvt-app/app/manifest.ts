@@ -13,6 +13,8 @@ export default function manifest():MetadataRoute.Manifest{
     theme_color:"#07162f",
     orientation:"portrait-primary",
     lang:"fr",
+    // Permet à Chrome (Android) de savoir que l’app est déjà installée, même ouverte dans un onglet.
+    related_applications:[{platform:"webapp",url:"https://aedbvt-houssounourdine-2288.vercel.app/manifest.webmanifest"}],
     categories:["productivity","social","education"],
     icons:[
       {src:"/icons/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},

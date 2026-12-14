@@ -1,3 +1,4 @@
+import { InstallAppButton } from "@/components/install-app-button";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -135,6 +136,7 @@ export default async function DashboardPage() {
           </div>
           <div className="hm-hero-actions">
             <Link className="hm-glass-btn" href="/me#carte"><UiIcon name="user"/>Ma carte</Link>
+            <InstallAppButton className="hm-glass-btn"/>
             {contentManager&&<Link className="hm-glass-btn is-solid" href="/content?new=1"><UiIcon name="plus"/>Publier</Link>}
           </div>
         </div>
