@@ -79,6 +79,7 @@
 .official-stamp span { max-width: 80px; line-height: 1.3; }
 .official-signature-img { display: block; height: 56px; max-width: 190px; margin: 2px 0 -58px 8px; object-fit: contain; object-position: left bottom; position: relative; z-index: 1; }
 .official-stamp-img { width: 128px; height: 128px; object-fit: contain; transform: rotate(-9deg); opacity: .92; mix-blend-mode: multiply; }
+.official-stamp.has-stamp { border: 0; width: auto; height: auto; }
 .official-foot { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10.5px; text-align: center; }
 @media (max-width: 720px) {
   .official-sheet { min-height: 0; padding: 28px 20px 20px; }

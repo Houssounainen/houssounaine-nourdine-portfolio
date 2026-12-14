@@ -14,7 +14,7 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
   if (!context.allowed) notFound();
   const { supabase } = context;
 
-  const [{ data: invoice }, { data: items }, { data: payments }, settings, signatories] = await Promise.all([
+  const [{ data: invoice }, { data: items }, { data: payments }, settings, finance] = await Promise.all([
     supabase.from("invoices").select("id,number,recipient_name,recipient_email,recipient_phone,recipient_address,subject,total,status,issued_at,due_at,notes").eq("id", id).maybeSingle(),
     supabase.from("invoice_items").select("id,position,description,quantity,unit_price").eq("invoice_id", id).order("position"),
     supabase.from("invoice_payments").select("amount").eq("invoice_id", id),
@@ -22,6 +22,9 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
     getSignatories(supabase, FINANCE_SIGNATORIES),
   ]);
   if (!invoice) notFound();
+  // Seuls les postes pourvus signent (le Président signe seul tant que le Trésorier n’est pas élu).
+  const named = finance.filter(person => person.name);
+  const signatories = named.length ? named : finance;
 
   const total = Number(invoice.total || 0);
   const paid = (payments || []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
