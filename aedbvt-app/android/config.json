@@ -11,7 +11,7 @@
   "themeColorDark": "#07162f",
   "navigationColor": "#07162f",
   "navigationColorDark": "#07162f",
-  "backgroundColor": "#f4f7fb",
+  "backgroundColor": "#ffffff",
   "fallbackType": "customtabs",
   "enableNotifications": true,
   "enableSiteSettingsShortcut": true

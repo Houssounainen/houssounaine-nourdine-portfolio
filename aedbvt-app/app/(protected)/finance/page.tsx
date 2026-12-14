@@ -9,6 +9,8 @@ import { addExpense, addPayment, approveBudget, createBudget, saveBudgetLine } f
 import { uploadFinancialAttachment } from "@/lib/financial-files";
 import "@/app/manage.css";
 import { PageIcon } from "@/components/manage/page-icon";
+import { ConfirmButton } from "@/components/confirm-button";
+import { cancelPayment, deleteBudgetLine, deleteExpense, deletePayment, reopenBudget, updateExpense, updatePayment } from "./edit-actions";
 
 const fmt = (value: number) => value.toLocaleString("fr-FR") + " Ar";
 const budgetStatus: Record<string,string> = { draft: "Brouillon", approved: "Approuvé", closed: "Clôturé" };
@@ -19,11 +21,13 @@ function DateChip({ value }: { value?: string | null }) {
   return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short"}).replace(".","")}</small></span>;
 }
 
-export default async function FinancePage() {
+export default async function FinancePage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+  const { erreur } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { data: profile } = await supabase.from("profiles").select("role").eq("id",user!.id).single();
   if (!can(profile?.role,"finance_manage")) notFound();
+  const isAdmin = can(profile?.role,"admin_manage");
 
   const [
     { data: members },
@@ -37,8 +41,8 @@ export default async function FinancePage() {
     { data: duesCycles },
   ] = await Promise.all([
     supabase.from("members").select("id,full_name,member_number").eq("status","active").order("full_name"),
-    supabase.from("payments").select("id,amount,method,receipt_number,paid_at,account_id,category_id,members(full_name,member_number)").order("paid_at",{ascending:false}).limit(30),
-    supabase.from("expenses").select("id,label,amount,spent_at,reference,account_id,category_id,payment_method").order("spent_at",{ascending:false}).limit(30),
+    supabase.from("payments").select("id,amount,method,receipt_number,status,paid_at,account_id,category_id,external_reference,notes,members(full_name,member_number)").order("paid_at",{ascending:false}).limit(30),
+    supabase.from("expenses").select("id,label,amount,spent_at,reference,account_id,category_id,payment_method,notes").order("spent_at",{ascending:false}).limit(30),
     supabase.from("finance_categories").select("id,code,name,kind,active").eq("active",true).order("code"),
     supabase.from("cash_accounts").select("id,name,kind,provider,active").eq("active",true).order("name"),
     supabase.from("budget_years").select("id,label,starts_on,ends_on,status,approved_at").order("starts_on",{ascending:false}),
@@ -61,19 +65,26 @@ export default async function FinancePage() {
   (expenseAttachments||[]).forEach((file)=>expenseFiles.set(file.entity_id,[...(expenseFiles.get(file.entity_id)||[]),file]));
 
   const allLedger=ledger||[];
-  const totalIncome=allLedger.reduce((sum,row)=>sum+Number(row.income||0),0);
-  const totalExpense=allLedger.reduce((sum,row)=>sum+Number(row.expense||0),0);
+  // Les soldes portent sur toutes les écritures, pas seulement sur les 120 affichées.
+  const totals:{income:number|null;expense:number|null;account_id:string|null;category_id:string|null}[]=[];
+  for(let from=0;;from+=1000){
+    const {data:chunk}=await supabase.from("finance_ledger").select("income,expense,account_id,category_id").order("entry_date").order("id").range(from,from+999);
+    totals.push(...(chunk||[]));
+    if(!chunk||chunk.length<1000) break;
+  }
+  const totalIncome=totals.reduce((sum,row)=>sum+Number(row.income||0),0);
+  const totalExpense=totals.reduce((sum,row)=>sum+Number(row.expense||0),0);
   const balance=totalIncome-totalExpense;
 
   const accountBalances=(accounts||[]).map((account)=>{
-    const rows=allLedger.filter((row)=>row.account_id===account.id);
+    const rows=totals.filter((row)=>row.account_id===account.id);
     const income=rows.reduce((sum,row)=>sum+Number(row.income||0),0);
     const expense=rows.reduce((sum,row)=>sum+Number(row.expense||0),0);
     return {...account,income,expense,balance:income-expense};
   });
 
   const actualByCategory=new Map<string,number>();
-  allLedger.forEach((row)=>{
+  totals.forEach((row)=>{
     if(!row.category_id) return;
     const signed=Number(row.income||0)-Number(row.expense||0);
     actualByCategory.set(row.category_id,(actualByCategory.get(row.category_id)||0)+signed);
@@ -82,6 +93,63 @@ export default async function FinancePage() {
   const plannedIncome=incomeCategories.reduce((sum,cat)=>sum+Number(lineMap.get(cat.id)?.planned_amount||0),0);
   const plannedExpense=expenseCategories.reduce((sum,cat)=>sum+Number(lineMap.get(cat.id)?.planned_amount||0),0);
   const memberName=(p:any)=>Array.isArray(p.members)?p.members[0]?.full_name:p.members?.full_name;
+  const methods=["MVola","Orange Money","Airtel Money","Espèces","Virement"];
+  const history=(table:string,id:string)=>isAdmin?<Link className="button ghost" href={`/admin/audit?table=${table}&q=${id}`}><UiIcon name="clock"/>Historique</Link>:null;
+  const localDate=(value?:string|null)=>value?new Date(value).toLocaleDateString("sv-SE",{timeZone:"Indian/Antananarivo"}):"";
+
+  const paymentEditor=(p:any)=><Sheet label="Modifier" title="Corriger le paiement" description={(memberName(p)||"Membre")+" · "+(p.receipt_number||"reçu")} icon="pencil" variant="secondary" successMessage="">
+    <form action={updatePayment} className="form-stack">
+      <input type="hidden" name="id" value={p.id}/><input type="hidden" name="back" value="/finance#cotisations"/>
+      <div className="form-two">
+        <label>Montant (Ar)<input name="amount" type="number" min="1" defaultValue={Number(p.amount)} required/></label>
+        <label>Date<input name="paid_on" type="date" defaultValue={localDate(p.paid_at)}/></label>
+      </div>
+      <div className="form-two">
+        <label>Moyen<select name="method" defaultValue={p.method||"Espèces"}>{[...new Set([p.method,...methods].filter(Boolean))].map(m=><option key={m}>{m}</option>)}</select></label>
+        <label>Référence externe<input name="external_reference" defaultValue={p.external_reference||""}/></label>
+      </div>
+      <div className="form-two">
+        <label>Catégorie<select name="category_id" defaultValue={p.category_id||""}><option value="">—</option>{incomeCategories.map(c=><option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</select></label>
+        <label>Compte<select name="account_id" defaultValue={p.account_id||""}><option value="">—</option>{(accounts||[]).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+      </div>
+      <label>Note<textarea name="notes" rows={2} defaultValue={p.notes||""}/></label>
+      <small className="muted">La cotisation du membre et les soldes se recalculent automatiquement. Chaque correction est gardée dans l’historique.</small>
+      <button className="button primary">Enregistrer la correction</button>
+    </form>
+    <form action={cancelPayment} className="form-stack">
+      <input type="hidden" name="id" value={p.id}/><input type="hidden" name="back" value="/finance#cotisations"/>
+      <p className="form-section">Annuler le reçu</p>
+      <label>Motif<input name="reason" placeholder="Erreur de saisie, doublon…"/></label>
+      <div className="form-actions">
+        <ConfirmButton message="Annuler ce reçu ? Le montant sortira des recettes et de la cotisation du membre." className="button secondary">Annuler le reçu</ConfirmButton>
+        {isAdmin&&<ConfirmButton message="Supprimer définitivement ce paiement ? Cette action ne peut pas être défaite (elle reste dans l’historique)." formAction={deletePayment}>Supprimer</ConfirmButton>}
+      </div>
+    </form>
+  </Sheet>;
+
+  const expenseEditor=(e:any)=><Sheet label="Modifier" title="Corriger la dépense" description={e.label} icon="pencil" variant="secondary" successMessage="">
+    <form action={updateExpense} className="form-stack">
+      <input type="hidden" name="id" value={e.id}/><input type="hidden" name="back" value="/finance#depenses"/>
+      <label>Libellé<input name="label" defaultValue={e.label} required/></label>
+      <div className="form-two">
+        <label>Montant (Ar)<input name="amount" type="number" min="1" defaultValue={Number(e.amount)} required/></label>
+        <label>Date<input name="spent_at" type="date" defaultValue={e.spent_at||""} required/></label>
+      </div>
+      <div className="form-two">
+        <label>Catégorie<select name="category_id" defaultValue={e.category_id||""}><option value="">—</option>{expenseCategories.map(c=><option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</select></label>
+        <label>Compte<select name="account_id" defaultValue={e.account_id||""}><option value="">—</option>{(accounts||[]).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+      </div>
+      <div className="form-two">
+        <label>Moyen<select name="payment_method" defaultValue={e.payment_method||"Espèces"}>{[...new Set([e.payment_method,...methods].filter(Boolean))].map(m=><option key={m}>{m}</option>)}</select></label>
+        <label>Référence<input name="reference" defaultValue={e.reference||""}/></label>
+      </div>
+      <label>Note<textarea name="notes" rows={2} defaultValue={e.notes||""}/></label>
+      <div className="form-actions">
+        <button className="button primary">Enregistrer la correction</button>
+        {isAdmin&&<ConfirmButton message="Supprimer définitivement cette dépense ? Le solde du compte sera recalculé." formAction={deleteExpense}>Supprimer</ConfirmButton>}
+      </div>
+    </form>
+  </Sheet>;
 
   /* ———— Formulaires ———— */
   const paymentForm=<form action={addPayment} className="form-stack">
@@ -160,8 +228,13 @@ export default async function FinancePage() {
         text:[memberName(p),p.receipt_number,p.method].filter(Boolean).join(" "),
         node:<div className="list-row is-static stack-sm">
           <DateChip value={p.paid_at}/>
-          <div><b>{memberName(p)||"Membre"}</b><small>{p.receipt_number||"reçu en génération"} · {accountMap.get(p.account_id)?.name||p.method}</small></div>
-          <div className="row-end"><strong className="positive">+ {fmt(Number(p.amount))}</strong></div>
+          <div><b>{memberName(p)||"Membre"}</b><small>{p.status==="cancelled"?"Reçu annulé":p.status==="pending"?"En attente":p.receipt_number||"reçu en génération"} · {accountMap.get(p.account_id)?.name||p.method}</small></div>
+          <div className="row-end">
+            {p.status==="cancelled"?<s className="muted">{fmt(Number(p.amount))}</s>:<strong className="positive">+ {fmt(Number(p.amount))}</strong>}
+            {p.status==="confirmed"&&<Link className="button ghost" href={"/receipts/"+p.id}>Reçu</Link>}
+            {p.status!=="cancelled"?paymentEditor(p):isAdmin&&<form action={deletePayment}><input type="hidden" name="id" value={p.id}/><input type="hidden" name="back" value="/finance#cotisations"/><ConfirmButton message="Supprimer définitivement ce paiement annulé ?">Supprimer</ConfirmButton></form>}
+            {history("payments",p.id)}
+          </div>
         </div>,
       }))}
     />
@@ -186,6 +259,8 @@ export default async function FinancePage() {
           </div>
           <div className="row-end">
             <strong className="negative">− {fmt(Number(e.amount))}</strong>
+            {expenseEditor(e)}
+            {history("expenses",e.id)}
             <Sheet label={files.length?"Pièce +":"Justificatif"} title="Joindre un justificatif" description={e.label} icon="document" variant="secondary">
               <form action={uploadFinancialAttachment} encType="multipart/form-data" className="form-stack">
                 <input type="hidden" name="entity_type" value="expense"/>
@@ -206,7 +281,7 @@ export default async function FinancePage() {
       <form action={createBudget} className="budget-create-inline"><label>Exercice<input name="label" placeholder="2026-2027" required/></label><label>Début<input name="starts_on" type="date" required/></label><label>Fin<input name="ends_on" type="date" required/></label><button className="button primary">Créer le budget</button></form>
     </div>
     : <>
-      <div className="tab-head"><p>Budget {activeBudget.label} · {budgetStatus[activeBudget.status]||activeBudget.status}</p>{activeBudget.status==="draft"&&<form action={approveBudget}><input type="hidden" name="budget_id" value={activeBudget.id}/><button className="button primary">Approuver le budget</button></form>}</div>
+      <div className="tab-head"><p>Budget {activeBudget.label} · {budgetStatus[activeBudget.status]||activeBudget.status}</p>{activeBudget.status==="draft"&&<form action={approveBudget}><input type="hidden" name="budget_id" value={activeBudget.id}/><button className="button primary">Approuver le budget</button></form>}{activeBudget.status!=="draft"&&isAdmin&&<form action={reopenBudget}><input type="hidden" name="budget_id" value={activeBudget.id}/><ConfirmButton message="Rouvrir ce budget ? Il repassera en brouillon pour pouvoir corriger les prévisions, puis devra être approuvé à nouveau." className="button secondary">Rouvrir pour corriger</ConfirmButton></form>}{history("budget_lines",activeBudget.id)}</div>
       <div className="panel budget-head"><div><small>Recettes prévues</small><strong>{fmt(plannedIncome)}</strong></div><div><small>Dépenses prévues</small><strong>{fmt(plannedExpense)}</strong></div><div><small>Résultat prévisionnel</small><strong>{fmt(plannedIncome-plannedExpense)}</strong></div><div><small>Statut</small><strong>{budgetStatus[activeBudget.status]||activeBudget.status}</strong></div></div>
       <div className="panel budget-rows">
         {(categories||[]).map((cat)=>{
@@ -220,7 +295,7 @@ export default async function FinancePage() {
             <label>Prévision (Ar)<input name="planned_amount" type="number" min="0" defaultValue={planned}/></label>
             <label>Note<input name="notes" defaultValue={line?.notes||""}/></label>
             <div className="budget-real"><small>Réalisé {fmt(actual)} · {pct} %</small><span className="progress-mini"><i style={{width:pct+"%"}}/></span></div>
-            <button className="button secondary">Enregistrer</button>
+            {activeBudget.status==="draft"?<span className="budget-actions"><button className="button secondary">Enregistrer</button>{line&&<ConfirmButton message={"Supprimer la ligne « "+cat.name+" » du budget ?"} formAction={deleteBudgetLine} className="button ghost">Retirer</ConfirmButton>}</span>:<small className="muted">Budget verrouillé</small>}
           </form>;
         })}
       </div>
@@ -229,9 +304,11 @@ export default async function FinancePage() {
   return (
     <section className="page manage-page">
       <header className="page-header">
-        <div><PageIcon href="/finance"/><h1>Finances</h1><p>Solde {fmt(balance)} sur {allLedger.length} écriture(s) récente(s), {accountBalances.length} compte(s) actif(s).</p></div>
+        <div><PageIcon href="/finance"/><h1>Finances</h1><p>Solde {fmt(balance)} sur {totals.length} écriture(s), {accountBalances.length} compte(s) actif(s).</p></div>
         <div className="header-actions"><Link className="button secondary" href="/finance/mobile"><UiIcon name="phone"/>Paiements mobiles</Link><Link className="button secondary" href="/finance/dues"><UiIcon name="users"/>Cotisations</Link>{expenseSheet()}{paymentSheet()}</div>
       </header>
+
+      {erreur&&<p className="form-error" role="alert">{erreur}</p>}
 
       <div className="mg-stats stat-grid manage-stats">
         <article><a className="stat-link" href="#journal"><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="arrowUp"/></span><small>Recettes enregistrées</small><strong>{fmt(totalIncome)}</strong><span>cotisations et factures</span></a></article>

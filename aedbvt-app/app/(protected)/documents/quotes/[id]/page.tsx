@@ -4,11 +4,15 @@ import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { uploadFinancialAttachment } from "@/lib/financial-files";
 import { addQuoteItem, convertQuote, updateQuoteStatus } from "../../actions";
+import { Sheet } from "@/components/sheet";
+import { ConfirmButton } from "@/components/confirm-button";
+import { deleteQuote, deleteQuoteItem, updateQuote, updateQuoteItem } from "@/app/(protected)/finance/edit-actions";
 
 const fmt=(value:number)=>value.toLocaleString("fr-FR")+" Ar";
 
-export default async function QuoteDetailPage({params}:{params:Promise<{id:string}>}){
+export default async function QuoteDetailPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{erreur?:string}>}){
   const {id}=await params;
+  const {erreur}=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
   const [{data:profile},{data:quote},{data:items}]=await Promise.all([
@@ -21,17 +25,19 @@ export default async function QuoteDetailPage({params}:{params:Promise<{id:strin
   const finance=["admin","bureau","tresorier"].includes(profile?.role||"");
   const attachments=finance ? (await supabase.from("financial_attachments").select("id,file_name,content_type,size_bytes,created_at").eq("entity_type","quote").eq("entity_id",quote.id).order("created_at",{ascending:false})).data || [] : [];
   const editable=["draft","issued"].includes(quote.status);
+  const isAdmin=profile?.role==="admin";
   const canConvert=finance&&quote.status!=="cancelled"&&Number(quote.total)>0;
 
   return <section className="page">
     <header className="page-header"><div><Link className="back-link" href="/documents">← Documents</Link><h1>{quote.number}</h1></div><span className={"status-pill status-"+quote.status}>{quote.status}</span></header>
 
+    {erreur&&<p className="form-error" role="alert">{erreur}</p>}
     <div className="document-detail-grid">
       <article className="panel document-paper">
         <div className="document-paper-head"><div><span className="eyebrow">AEDBVT</span><h2>DEVIS</h2></div><div><b>{quote.number}</b><small>Émis le {new Date(quote.issued_at).toLocaleDateString("fr-FR")}</small>{quote.valid_until&&<small>Valable jusqu’au {new Date(quote.valid_until).toLocaleDateString("fr-FR")}</small>}</div></div>
         <div className="recipient-block"><small>Destinataire</small><b>{quote.recipient_name}</b><span>{quote.recipient_address||""}</span><span>{[quote.recipient_email,quote.recipient_phone].filter(Boolean).join(" · ")}</span></div>
         <h3 className="document-subject">{quote.subject}</h3>
-        <div className="line-table"><div className="line-head"><span>Description</span><span>Qté</span><span>Prix unitaire</span><span>Total</span></div>{(items||[]).map((item)=><div className="line-row" key={item.id}><span>{item.description}</span><span>{Number(item.quantity).toLocaleString("fr-FR")}</span><span>{fmt(Number(item.unit_price))}</span><strong>{fmt(Number(item.quantity)*Number(item.unit_price))}</strong></div>)}{!items?.length&&<div className="empty-line">Ajoutez au moins une ligne au devis.</div>}</div>
+        <div className="line-table"><div className="line-head"><span>Description</span><span>Qté</span><span>Prix unitaire</span><span>Total</span></div>{(items||[]).map((item)=><div className="line-row" key={item.id}><span>{item.description}</span><span>{Number(item.quantity).toLocaleString("fr-FR")}</span><span>{fmt(Number(item.unit_price))}</span><strong>{fmt(Number(item.quantity)*Number(item.unit_price))}</strong>{editable&&<div className="line-tools no-print"><Sheet label="Modifier" title="Modifier la ligne" icon="pencil" variant="ghost" successMessage=""><form action={updateQuoteItem} className="form-stack"><input type="hidden" name="id" value={item.id}/><input type="hidden" name="quote_id" value={quote.id}/><label>Description<input name="description" defaultValue={item.description} required/></label><label>Quantité<input name="quantity" type="number" min="0.01" step="0.01" defaultValue={Number(item.quantity)} required/></label><label>Prix unitaire (Ar)<input name="unit_price" type="number" min="0" step="1" defaultValue={Number(item.unit_price)} required/></label><button className="button primary">Enregistrer</button></form></Sheet><form action={deleteQuoteItem}><input type="hidden" name="id" value={item.id}/><input type="hidden" name="quote_id" value={quote.id}/><ConfirmButton message={"Supprimer la ligne « "+item.description+" » ?"} className="button ghost">Supprimer</ConfirmButton></form></div>}</div>)}{!items?.length&&<div className="empty-line">Ajoutez au moins une ligne au devis.</div>}</div>
         <div className="document-total"><span>Total</span><strong>{fmt(Number(quote.total||0))}</strong></div>
         {quote.notes&&<div className="document-notes"><b>Note</b><p>{quote.notes}</p></div>}
       </article>
@@ -43,7 +49,10 @@ export default async function QuoteDetailPage({params}:{params:Promise<{id:strin
             <Link className="button primary" href={"/documents/quotes/"+quote.id+"/print"}>Version officielle A4 (imprimer)</Link>
             <a className="button secondary" href={"/api/documents/quotes/"+quote.id}>PDF simple</a>
             {quote.status==="draft"&&<form action={updateQuoteStatus}><input type="hidden" name="quote_id" value={quote.id}/><input type="hidden" name="status" value="issued"/><button className="button primary">Marquer envoyé</button></form>}
-            {quote.status!=="cancelled"&&quote.status!=="accepted"&&<form action={updateQuoteStatus}><input type="hidden" name="quote_id" value={quote.id}/><input type="hidden" name="status" value="cancelled"/><button className="button danger-button">Annuler le devis</button></form>}
+            {editable&&<Sheet label="Modifier l’en-tête" title="Modifier le devis" description={quote.number} icon="pencil" variant="secondary" successMessage=""><form action={updateQuote} className="form-stack"><input type="hidden" name="id" value={quote.id}/><label>Destinataire<input name="recipient_name" defaultValue={quote.recipient_name} required/></label><div className="form-two"><label>E-mail<input name="recipient_email" type="email" defaultValue={quote.recipient_email||""}/></label><label>Téléphone<input name="recipient_phone" defaultValue={quote.recipient_phone||""}/></label></div><label>Adresse<input name="recipient_address" defaultValue={quote.recipient_address||""}/></label><label>Objet<input name="subject" defaultValue={quote.subject} required/></label><label>Valable jusqu’au<input name="valid_until" type="date" defaultValue={quote.valid_until||""}/></label><label>Note<textarea name="notes" rows={2} defaultValue={quote.notes||""}/></label><button className="button primary">Enregistrer</button></form></Sheet>}
+            {quote.status!=="cancelled"&&quote.status!=="accepted"&&<form action={updateQuoteStatus}><input type="hidden" name="quote_id" value={quote.id}/><input type="hidden" name="status" value="cancelled"/><ConfirmButton message="Annuler ce devis ?">Annuler le devis</ConfirmButton></form>}
+            {isAdmin&&<form action={deleteQuote}><input type="hidden" name="id" value={quote.id}/><ConfirmButton message={"Supprimer définitivement le devis "+quote.number+" et ses lignes ?"}>Supprimer le devis</ConfirmButton></form>}
+            {isAdmin&&<Link className="button ghost" href={"/admin/audit?table=quotes&q="+quote.id}>Historique des changements</Link>}
           </div>
         </article>
 

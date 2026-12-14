@@ -5,8 +5,11 @@ import { Avatar } from "@/components/avatar";
 import { UiIcon } from "@/components/ui-icon";
 import { Sheet, Tabs } from "@/components/sheet";
 import { assignPosition } from "./actions";
+import Image from "next/image";
+import { PrintButton } from "@/components/print-button";
+import { getPublicSettings } from "@/lib/public-settings";
 
-type Holder = { full_name: string; village: string | null; member_number: string | null; profile_id: string | null };
+type Holder = { full_name: string; village: string | null; member_number: string | null; profile_id: string | null; photo_path: string | null };
 type Position = { id: string; slug: string; title: string; mission: string | null; parent_slug: string | null; sort_order: number; member_id: string | null; holder: Holder | null };
 
 /** Couleurs des pôles : chaque fonction du Bureau a sa teinte, héritée par ses rattachés. */
@@ -18,7 +21,7 @@ export default async function OrganizationPage() {
   const { data: { user } } = await supabase.auth.getUser();
   const [{ data: profile }, { data: positions }, { data: members }] = await Promise.all([
     supabase.from("profiles").select("role").eq("id", user!.id).single(),
-    supabase.from("organization_positions").select("id,slug,title,mission,parent_slug,sort_order,member_id,members(full_name,village,member_number,profile_id)").eq("active",true).order("sort_order"),
+    supabase.from("organization_positions").select("id,slug,title,mission,parent_slug,sort_order,member_id,members(full_name,village,member_number,profile_id,photo_path)").eq("active",true).order("sort_order"),
     supabase.from("members").select("id,full_name,member_number,village").eq("status","active").order("full_name"),
   ]);
   const staff = isStaff(profile?.role);
@@ -28,7 +31,13 @@ export default async function OrganizationPage() {
 
   // Photos de profil des titulaires (members.profile_id → profiles.avatar_url)
   const people = await getPeople(supabase, rows.map(row => row.holder?.profile_id));
-  const photoOf = (position: Position) => position.holder?.profile_id ? people.get(position.holder.profile_id)?.avatar_url || null : null;
+  const identityPhotos = new Map<string, string>();
+  await Promise.all(rows.filter(row => row.holder?.photo_path && !(row.holder.profile_id && people.get(row.holder.profile_id)?.avatar_url)).map(async row => {
+    const { data } = await supabase.storage.from("identity-photos").createSignedUrl(row.holder!.photo_path!, 3600);
+    if (data?.signedUrl) identityPhotos.set(row.slug, data.signedUrl);
+  }));
+  const photoOf = (position: Position) => (position.holder?.profile_id ? people.get(position.holder.profile_id)?.avatar_url : null) || identityPhotos.get(position.slug) || null;
+  const settings = await getPublicSettings();
   const profileHref = (position: Position) => position.holder?.profile_id ? `/people/${position.holder.profile_id}` : undefined;
 
   // Couleur par pôle selon la profondeur dans l’arbre
@@ -87,7 +96,46 @@ export default async function OrganizationPage() {
     return <ul>{list.map(position => <li key={position.id} style={colorOf(position)}>{node(position)}{branch(position.slug)}</li>)}</ul>;
   }
 
-  const leaders = rows.filter(row => row.holder && row.parent_slug);
+  // Organigramme graphique : organes (AG), direction (Président), Bureau, commissions, contrôle.
+  const BUREAU = ["vice-president", "secretariat", "tresorerie"];
+  const organs = children(null);
+  const lead = organs.flatMap(organ => children(organ.slug)).filter(position => children(position.slug).length > 0 || position.slug === "president");
+  const control = organs.flatMap(organ => children(organ.slug)).filter(position => !lead.includes(position));
+  const under = lead.flatMap(position => children(position.slug));
+  const bureau = under.filter(position => BUREAU.includes(position.slug) || /adjoint|vice|secr|tr[ée]so|caiss/i.test(position.slug + " " + position.title));
+  const commissions = under.filter(position => !bureau.includes(position));
+
+  function card(position: Position, size: "xl" | "lg" | "md") {
+    const px = size === "xl" ? 120 : size === "lg" ? 92 : 64;
+    const sub = children(position.slug).filter(child => !under.includes(child) && !lead.includes(child));
+    const face = <span className={`oc-card is-${size}${position.holder ? "" : " is-vacant"}`} style={colorOf(position)}>
+      <span className="oc-photo" style={{ width: px + 8, height: px + 8 }}>
+        {position.holder ? <Avatar name={position.holder.full_name} url={photoOf(position)} size={px}/> : <span className="oc-vacant-face" style={{ width: px, height: px }}><UiIcon name="user"/></span>}
+      </span>
+      <span className="oc-role">{position.title}</span>
+      <b className="oc-name">{position.holder?.full_name || "Poste à pourvoir"}</b>
+      {position.holder?.village && <small className="oc-village">{position.holder.village}</small>}
+      {sub.length > 0 && <span className="oc-sub">{sub.map(child => <span key={child.id}>{child.title} · {child.holder?.full_name || "vacant"}</span>)}</span>}
+    </span>;
+    return <Sheet key={position.id} label={position.title} title={position.title} description={position.holder?.full_name || "Poste vacant"} successMessage="Titulaire enregistré" triggerClassName="oc-trigger" trigger={face}>
+      {details(position)}
+    </Sheet>;
+  }
+
+  const chart = <div className="oc-sheet">
+    <div className="oc-print-head">
+      <Image src="/aedbvt-logo.webp" alt="" width={64} height={64}/>
+      <div><b>{settings.association_name}</b><span>Organigramme du Bureau · {new Date().toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "Indian/Antananarivo" })}</span></div>
+    </div>
+    <div className="oc-chart">
+      {organs.map(organ => <div key={organ.id} className="oc-organ" style={colorOf(organ)}><UiIcon name="users"/><span><b>{organ.title}</b><small>Organe souverain</small></span></div>)}
+      {lead.length > 0 && <><span className="oc-link" aria-hidden="true"/><div className="oc-row is-lead">{lead.map(position => card(position, "xl"))}</div></>}
+      {bureau.length > 0 && <><span className="oc-link" aria-hidden="true"/><p className="oc-tier">Bureau exécutif</p><div className="oc-row is-bureau">{bureau.map(position => card(position, "lg"))}</div></>}
+      {commissions.length > 0 && <><span className="oc-link" aria-hidden="true"/><p className="oc-tier">Commissions</p><div className="oc-row is-commissions">{commissions.map(position => card(position, "md"))}</div></>}
+      {control.length > 0 && <><p className="oc-tier is-side">Rattaché à l’Assemblée générale</p><div className="oc-row is-control">{control.map(position => card(position, "md"))}</div></>}
+    </div>
+  </div>;
+
   const percent = rows.length ? Math.round(filled / rows.length * 100) : 0;
 
   return (
@@ -96,21 +144,13 @@ export default async function OrganizationPage() {
         <span className="icon-tile solid lg" style={{ "--tile": "#0ba5ec" } as React.CSSProperties}><UiIcon name="users"/></span>
         <div><h1>Organigramme</h1><p>Organes et fonctions de l’association. Sélectionnez un poste pour voir sa mission{staff ? " ou désigner un titulaire" : ""}.</p></div>
         <span className="hm-org-meter" aria-label={`${filled} postes pourvus sur ${rows.length}`}><span style={{ "--p": percent + "%" } as React.CSSProperties}/><b>{filled}/{rows.length}</b> postes pourvus</span>
+        <span className="no-print"><PrintButton label="Imprimer"/></span>
       </header>
-
-      {leaders.length > 0 && <section className="hm-org-team" aria-label="Responsables">
-        {leaders.map(position => <article key={position.id} className="hm-org-card" style={colorOf(position)}>
-          <span className="hm-org-card-band" aria-hidden="true"/>
-          <Avatar name={position.holder!.full_name} url={photoOf(position)} size={72} href={profileHref(position)} ring/>
-          <b>{position.holder!.full_name}</b>
-          <span className="hm-org-card-role">{position.title}</span>
-          {position.holder!.village && <small><UiIcon name="pin"/>{position.holder!.village}</small>}
-        </article>)}
-      </section>}
 
       {!rows.length ? <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "#0ba5ec" } as React.CSSProperties}><UiIcon name="users"/></span><div><b>Organigramme à construire</b><small>Les postes de l’association apparaîtront ici.</small></div></div>
       : <Tabs tabs={[
-        { id: "schema", label: "Schéma", content: <div className="org-chart-scroll hm-org-scroll"><div className="org-chart hm-org-chart">{branch(null)}</div></div> },
+        { id: "organigramme", label: "Organigramme", content: chart },
+        { id: "schema", label: "Arborescence", content: <div className="org-chart-scroll hm-org-scroll"><div className="org-chart hm-org-chart">{branch(null)}</div></div> },
         { id: "liste", label: "Liste", count: rows.length, content: <div className="hm-org-list">
           {rows.map(position => <div className="hm-org-row" key={position.id} style={colorOf(position)}>
             {position.holder ? <Avatar name={position.holder.full_name} url={photoOf(position)} size={44}/> : <span className="hm-org-vacant-av is-lg" aria-hidden="true"><UiIcon name="user"/></span>}

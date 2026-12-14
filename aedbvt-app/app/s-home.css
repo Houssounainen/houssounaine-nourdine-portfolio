@@ -425,3 +425,44 @@ button.org-chip.hm-org-chip.is-vacant { background: #fbfcfe; box-shadow: 0 0 0 1
 .panel .hm-empty { background: var(--bg-subtle); box-shadow: none; }
 .hm-cases .case-create-grid { margin-bottom: 18px; align-items: start; }
 @media (max-width: 980px) { .hm-dash .hm-hero-avatar { width: 54px !important; height: 54px !important; } }
+
+/* Organigramme graphique du Bureau */
+.oc-sheet { --oc-line: #cfd8e6; display: grid; gap: 18px; padding: clamp(16px, 3vw, 32px); border-radius: 22px; background: radial-gradient(1200px 400px at 50% -10%, #eef3ff, transparent), #fff; box-shadow: var(--shadow-xs); }
+.oc-print-head { display: none; }
+.oc-chart { display: flex; flex-direction: column; align-items: center; }
+.oc-organ { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 999px; background: #07162f; color: #fff; box-shadow: 0 10px 24px rgba(7, 22, 47, .22); }
+.oc-organ svg { width: 22px; height: 22px; color: #f8b900; }
+.oc-organ span { display: grid; line-height: 1.2; } .oc-organ small { color: #b8c4da; font-size: 12px; }
+.oc-link { width: 2px; height: 28px; background: var(--oc-line); }
+.oc-tier { margin: 4px 0 10px; padding: 4px 12px; border-radius: 999px; background: #f2f4f7; color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.oc-tier.is-side { margin-top: 26px; }
+.oc-row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; width: 100%; }
+.oc-row.is-bureau::before, .oc-row.is-commissions::before { content: ""; position: absolute; top: -10px; left: 16%; right: 16%; height: 2px; background: var(--oc-line); }
+.oc-trigger { all: unset; cursor: pointer; display: block; border-radius: 20px; }
+.oc-trigger:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.oc-card { position: relative; display: grid; justify-items: center; gap: 6px; width: 190px; padding: 18px 14px 16px; border-radius: 20px; background: #fff; border: 1px solid #e4e9f2; text-align: center; box-shadow: 0 6px 18px rgba(16, 24, 40, .07); transition: transform .15s ease, box-shadow .15s ease; }
+.oc-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 46px; border-radius: 20px 20px 0 0; background: linear-gradient(135deg, var(--pole), color-mix(in srgb, var(--pole) 55%, #fff)); opacity: .16; }
+.oc-trigger:hover .oc-card { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 24, 40, .12); }
+.oc-card.is-xl { width: 240px; padding: 22px 18px 20px; border-color: color-mix(in srgb, var(--pole) 35%, #e4e9f2); }
+.oc-card.is-md { width: 168px; padding: 14px 12px; }
+.oc-photo { position: relative; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--pole), color-mix(in srgb, var(--pole) 40%, #f8b900), var(--pole)); padding: 4px; box-sizing: border-box; }
+.oc-photo .ui-avatar { border: 3px solid #fff; box-sizing: border-box; }
+.oc-vacant-face { display: grid; place-items: center; border-radius: 50%; background: #f2f4f7; border: 3px solid #fff; color: #98a2b3; box-sizing: border-box; }
+.oc-vacant-face svg { width: 40%; height: 40%; }
+.oc-card.is-vacant { border-style: dashed; background: #fbfcfe; } .oc-card.is-vacant .oc-photo { background: #d0d5dd; }
+.oc-role { margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--pole) 14%, #fff); color: color-mix(in srgb, var(--pole) 80%, #101828); font-size: 12px; font-weight: 750; }
+.oc-name { font-size: 15.5px; line-height: 1.25; color: var(--text); } .oc-card.is-xl .oc-name { font-size: 18px; } .oc-card.is-vacant .oc-name { color: var(--muted); font-weight: 600; }
+.oc-village { color: var(--muted); font-size: 12px; }
+.oc-sub { display: grid; gap: 2px; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+@media (max-width: 620px) {
+  .oc-row { gap: 12px; } .oc-row::before { display: none; }
+  .oc-card, .oc-card.is-md { width: calc(50vw - 40px); min-width: 140px; } .oc-card.is-xl { width: min(260px, 80vw); }
+}
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  .hm-org .page-header, .hm-org [role="tablist"], .hm-org .no-print { display: none !important; }
+  .oc-sheet { box-shadow: none; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .oc-print-head { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid #07162f; }
+  .oc-print-head div { display: grid; } .oc-print-head b { font-size: 16px; } .oc-print-head span { color: #475467; font-size: 12px; }
+  .oc-card { box-shadow: none; break-inside: avoid; } .oc-trigger:hover .oc-card { transform: none; }
+}

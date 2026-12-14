@@ -26,7 +26,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const [{ data }, settings, signatories] = await Promise.all([
     supabase.from("payments")
       .select("id,amount,method,external_reference,receipt_number,paid_at,status,notes,members(id,full_name,member_number,village),membership_dues_cycles(label)")
-      .eq("id", id).eq("status", "confirmed").maybeSingle(),
+      .eq("id", id).in("status", ["confirmed", "cancelled"]).maybeSingle(),
     getPublicSettings(),
     getSignatories(supabase, FINANCE_SIGNATORIES.slice(0, 1)),
   ]);
@@ -45,7 +45,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     number={number}
     backHref={staff && member ? "/members/" + member.id : staff ? "/finance" : "/me"}
     backLabel={staff && member ? "Fiche du membre" : staff ? "Finances" : "Mon espace"}
-    status={{ label: "Payé", tone: "ok" }}
+    status={payment.status === "cancelled" ? { label: "Annulé", tone: "muted" } : { label: "Payé", tone: "ok" }}
     signatories={signatories}
     meta={[{ label: "Date du paiement", value: formatDate(payment.paid_at) }]}
   >

@@ -1,6 +1,6 @@
-const STATIC_CACHE="aedbvt-static-v1";
+const STATIC_CACHE="aedbvt-static-v2";
 const OFFLINE_URL="/offline";
-const PRECACHE=[OFFLINE_URL,"/aedbvt-logo.webp","/aedbvt-pwa.svg"];
+const PRECACHE=[OFFLINE_URL,"/aedbvt-logo.webp","/icons/icon-192.png","/icons/icon-96.png"];
 
 self.addEventListener("install",(event)=>{
   event.waitUntil(
@@ -32,7 +32,7 @@ self.addEventListener("fetch",(event)=>{
   const safeStatic=
     url.pathname.startsWith("/_next/static/") ||
     url.pathname==="/aedbvt-logo.webp" ||
-    url.pathname==="/aedbvt-pwa.svg";
+    url.pathname.startsWith("/icons/");
 
   if(safeStatic){
     event.respondWith(
@@ -57,7 +57,7 @@ self.addEventListener("push",(event)=>{
   const title=data.title||"AEDBVT";
   const options={
     body:data.body||"Nouvelle notification",
-    icon:data.icon||"/aedbvt-logo.webp",
+    icon:data.icon||"/icons/icon-192.png",
     badge:data.badge||"/aedbvt-logo.webp",
     tag:data.tag||"aedbvt",
     data:{url:data.url||"/notifications"},
