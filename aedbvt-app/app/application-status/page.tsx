@@ -3,6 +3,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PublicFooter } from "@/components/public-footer";
 
+export const metadata = { title: "Suivi de candidature", description: "Consulter l’état d’une demande d’adhésion." };
+
 const labels:Record<string,string>={
   pending:"Reçue",
   in_review:"En cours d’examen",
@@ -35,14 +37,14 @@ export default async function ApplicationStatusPage({
     }
   }
 
-  return <main id="contenu" className="public-flow-page">
+  return <main id="contenu" className="public-flow-page pub-join-page">
     <section className="public-flow-shell narrow">
       <header className="public-flow-header">
         <Link href="/" className="brand-mini"><Image src="/aedbvt-logo.webp" alt="" width={52} height={52}/><b>AEDBVT</b></Link>
         <Link href="/join">Déposer une candidature →</Link>
       </header>
 
-      <div className="public-flow-intro">
+      <div className="public-flow-intro pub-join-hero">
         <h1>Ma candidature</h1>
         <p>Utilisez la référence et le code de suivi reçus lors du dépôt. Ces deux éléments sont nécessaires pour afficher l’état du dossier.</p>
       </div>

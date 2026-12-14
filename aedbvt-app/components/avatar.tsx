@@ -9,7 +9,10 @@ function hue(name: string) {
 }
 
 export function initialsOf(name?: string | null) {
-  return (name || "?").split(/\s+/).filter(Boolean).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+  const words = (name || "?").split(/\s+/).filter(Boolean);
+  // « Contrôle des comptes » → CC, pas CD : les petits mots de liaison ne comptent pas.
+  const main = words.filter(word => !/^(de|des|du|d['’].*|la|le|les|l['’].*|et|&|à|au|aux)$/i.test(word));
+  return (main.length ? main : words).map(part => part.replace(/^[dl]['’]/i, "")[0] || part[0]).slice(0, 2).join("").toUpperCase();
 }
 
 /**

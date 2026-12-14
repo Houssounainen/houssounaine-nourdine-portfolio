@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PublicFooter } from "@/components/public-footer";
 import { getPublicSettings } from "@/lib/public-settings";
 
+export const metadata = { title: "Conditions d’utilisation" };
+
 export default async function TermsPage(){
   const settings=await getPublicSettings();
 

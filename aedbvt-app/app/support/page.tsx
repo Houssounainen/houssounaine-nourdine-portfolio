@@ -3,6 +3,8 @@ import { PublicFooter } from "@/components/public-footer";
 import { getPublicSettings } from "@/lib/public-settings";
 import { UiIcon } from "@/components/ui-icon";
 
+export const metadata = { title: "Support" };
+
 export default async function SupportPage(){
   const settings=await getPublicSettings();
   const email=settings.support_email||settings.contact_email;

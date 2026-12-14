@@ -3,6 +3,8 @@ import { requestPasswordReset } from "./actions";
 import { AuthShell } from "@/components/auth-shell";
 import { UiIcon } from "@/components/ui-icon";
 
+export const metadata = { title: "Mot de passe oublié" };
+
 export default async function ForgotPasswordPage({
   searchParams,
 }:{searchParams:Promise<{sent?:string;error?:string}>}){

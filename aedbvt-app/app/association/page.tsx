@@ -5,6 +5,8 @@ import { PublicFooter } from "@/components/public-footer";
 import { UiIcon } from "@/components/ui-icon";
 import { Avatar } from "@/components/avatar";
 
+export const metadata = { title: "L’association", description: "Le Bureau, l’organigramme et les documents de l’AEDBVT." };
+
 export const dynamic="force-dynamic";
 
 export default async function AssociationPage(){

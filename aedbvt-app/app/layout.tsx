@@ -14,9 +14,11 @@ import "./s-life.css";
 import "./brand.css";
 
 export const metadata: Metadata = {
+  metadataBase:new URL(process.env.NEXT_PUBLIC_APP_URL||"https://aedbvt-houssounourdine-2288.vercel.app"),
   applicationName:"AEDBVT",
   title: { default: "AEDBVT", template: "%s · AEDBVT" },
   description: "Application de gestion de l’AEDBVT à Tuléar.",
+  openGraph:{ siteName:"AEDBVT", locale:"fr_FR", type:"website", images:[{url:"/icons/icon-512.png",width:512,height:512,alt:"Logo AEDBVT"}] },
   manifest:"/manifest.webmanifest",
   appleWebApp:{
     capable:true,
