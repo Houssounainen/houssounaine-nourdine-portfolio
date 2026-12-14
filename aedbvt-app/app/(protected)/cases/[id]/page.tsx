@@ -1,3 +1,4 @@
+import { getPeople } from "@/lib/people";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -47,9 +48,8 @@ export default async function CaseDetailPage({params}:{params:Promise<{id:string
   ].filter((value):value is string=>Boolean(value)))];
 
   const [{data:people},{data:managers}]=await Promise.all([
-    authorIds.length
-      ? supabase.from("profiles").select("id,full_name,role").in("id",authorIds)
-      : Promise.resolve({data:[] as any[]}),
+    // Les noms des membres du Bureau qui répondent restent visibles pour la personne qui a signalé.
+    getPeople(supabase,authorIds).then((map)=>({data:[...map.values()]})),
     manager
       ? supabase.from("profiles").select("id,full_name,role").eq("active",true).in("role",["admin","bureau"]).order("full_name")
       : Promise.resolve({data:[] as any[]}),

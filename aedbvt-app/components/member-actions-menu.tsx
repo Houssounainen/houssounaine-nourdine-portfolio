@@ -111,7 +111,7 @@ export function MemberActionsMenu({
         <p className="menu-label">Zone sensible</p>
         <form action={actions.deleteAction}>
           {hidden}
-          <ConfirmButton className="menu-danger" message={`Supprimer définitivement la fiche de ${member.full_name} ? Ses cotisations et demandes liées seront aussi supprimées. Cette action ne peut pas être annulée.`}>
+          <ConfirmButton className="menu-danger" message={`Supprimer définitivement la fiche de ${member.full_name} ? Elle ira dans la corbeille : l’administrateur pourra la restaurer pendant 30 jours depuis Paramètres › Rôles et accès.`}>
             <UiIcon name="trash"/>Supprimer le membre
           </ConfirmButton>
         </form>

@@ -9,6 +9,7 @@ import { getPeople } from "@/lib/people";
 import { routeColor } from "@/lib/navigation";
 import { ROLE_LABELS, normalizeRole, can } from "@/lib/access";
 import { AdminSearchBar } from "@/components/admin-search-bar";
+import { ROLE_MISSIONS, toolsForRole } from "@/lib/role-catalog";
 
 const TZ="Indian/Antananarivo";
 
@@ -166,6 +167,17 @@ export default async function DashboardPage() {
           <b>{label}</b><small>{meta}</small>
         </Link>)}
       </nav>
+
+      {staff&&<section className="hm-section hm-workspace" aria-labelledby="hm-workspace-title">
+        <header className="hm-section-head"><h2 id="hm-workspace-title"><span className="icon-tile" style={{"--tile":"#7a5af8"} as React.CSSProperties}><UiIcon name="lock"/></span>Mon espace de travail · {ROLE_MISSIONS[normalizeRole(role)].title}</h2></header>
+        <p className="hm-workspace-mission">{ROLE_MISSIONS[normalizeRole(role)].mission}</p>
+        <div className="hm-workspace-tools">
+          {toolsForRole(role).slice(0,8).map(tool=><Link key={tool.href} href={tool.href} className="hm-workspace-tool" style={{"--tile":routeColor(tool.href)} as React.CSSProperties}>
+            <span className="icon-tile" style={{"--tile":routeColor(tool.href)} as React.CSSProperties}><UiIcon name={tool.icon}/></span>
+            <span><b>{tool.label}</b><small>{tool.desc}</small></span>
+          </Link>)}
+        </div>
+      </section>}
 
       <div className="stat-grid hm-stats">
         {staff?<article><small>Membres actifs</small><strong>{dash(members.count||0,members.error)}</strong></article>:<article><small>Adhésion</small><strong>{memberActive?"Active":"À vérifier"}</strong><span>{memberNumber||"Compte non lié"}</span></article>}

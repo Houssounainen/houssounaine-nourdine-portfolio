@@ -69,7 +69,7 @@ export default async function MembersPage({
       {params.error&&<div className="error-box">{params.error}</div>}
       {params.saved==="statut"&&<article className="panel"><span className="badge ok">Statut mis à jour</span></article>}
       {params.saved==="compte"&&<article className="panel"><span className="badge ok">Accès au compte mis à jour</span></article>}
-      {params.deleted&&<article className="panel"><span className="badge ok">Membre supprimé</span><p>La fiche de {params.deleted} a été supprimée et son compte de connexion désactivé.</p></article>}
+      {params.deleted&&<article className="panel"><span className="badge ok">Membre supprimé</span><p>La fiche de {params.deleted} a été mise dans la corbeille et son compte de connexion désactivé. <a href="/admin/roles#corbeille">Restaurer</a></p></article>}
 
 
       <div className="stat-grid mg-stats">{stats.map(stat=><article key={stat.label} style={{"--stat-color":stat.tone} as React.CSSProperties}><span className="icon-tile" style={{"--tile":stat.tone} as React.CSSProperties}><UiIcon name={stat.icon}/></span><strong>{stat.value}</strong><small>{stat.label}</small></article>)}</div>
