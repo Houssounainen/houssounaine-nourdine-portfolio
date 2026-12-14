@@ -957,3 +957,21 @@ button.avatar-editor { padding: 0; border: 0; background: none; cursor: pointer;
 .hm-workspace-tool:hover { border-color: var(--tile); }
 .hm-workspace-tool span:last-child { display: grid; min-width: 0; }
 .hm-workspace-tool small { color: var(--muted); font-size: 12.5px; }
+
+/* ———— Installer l’app ———— */
+.pwa-install-card { display: grid !important; gap: 10px; align-items: stretch !important; width: min(400px, calc(100vw - 24px)); padding: 14px; }
+.pwa-install-card .pwa-install-main { display: flex; align-items: flex-start; gap: 12px; }
+.pwa-install-card .pwa-install-main > div { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.pwa-install-card .pwa-install-main small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.pwa-install-icon { flex: 0 0 auto; border-radius: 12px; box-shadow: 0 4px 12px #07162f26; }
+.pwa-install-card .pwa-dismiss { flex: 0 0 auto; width: 30px; height: 30px; }
+.pwa-install-card .pwa-dismiss svg { width: 15px; height: 15px; }
+.pwa-install-steps { display: grid; gap: 7px; margin: 0; padding: 0 0 0 22px; color: var(--text); font-size: 13.5px; line-height: 1.45; }
+.pwa-install-actions { display: flex !important; align-items: center; justify-content: flex-end; gap: 8px; margin-left: 0 !important; }
+.pwa-install-actions .button { gap: 6px; }
+.pwa-install-actions svg, .pwa-copy svg { width: 16px; height: 16px; }
+.pwa-later { height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pwa-later:hover { background: var(--bg-hover); color: var(--text); }
+.pwa-copy { justify-self: start; gap: 6px; min-height: 38px; padding: 7px 12px; }
+.pwa-install-note { color: var(--ok, #087d59); font-size: 12.5px; }
+button.hm-glass-btn { font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }
