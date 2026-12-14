@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
 import { can, type AppRole } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logAccessChange } from "@/lib/role-audit";
 
 const VILLAGES = ["Darsalama", "Bandrani-Vouani"];
 const STATUSES = ["pending", "active", "inactive"];
@@ -74,8 +75,10 @@ export async function updateMemberAccount(formData: FormData) {
   // Garde-fou : l’administrateur ne peut pas se retirer ses propres droits par erreur.
   if (member.profile_id === user.id && (role !== "admin" || !active)) back(memberId, "error=" + encodeURIComponent("Tu ne peux pas retirer tes propres droits d’administrateur."));
 
+  const { data: before } = await supabase.from("profiles").select("role,active").eq("id", member.profile_id).maybeSingle();
   const { error } = await supabase.from("profiles").update({ role, active }).eq("id", member.profile_id);
   if (error) back(memberId, "error=" + encodeURIComponent("Le compte n’a pas pu être mis à jour."));
+  await logAccessChange({ actorId: user.id, profileId: member.profile_id, before: { role: before?.role, active: before?.active }, after: { role, active }, note: "Compte modifié depuis la fiche" });
 
   revalidatePath(`/members/${memberId}`);
   back(memberId, "saved=compte");
@@ -126,6 +129,7 @@ export async function setMemberAccess(formData: FormData) {
   if (member.profile_id === user.id && !active) backTo(formData, memberId, "error=" + encodeURIComponent("Tu ne peux pas couper ton propre accès."));
   const { error } = await supabase.from("profiles").update({ active }).eq("id", member.profile_id);
   if (error) backTo(formData, memberId, "error=" + encodeURIComponent("L’accès n’a pas pu être modifié."));
+  await logAccessChange({ actorId: user.id, profileId: member.profile_id, before: { active: !active }, after: { active }, note: active ? "Compte réactivé" : "Compte désactivé" });
   revalidatePath("/members");
   revalidatePath(`/members/${memberId}`);
   backTo(formData, memberId, "saved=compte");
@@ -158,6 +162,8 @@ export async function deleteMember(formData: FormData) {
   const { error } = await admin.from("members").delete().eq("id", memberId);
   if (error) backTo(formData, memberId, "error=" + encodeURIComponent("La suppression a échoué. Rien n’a été supprimé."));
   if (member.profile_id) await admin.from("profiles").update({ active: false }).eq("id", member.profile_id);
+  // La suppression passe par la clé serveur : on note ici qui l’a faite, pour la corbeille et le journal.
+  await admin.from("audit_logs").insert({ actor_id: user.id, table_name: "members", action: "TRASH", record_id: memberId, new_data: { full_name: member.full_name }, changed_fields: ["deleted"] });
 
   revalidatePath("/members");
   revalidatePath("/dashboard");

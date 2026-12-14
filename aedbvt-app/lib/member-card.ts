@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { normalizeRole, ROLE_LABELS } from "@/lib/access";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Client = { from: (table: string) => any; storage: { from: (bucket: string) => any } };
 
@@ -40,6 +41,15 @@ export async function getMemberCardData(supabase: Client, member: MemberCardMemb
     supabase.from("member_dues_overview").select("ends_on,cycle_status,balance").eq("member_id", member.id).order("starts_on", { ascending: false }).limit(3),
   ]);
 
+  // La photo posée par le secrétariat est rangée dans son dossier : le membre ne peut pas la lire lui-même.
+  // La fiche ayant déjà été lue avec ses droits, le serveur signe le lien de sa propre photo.
+  let photoUrl: string | null = photo.data?.signedUrl || null;
+  if (!photoUrl && member.photo_path) {
+    const admin = createAdminClient();
+    const signed = admin ? await admin.storage.from("identity-photos").createSignedUrl(member.photo_path, 3600) : null;
+    photoUrl = signed?.data?.signedUrl || null;
+  }
+
   const qr = await QRCode.toDataURL(verificationUrl, { width: 260, margin: 1, errorCorrectionLevel: "M", color: { dark: "#07162f", light: "#ffffff" } });
   const rows = (dues.data || []) as { ends_on: string; cycle_status: string; balance: number }[];
   const current = rows.find(row => row.cycle_status === "open") || rows[0] || null;
@@ -47,7 +57,7 @@ export async function getMemberCardData(supabase: Client, member: MemberCardMemb
 
   return {
     member,
-    photoUrl: photo.data?.signedUrl || null,
+    photoUrl,
     qr,
     verificationUrl,
     roleLabel: role === "membre" ? "Membre" : ROLE_LABELS[role],

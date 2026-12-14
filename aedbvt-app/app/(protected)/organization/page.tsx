@@ -8,6 +8,7 @@ import { assignPosition } from "./actions";
 import Image from "next/image";
 import { PrintButton } from "@/components/print-button";
 import { getPublicSettings } from "@/lib/public-settings";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Holder = { full_name: string; village: string | null; member_number: string | null; profile_id: string | null; photo_path: string | null };
 type Position = { id: string; slug: string; title: string; mission: string | null; parent_slug: string | null; sort_order: number; member_id: string | null; holder: Holder | null };
@@ -25,7 +26,15 @@ export default async function OrganizationPage() {
     supabase.from("members").select("id,full_name,member_number,village").eq("status","active").order("full_name"),
   ]);
   const staff = isStaff(profile?.role);
-  const rows: Position[] = (positions || []).map((row: any) => ({ ...row, holder: Array.isArray(row.members) ? row.members[0] || null : row.members || null }));
+  // Un membre ne peut pas lire les fiches des autres : les titulaires (nom, numéro, village, photo) sont lus par le serveur,
+  // uniquement pour les postes publiés de l’organigramme.
+  const reader = staff ? null : createAdminClient();
+  const holderIds = (positions || []).map((row: any) => row.member_id).filter(Boolean) as string[];
+  const { data: publicHolders } = reader && holderIds.length
+    ? await reader.from("members").select("id,full_name,village,member_number,profile_id,photo_path").in("id", holderIds)
+    : { data: null };
+  const holderById = new Map((publicHolders || []).map((holder: any) => [holder.id, holder]));
+  const rows: Position[] = (positions || []).map((row: any) => ({ ...row, holder: holderById.get(row.member_id) || (Array.isArray(row.members) ? row.members[0] || null : row.members || null) }));
   const children = (parent: string | null) => rows.filter(row => (row.parent_slug || null) === parent);
   const filled = rows.filter(row => row.member_id).length;
 
@@ -33,7 +42,7 @@ export default async function OrganizationPage() {
   const people = await getPeople(supabase, rows.map(row => row.holder?.profile_id));
   const identityPhotos = new Map<string, string>();
   await Promise.all(rows.filter(row => row.holder?.photo_path && !(row.holder.profile_id && people.get(row.holder.profile_id)?.avatar_url)).map(async row => {
-    const { data } = await supabase.storage.from("identity-photos").createSignedUrl(row.holder!.photo_path!, 3600);
+    const { data } = await (reader || supabase).storage.from("identity-photos").createSignedUrl(row.holder!.photo_path!, 3600);
     if (data?.signedUrl) identityPhotos.set(row.slug, data.signedUrl);
   }));
   const photoOf = (position: Position) => (position.holder?.profile_id ? people.get(position.holder.profile_id)?.avatar_url : null) || identityPhotos.get(position.slug) || null;

@@ -921,3 +921,30 @@ button.avatar-editor { padding: 0; border: 0; background: none; cursor: pointer;
 .member-actions-menu > div button.menu-danger, .member-actions-menu > div button.menu-danger svg { color: var(--red, #c0392b); }
 .member-actions-menu .menu-label { margin: 8px 10px 2px; color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .member-actions-menu .menu-hint { display: block; padding: 4px 10px 6px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+
+/* ———— Rôles et accès ———— */
+.roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.role-card { display: grid; gap: 14px; align-content: start; }
+.role-card header h2 { margin: 2px 0 4px; }
+.role-card header p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.role-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.role-tools a, .role-tools span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 12.5px; }
+.role-tools span { color: var(--muted); border-style: dashed; }
+.role-tools svg { width: 13px; height: 13px; color: var(--muted); }
+.role-holders { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.role-holders li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.role-holders li > span { display: grid; flex: 1; min-width: 0; }
+.role-holders li > span small, .role-holders li > span a { color: var(--muted); font-size: 12.5px; }
+.role-holders form { margin: 0; }
+.role-assign { display: flex; gap: 8px; }
+.role-assign label { flex: 1; min-width: 0; }
+.role-assign select { width: 100%; }
+.role-journal { display: grid; margin: 0; padding: 0; list-style: none; }
+.role-journal li { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.role-journal time { flex: 0 0 110px; color: var(--muted); font-size: 12.5px; }
+.hm-workspace-mission { margin: -4px 0 12px; color: var(--muted); font-size: 13.5px; }
+.hm-workspace-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.hm-workspace-tool { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); }
+.hm-workspace-tool:hover { border-color: var(--tile); }
+.hm-workspace-tool span:last-child { display: grid; min-width: 0; }
+.hm-workspace-tool small { color: var(--muted); font-size: 12.5px; }
