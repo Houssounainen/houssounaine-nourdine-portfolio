@@ -46,6 +46,11 @@ export default async function ExportsPage(){
         <div><a className="button primary" href="/api/exports/report">Télécharger le PDF</a></div>
       </article>
 
+      {finance&&<article className="panel export-card">
+        <span className="eyebrow">Assemblée générale</span><h2>Rapport financier d’AG</h2><p>Synthèse, recettes et dépenses, budget voté et réalisé, trésorerie, cotisations et factures, avec le sceau et les signatures.</p>
+        <div><a className="button primary" href="/finance/rapport-ag">Ouvrir le rapport</a></div>
+      </article>}
+
       {admin&&<article className="panel export-card export-card-warning">
         <span className="eyebrow">Administrateur</span><h2>Snapshot de sauvegarde</h2><p>Export JSON des principales tables métier. Les comptes Auth, mots de passe et secrets serveur ne sont jamais inclus.</p>
         <div><a className="button secondary" href="/api/exports/backup">Télécharger le snapshot</a></div>
