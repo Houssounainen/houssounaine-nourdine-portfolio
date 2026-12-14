@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { LiveRefresh } from "@/components/live-refresh";
+import { OfflineBanner } from "@/components/data-saver";
 import { bootstrapAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,5 +21,5 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   await supabase.rpc("mark_my_account_activated");
 
-  return <AppShell profile={profile} unreadNotifications={unreadCount||0}><LiveRefresh userId={user.id}/>{children}</AppShell>;
+  return <AppShell profile={profile} unreadNotifications={unreadCount||0}><LiveRefresh userId={user.id}/><OfflineBanner/>{children}</AppShell>;
 }

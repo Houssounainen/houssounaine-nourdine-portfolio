@@ -18,6 +18,11 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     supabase.from("event_registrations").select("event_id,user_id,status"),
     supabase.from("meeting_attendance").select("meeting_id,user_id,status"),
   ]);
+  const staffViewer = isStaff(profile?.role);
+  // Présences pointées par QR : lues seulement par le Bureau (la table n’existe qu’après la migration 034).
+  const { data: checkins } = staffViewer ? await supabase.from("attendance_checkins").select("target_kind,target_id") : { data: null };
+  const presentCount = new Map<string, number>();
+  for (const row of checkins || []) presentCount.set(row.target_kind + row.target_id, (presentCount.get(row.target_kind + row.target_id) || 0) + 1);
 
   const now = new Date();
   const staff = isStaff(profile?.role);
@@ -31,8 +36,8 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const myMeetings = new Set((meetingRegs || []).filter((x) => x.user_id === user.id && x.status === "confirmed").map((x) => x.meeting_id));
 
   const items: AgendaItem[] = [
-    ...(events || []).map((item) => ({ id: item.id, kind: "event" as const, title: item.title, starts_at: item.starts_at, ends_at: item.ends_at, location: item.location, label: item.category || "Événement", description: item.description, mine: myEvents.has(item.id), count: eventCount.get(item.id) || 0 })),
-    ...(meetings || []).map((item) => ({ id: item.id, kind: "meeting" as const, title: item.title, starts_at: item.starts_at, location: item.location, label: "Réunion · " + (item.mode || "Présentiel"), agenda: Array.isArray(item.agenda) ? item.agenda : [], mine: myMeetings.has(item.id), count: meetingCount.get(item.id) || 0 })),
+    ...(events || []).map((item) => ({ id: item.id, kind: "event" as const, title: item.title, starts_at: item.starts_at, ends_at: item.ends_at, location: item.location, label: item.category || "Événement", description: item.description, mine: myEvents.has(item.id), count: eventCount.get(item.id) || 0, present: presentCount.get("event" + item.id) || 0 })),
+    ...(meetings || []).map((item) => ({ id: item.id, kind: "meeting" as const, title: item.title, starts_at: item.starts_at, location: item.location, label: "Réunion · " + (item.mode || "Présentiel"), agenda: Array.isArray(item.agenda) ? item.agenda : [], mine: myMeetings.has(item.id), count: meetingCount.get(item.id) || 0, present: presentCount.get("meeting" + item.id) || 0 })),
   ];
   const people = await getPeople(supabase, [
     ...(eventRegs || []).filter((x) => x.status === "going").map((x) => x.user_id),

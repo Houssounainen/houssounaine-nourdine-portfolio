@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ShareButton } from "@/components/share-button";
 import { createClient } from "@/lib/supabase/server";
 import { publishDueArticles } from "@/lib/article-publishing";
 import { PublicNav } from "@/components/public-nav";
@@ -28,6 +29,7 @@ export default async function ArticlePage({params}:{params:Promise<{slug:string}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {article.cover_url&&<img className="article-page-cover" src={article.cover_url} alt=""/>}
         <div className="article-page-body">{article.body}</div>
+        <p className="article-share"><ShareButton title={article.title} text={`${article.title} · AEDBVT`} url={"/news/"+slug} label="Partager l’article" className="button primary"/></p>
       </article>
     </section>
     <PublicFooter/>

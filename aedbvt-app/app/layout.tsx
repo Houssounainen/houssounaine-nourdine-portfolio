@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PwaBootstrap } from "@/components/pwa-bootstrap";
+import { LITE_BOOT_SCRIPT } from "@/lib/data-saver";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
@@ -10,6 +11,7 @@ import "./s-home.css";
 import "./s-shop.css";
 import "./s-admin.css";
 import "./s-documents.css";
+import "./s-life.css";
 
 export const metadata: Metadata = {
   applicationName:"AEDBVT",
@@ -41,7 +43,8 @@ export const viewport:Viewport={
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: LITE_BOOT_SCRIPT }}/></head>
       <body>
         <a className="skip-link" href="#contenu">Aller au contenu</a>
         <PwaBootstrap/>

@@ -33,7 +33,8 @@ export function LiveRefresh({ userId }: { userId: string }) {
     };
     const schedule = () => {
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(flush, 1200);
+      // En économie de données, on regroupe les mises à jour pour moins consommer.
+      timer.current = setTimeout(flush, document.documentElement.dataset.lite ? 20000 : 1200);
     };
     const resume = () => { if (pending.current) schedule(); };
 

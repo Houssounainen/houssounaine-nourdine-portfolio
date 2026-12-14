@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { UiIcon } from "@/components/ui-icon";
+import { OfflineSavedPages } from "@/components/offline-saved-pages";
 
 export default function OfflinePage(){
   return <main id="contenu" className="offline-page st-page">
@@ -12,7 +13,8 @@ export default function OfflinePage(){
       </div>
       <span className="eyebrow">Mode hors ligne</span>
       <h1>Connexion indisponible</h1>
-      <p>Les données privées de l’association ne sont volontairement pas enregistrées dans le cache du téléphone. Reconnectez-vous pour accéder aux membres, finances, documents, décisions et autres espaces sécurisés.</p>
+      <p>Les données sensibles (finances, fiches des membres, documents, décisions) ne sont jamais enregistrées sur le téléphone. Reconnectez-vous pour y accéder.</p>
+      <OfflineSavedPages/>
       <div className="offline-actions">
         <a className="button primary" href="/dashboard">Réessayer</a>
         <Link className="button secondary" href="/">Accueil public</Link>

@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
-import { sendPushToProfiles } from "@/lib/push";
+import { redirect } from "next/navigation";
+import { remindDue, remindedRecently, type DueRow } from "@/lib/dues-reminders";
 
 export async function createDuesCycle(formData:FormData){
   const {allowed,supabase,user}=await getAccessContext("finance_manage");
@@ -69,51 +70,38 @@ export async function updateMemberDue(formData:FormData){
 export async function sendDuesReminder(formData:FormData){
   const {allowed,supabase}=await getAccessContext("finance_manage");
   if(!allowed) return;
-
   const dueId=String(formData.get("due_id")||"");
   if(!dueId) return;
-
   const {data:due}=await supabase.from("member_dues_overview")
-    .select("id,cycle_label,due_on,balance,current_status,member_id")
+    .select("id,cycle_label,due_on,balance,current_status,member_id,last_reminded_at")
     .eq("id",dueId)
     .maybeSingle();
+  if(due) await remindDue(supabase,due as DueRow);
+  revalidatePath("/finance/dues");
+}
 
-  if(!due||!["due","partial","overdue"].includes(due.current_status)||Number(due.balance)<=0) return;
+/** Relance en un geste tous les membres qui doivent encore, sauf ceux relancés ces 3 derniers jours. */
+export async function sendAllDuesReminders(formData:FormData){
+  const {allowed,supabase}=await getAccessContext("finance_manage");
+  if(!allowed) return;
+  const cycleId=String(formData.get("cycle_id")||"");
+  if(!cycleId) return;
+  const {data:rows}=await supabase.from("member_dues_overview")
+    .select("id,cycle_label,due_on,balance,current_status,member_id,last_reminded_at")
+    .eq("cycle_id",cycleId)
+    .in("current_status",["due","partial","overdue"]);
+  let sent=0;
+  for(const row of (rows||[]) as DueRow[]){
+    if(remindedRecently(row)) continue;
+    if(await remindDue(supabase,row)) sent++;
+  }
+  revalidatePath("/finance/dues");
+  redirect(`/finance/dues?cycle=${cycleId}&ok=${encodeURIComponent(sent?`${sent} relance(s) envoyée(s)`:"Aucune relance à envoyer : tout le monde a été relancé récemment ou est à jour")}`);
+}
 
-  const {data:member}=await supabase.from("members")
-    .select("full_name,profile_id")
-    .eq("id",due.member_id)
-    .maybeSingle();
-
-  if(!member?.profile_id) return;
-
-  const body=`Cotisation ${due.cycle_label} : reste à régler ${Number(due.balance).toLocaleString("fr-FR")} Ar. Échéance : ${new Date(due.due_on+"T12:00:00").toLocaleDateString("fr-FR")}.`;
-
-  await supabase.from("internal_notifications").insert({
-    recipient_id:member.profile_id,
-    kind:due.current_status==="overdue"?"warning":"info",
-    title:"Cotisation AEDBVT",
-    message:body,
-    href:"/me",
-  });
-
-  await sendPushToProfiles([member.profile_id],{
-    title:"Cotisation AEDBVT",
-    body,
-    url:"/me",
-    tag:"membership-dues",
-  },"announcements").catch(()=>undefined);
-
-  const {data:current}=await supabase.from("member_dues")
-    .select("reminder_count")
-    .eq("id",dueId)
-    .maybeSingle();
-
-  await supabase.from("member_dues").update({
-    last_reminded_at:new Date().toISOString(),
-    reminder_count:Number(current?.reminder_count||0)+1,
-    updated_at:new Date().toISOString(),
-  }).eq("id",dueId);
-
+export async function setAutoReminders(formData:FormData){
+  const {allowed,supabase}=await getAccessContext("finance_manage");
+  if(!allowed) return;
+  await supabase.rpc("set_dues_auto_reminders",{p_enabled:formData.get("enabled")==="true"});
   revalidatePath("/finance/dues");
 }

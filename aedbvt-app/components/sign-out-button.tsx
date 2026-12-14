@@ -1,6 +1,7 @@
 "use client";
 
 import { UiIcon } from "@/components/ui-icon";
+import { clearOfflinePages } from "@/lib/data-saver";
 
 export function SignOutButton({ compact = false }: { compact?: boolean }){
   async function signOut(){
@@ -20,6 +21,9 @@ export function SignOutButton({ compact = false }: { compact?: boolean }){
     }catch{
       // La déconnexion doit rester possible même si le nettoyage push échoue.
     }
+
+    // Les pages gardées hors connexion appartiennent à ce compte : on les efface.
+    await clearOfflinePages();
 
     const form=document.createElement("form");
     form.method="POST";

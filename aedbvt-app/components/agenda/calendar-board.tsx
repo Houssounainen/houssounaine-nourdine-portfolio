@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { Sheet } from "@/components/sheet";
+import { ShareButton } from "@/components/share-button";
 import { UiIcon } from "@/components/ui-icon";
 import { EventTicket, categoryColor, type TicketPerson } from "@/components/agenda/event-ticket";
 import { createEvent, createMeeting, toggleEventRegistration, toggleMeetingAttendance } from "@/app/(protected)/agenda/actions";
 
 export type AgendaItem = {
   id: string; kind: "event" | "meeting"; title: string; starts_at: string; ends_at?: string | null;
-  location?: string | null; label: string; description?: string | null; agenda?: string[]; mine: boolean; count: number; people?: TicketPerson[];
+  location?: string | null; label: string; description?: string | null; agenda?: string[]; mine: boolean; count: number; people?: TicketPerson[]; present?: number;
 };
 
 const TZ = "Indian/Antananarivo";
@@ -31,11 +32,18 @@ function RsvpForm({ item }: { item: AgendaItem }) {
   </form>;
 }
 
-function ItemCard({ item, past }: { item: AgendaItem; past: boolean }) {
+function shareText(item: AgendaItem) {
+  const when = new Date(item.starts_at).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  return `${item.kind === "event" ? "Événement" : "Réunion"} AEDBVT : ${item.title}\n${when}${item.location ? " · " + item.location : ""}`;
+}
+
+function ItemCard({ item, past, staff = false }: { item: AgendaItem; past: boolean; staff?: boolean }) {
   return <EventTicket title={item.title} startsAt={item.starts_at} endsAt={item.ends_at} location={item.location} label={item.label}
     people={item.people} count={item.count} mine={item.mine} past={past} className={`kind-${item.kind}`}>
     {!past && <RsvpForm item={item}/>}
     <a className="button secondary" href={`/api/agenda/ics?kind=${item.kind}&id=${item.id}`} aria-label={`Ajouter « ${item.title} » à mon calendrier`}><UiIcon name="download"/>Calendrier</a>
+    <ShareButton title={item.title} text={shareText(item)} url={item.kind === "event" ? `/events#evt-${item.id}` : "/agenda"} compact className="icon-button hm-share"/>
+    {staff && <a className="button secondary" href={`/agenda/presence/${item.kind}/${item.id}`}><UiIcon name="check"/>Présences{item.present ? ` · ${item.present}` : ""}</a>}
   </EventTicket>;
 }
 
@@ -114,7 +122,7 @@ export function CalendarBoard({ items, staff, initialMonth }: { items: AgendaIte
 
   return <div className="calendar-board">
     {highlights.length > 0 && <section className="hm-highlights" aria-label="Prochains rendez-vous">
-      {highlights.map(item => <ItemCard key={item.kind + item.id} item={item} past={false}/>)}
+      {highlights.map(item => <ItemCard key={item.kind + item.id} item={item} past={false} staff={staff}/>)}
     </section>}
     <div className="calendar-toolbar">
       <div className="calendar-nav">
@@ -156,7 +164,7 @@ export function CalendarBoard({ items, staff, initialMonth }: { items: AgendaIte
       </div>
       <aside className="calendar-day-panel" aria-live="polite">
         <header><h3>{longDay(selected)}</h3>{selected === today && <span className="badge">Aujourd’hui</span>}</header>
-        {dayItems.map(item => <div key={item.kind + item.id} className="hm-day-item"><ItemCard item={item} past={selected < today}/><ItemDetails item={item}/></div>)}
+        {dayItems.map(item => <div key={item.kind + item.id} className="hm-day-item"><ItemCard item={item} past={selected < today} staff={staff}/><ItemDetails item={item}/></div>)}
         {!dayItems.length && <div className="hm-day-empty"><span className="icon-tile lg" style={{ "--tile": "#f79009" } as React.CSSProperties}><UiIcon name="calendar"/></span><p>Rien de prévu ce jour.</p></div>}
         {staff && selected >= today && <div className="calendar-day-add">
           <Sheet label="Événement ce jour" title="Nouvel événement" description={longDay(selected)} variant="secondary"><EventForm date={selected}/></Sheet>
@@ -169,7 +177,7 @@ export function CalendarBoard({ items, staff, initialMonth }: { items: AgendaIte
       {upcoming.map((item, index) => {
         const key = keyOf(new Date(item.starts_at));
         const showDay = index === 0 || keyOf(new Date(upcoming[index - 1].starts_at)) !== key;
-        return <div key={item.kind + item.id}>{showDay && <h3 className="calendar-list-day">{longDay(key)}</h3>}<ItemCard item={item} past={false}/><ItemDetails item={item}/></div>;
+        return <div key={item.kind + item.id}>{showDay && <h3 className="calendar-list-day">{longDay(key)}</h3>}<ItemCard item={item} past={false} staff={staff}/><ItemDetails item={item}/></div>;
       })}
       {!upcoming.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "#f79009" } as React.CSSProperties}><UiIcon name="calendar"/></span><div><b>Aucun rendez-vous à venir</b><small>Les événements et réunions apparaîtront ici.</small></div></div>}
     </div>}
