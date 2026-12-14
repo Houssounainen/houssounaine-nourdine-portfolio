@@ -5,6 +5,7 @@ import { LITE_BOOT_SCRIPT } from "@/lib/data-saver";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import "./ui.css";
 import "./app.css";
@@ -12,6 +13,10 @@ import "./s-home.css";
 import "./s-admin.css";
 import "./s-life.css";
 import "./brand.css";
+import "./typo.css";
+
+// Serif des titres (essai typographique) : deux graisses statiques, caractères latins seulement.
+const serif = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600"], display: "swap", variable: "--font-serif", adjustFontFallback: true });
 
 export const metadata: Metadata = {
   metadataBase:new URL(process.env.NEXT_PUBLIC_APP_URL||"https://aedbvt-houssounourdine-2288.vercel.app"),
@@ -45,7 +50,7 @@ export const viewport:Viewport={
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable} ${serif.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + LITE_BOOT_SCRIPT }}/></head>
       <body>
         <a className="skip-link" href="#contenu">Aller au contenu</a>

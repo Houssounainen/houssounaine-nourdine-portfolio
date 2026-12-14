@@ -1,0 +1,85 @@
+/*
+  Essai typographique.
+  Titres en serif (Source Serif 4, libre), interface et textes courants en sans-serif (Geist, déjà chargée).
+  Limité pour l'instant à l'accueil public (.pub-home), au tableau de bord (.hm-dash) et à Mon espace (.my-space).
+
+  Échelle : 12 · 13,5 · 15 · 17 · 21 · 26 · 34 · 48 px (rapport d'environ 1,25).
+  Graisses : 400 pour le texte, 600 pour les titres et les libellés.
+  Interlignage : 1,1 à 1,25 pour les titres, 1,6 pour les paragraphes.
+  Longueur des lignes : 60 à 65 caractères au plus pour les paragraphes.
+*/
+
+:is(.pub-home, .hm-dash, .my-space) {
+  --serif: var(--font-serif), "Source Serif 4", Georgia, "Times New Roman", serif;
+  --type-xs: 12px;
+  --type-sm: 13.5px;
+  --type-base: 15px;
+  --type-md: 17px;
+  --type-lg: 21px;
+  --type-xl: 26px;
+  --type-2xl: 34px;
+  --type-3xl: clamp(32px, 4.6vw, 48px);
+}
+
+/* Titres : serif, graisse 600, interlettrage presque neutre (un serif n'a pas besoin d'être resserré). */
+:is(.pub-home, .hm-dash, .my-space) :is(h1, h2, h3) {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  letter-spacing: -.008em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Petits surtitres : sans-serif, plus légers et moins espacés qu'avant. */
+:is(.pub-home, .hm-dash, .my-space) .eyebrow {
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+
+/* Paragraphes : interlignage confortable, coupure soignée. */
+:is(.pub-home, .hm-dash, .my-space) p { line-height: 1.6; text-wrap: pretty; }
+
+/* Chiffres alignés dans les compteurs et montants. */
+:is(.hm-dash, .my-space) :is(strong, b, .badge, .status-pill) { font-variant-numeric: tabular-nums; }
+
+/* ---------- Accueil public ---------- */
+.pub-home .pub-hero h1 { font-size: var(--type-3xl); font-weight: 600; line-height: 1.08; letter-spacing: -.015em; }
+.pub-home .pub-hero p { max-width: 58ch; font-size: var(--type-md); line-height: 1.6; }
+.pub-home .pub-section-head h2 { font-size: var(--type-xl); font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
+.pub-home .pub-section-head p { max-width: 62ch; font-size: var(--type-sm); }
+.pub-home :is(.pub-news-body, .pub-event-card) h3 { font-size: var(--type-md); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.pub-home .pub-news-body p { font-size: var(--type-sm); line-height: 1.55; }
+.pub-home .pub-join h2 { font-size: clamp(26px, 3.2vw, 34px); font-weight: 600; letter-spacing: -.012em; line-height: 1.12; }
+.pub-home .pub-join p { max-width: 52ch; }
+
+/* ---------- Tableau de bord ---------- */
+.hm-dash .hm-hero-hello h1 { font-size: var(--type-2xl); font-weight: 600; letter-spacing: -.012em; line-height: 1.08; }
+.hm-dash .hm-hero-hello small { font-size: var(--type-xs); font-weight: 500; letter-spacing: .02em; }
+.hm-dash .hm-hero-hello p { font-size: var(--type-sm); }
+.hm-dash .hm-section-head h2 { font-size: var(--type-lg); font-weight: 600; letter-spacing: -.005em; line-height: 1.2; }
+.hm-dash .hm-ann h2 { font-size: var(--type-md); font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+
+/* ---------- Mon espace ---------- */
+.my-space .soc-me-id h1 { font-size: 30px; font-weight: 600; letter-spacing: -.012em; line-height: 1.15; }
+.my-space .soc-me-section { font-size: var(--type-lg); font-weight: 600; margin-top: 8px; }
+.my-space :is(.panel h2, .panel-head h2) { font-size: var(--type-md); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
+.my-space .panel-head { gap: 4px 12px; }
+.my-space .panel p { max-width: 65ch; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 760px) {
+  .pub-home .pub-hero h1 { font-size: 31px; }
+  .pub-home .pub-section-head h2 { font-size: 23px; }
+  .hm-dash .hm-hero-hello h1 { font-size: 27px; }
+  .hm-dash .hm-section-head h2 { font-size: 19px; }
+  .my-space .soc-me-id h1 { font-size: 25px; }
+  .my-space .soc-me-section { font-size: 19px; }
+}
+
+/* ---------- Mode sombre : titres légèrement plus chauds et moins éclatants ---------- */
+@media screen {
+  [data-theme="dark"] :is(.pub-home, .hm-dash, .my-space) :is(.pub-section-head h2, .hm-section-head h2, .soc-me-section, .panel h2, .panel-head h2, .pub-news-body h3, .pub-event-card h3) { color: #f2eee6; }
+}
