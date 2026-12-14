@@ -23,7 +23,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     "Association des Etudiants de Darsalama et Bandrani-Vouani a Tulear (AEDBVT)",
     "",
     "Recu : " + (payment.receipt_number || "sans numero"),
-    "Date : " + new Date(payment.paid_at || Date.now()).toLocaleDateString("fr-FR"),
+    "Date : " + new Date(payment.paid_at || Date.now()).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     "Membre : " + (member?.full_name || "Membre"),
     "Numero membre : " + (member?.member_number || "-"),
     "Village : " + (member?.village || "-"),

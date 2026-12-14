@@ -106,7 +106,7 @@ export default async function DuesPage({
             <Avatar name={member?.full_name||"Membre"} url={member?.profile_id?people.get(member.profile_id)?.avatar_url:null} size={40}/>
             <div>
               <b>{member?.full_name||"Membre"}</b>
-              <small>{member?.member_number||"—"} · {member?.village||"—"}{due.reminder_count?` · ${due.reminder_count} relance(s)`:""}{due.last_reminded_at?" · dernière "+new Date(due.last_reminded_at).toLocaleDateString("fr-FR"):""}</small>
+              <small>{member?.member_number||"—"} · {member?.village||"—"}{due.reminder_count?` · ${due.reminder_count} ${due.reminder_count>1?"relances":"relance"}`:""}{due.last_reminded_at?" · dernière "+new Date(due.last_reminded_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):""}</small>
             </div>
             <div className="row-end">
               <span>{fmt(Number(due.paid_amount))} / {fmt(effective)}</span>
@@ -130,14 +130,14 @@ export default async function DuesPage({
   const cycleView=(cycles||[]).length
     ? <div className="panel list-card">{(cycles||[]).map((cycle)=><div className="list-row is-static stack-sm" key={cycle.id}>
       <span className="row-icon"><UiIcon name="calendar"/></span>
-      <div><b><Link href={"/finance/dues?cycle="+cycle.id}>{cycle.label}</Link></b><small>{fmt(Number(cycle.amount))} · échéance {new Date(cycle.due_on+"T12:00:00").toLocaleDateString("fr-FR")}</small></div>
+      <div><b><Link href={"/finance/dues?cycle="+cycle.id}>{cycle.label}</Link></b><small>{fmt(Number(cycle.amount))} · échéance {new Date(cycle.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small></div>
       <div className="row-end"><span className={"badge"+(cycle.status==="open"?" ok":cycle.status==="draft"?" pinned":"")}>{cycleLabels[cycle.status]||cycle.status}</span>{cycleActions(cycle)}</div>
     </div>)}</div>
     : <div className="panel empty-state mg-empty-auto"><p>Aucun exercice créé.</p>{cycleSheet()}</div>;
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/finance"/><h1>Cotisations annuelles</h1><p>{selected?`${selected.label} : ${paidCount} membre(s) à jour sur ${rows.length}, ${overdue} en retard.`:"Aucun exercice de cotisation."}</p></div>
+      <div><PageIcon href="/finance"/><h1>Cotisations annuelles</h1><p>{selected?`${selected.label} : ${paidCount} ${paidCount>1?"membres à jour":"membre à jour"} sur ${rows.length}, ${overdue} en retard.`:"Aucun exercice de cotisation."}</p></div>
       <div className="header-actions"><Link className="button secondary" href="/finance">← Finances</Link>{cycleSheet()}</div>
     </header>
 
@@ -149,13 +149,13 @@ export default async function DuesPage({
       <article><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="users"/></span><small>Membres concernés</small><strong>{rows.length}</strong><span>{selected?.label||"aucun exercice"}</span></article>
       <article><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="receipt"/></span><small>Montant attendu</small><strong>{fmt(totalDue)}</strong><span>après exonérations</span></article>
       <article><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="wallet"/></span><small>Encaissé</small><strong>{fmt(totalPaid)}</strong><span>{totalDue?Math.round(totalPaid/totalDue*100):0} %</span></article>
-      <article className={overdue?"attention-stat":""}><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="clock"/></span><small>En retard</small><strong>{overdue}</strong><span>membre(s)</span></article>
+      <article className={overdue?"attention-stat":""}><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="clock"/></span><small>En retard</small><strong>{overdue}</strong><span>{Number(overdue)>1?"membres":"membre"}</span></article>
       <article><span className="icon-tile" style={{"--tile":"var(--teal)"} as React.CSSProperties}><UiIcon name="check"/></span><small>À jour</small><strong>{paidCount}</strong><span>payé ou exonéré</span></article>
     </div>
 
     <Tabs tabs={[
       {id:"membres",label:"Membres",count:rows.length,content:<>
-        {selected&&<div className="tab-head"><p>{selected.label} · {fmt(Number(selected.amount))} · échéance {new Date(selected.due_on+"T12:00:00").toLocaleDateString("fr-FR")} · {cycleLabels[selected.status]||selected.status}</p><div className="header-actions">{cycleActions(selected)}</div></div>}
+        {selected&&<div className="tab-head"><p>{selected.label} · {fmt(Number(selected.amount))} · échéance {new Date(selected.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})} · {cycleLabels[selected.status]||selected.status}</p><div className="header-actions">{cycleActions(selected)}</div></div>}
         {selected?.status==="open"&&<div className="panel dues-reminder-bar">
           <span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="bell"/></span>
           <div><b>Relances gratuites</b><small>Notification dans l’app et sur le téléphone, sans SMS payant. {autoReady?(autoOn?"Relances automatiques actives : 7 jours avant l’échéance, le jour même, puis 14 et 30 jours après.":"Relances automatiques désactivées."):"Les relances automatiques seront disponibles après la mise à jour de la base."}</small></div>
@@ -170,3 +170,5 @@ export default async function DuesPage({
     ]}/>
   </section>;
 }
+
+export const metadata = { title: "Cotisations" };

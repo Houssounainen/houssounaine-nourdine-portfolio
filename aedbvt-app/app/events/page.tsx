@@ -4,6 +4,8 @@ import { PublicNav } from "@/components/public-nav";
 import { PublicFooter } from "@/components/public-footer";
 import { UiIcon } from "@/components/ui-icon";
 
+export const metadata = { title: "Événements", description: "Rendez-vous publics organisés par l’AEDBVT." };
+
 export const dynamic="force-dynamic";
 
 export default async function PublicEventsPage(){

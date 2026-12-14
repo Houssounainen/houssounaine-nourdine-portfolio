@@ -18,7 +18,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
     "Association des Etudiants de Darsalama et Bandrani-Vouani a Tulear (AEDBVT)",
     "",
     "Reference : "+d.number,
-    "Date : "+new Date(d.decision_date).toLocaleDateString("fr-FR"),
+    "Date : "+new Date(d.decision_date).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     "Type : "+d.decision_type,
     "Issue : "+d.outcome,
     "",

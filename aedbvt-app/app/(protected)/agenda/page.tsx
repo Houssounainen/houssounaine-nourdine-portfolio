@@ -80,3 +80,5 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     </section>
   );
 }
+
+export const metadata = { title: "Agenda" };

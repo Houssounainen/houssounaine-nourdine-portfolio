@@ -107,6 +107,33 @@
   .checkbox-row, label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 44px; }
 }
 
+/* ———— Bandeaux des pages publiques et pages d’état, aux couleurs du logo ———— */
+.pub-banner, .pub-banner.tone-coral, .pub-banner.tone-teal { background: var(--brand-hero); box-shadow: 0 22px 44px -22px #0a2559cc; }
+.pub-banner::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--brand-gold) 20%, var(--brand-gold) 80%, transparent);
+  opacity: .9;
+}
+.pub-banner .pub-chip svg { color: var(--brand-gold); }
+.public-info-page {
+  background:
+    radial-gradient(circle at 88% 0, #f0a80047 0, transparent 60%) top / 100% 300px no-repeat,
+    linear-gradient(140deg, #071a42 0, #0f3580 55%, #1f4fb8 100%) top / 100% 300px no-repeat,
+    var(--bg);
+}
+.st-page, .verify-page { background: var(--brand-hero) !important; }
+
+/* ———— Téléphone : menu public et en-têtes de page ———— */
+@media (max-width: 760px) {
+  .public-nav-links { width: auto; }
+  .public-nav-links .button.primary { width: auto; }
+  .page-header { align-items: flex-start; }
+  .page-header > div { max-width: 100%; }
+  /* Les tableaux défilent dans leur cadre ; la page elle-même ne doit jamais glisser sur le côté. */
+  html, body { overflow-x: clip; }
+  .table-wrap { max-width: 100%; }
+}
+
 /* ———— Thème sombre (au choix dans Mon espace) ———— */
 @media screen {
 [data-theme="dark"] {
@@ -163,6 +190,15 @@
 [data-theme="dark"] .success-box { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 [data-theme="dark"] .notice { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 [data-theme="dark"] .pwa-install-card { background: var(--card); color: var(--text); }
+/* Fonds pastel des écrans membres : version sombre. */
+[data-theme="dark"] .hm-ann.level-urgent { background: linear-gradient(100deg, var(--danger-soft), var(--card) 45%); }
+[data-theme="dark"] .hm-ann.level-alert { background: linear-gradient(100deg, var(--warn-soft), var(--card) 45%); }
+[data-theme="dark"] :is(.hm-product-ph, .hm-content-thumb) { background: linear-gradient(145deg, var(--accent-soft), var(--bg-muted)); }
+[data-theme="dark"] .hm-case-notice.case-confidentiality-notice { background: linear-gradient(110deg, var(--accent-soft), var(--card) 60%); }
+[data-theme="dark"] .hm-cases .case-guidance { background: linear-gradient(180deg, var(--accent-soft), var(--card) 40%); }
+[data-theme="dark"] .hm-week-card.is-birthday { background: linear-gradient(135deg, color-mix(in srgb, var(--pink) 18%, var(--card)), var(--card) 60%); }
+[data-theme="dark"] .soc-side-me { background: linear-gradient(160deg, var(--accent-soft), var(--card) 60%); }
+[data-theme="dark"] .soc-person-cover { background: linear-gradient(135deg, var(--accent-soft), var(--gold-soft)); }
 /* Le logo, les QR codes et les documents à imprimer restent sur fond blanc. */
 [data-theme="dark"] :is(img[src*="aedbvt-logo"], .brand-mini img, .qr-code, .qr-code svg, canvas) { background-color: #fff; }
 }

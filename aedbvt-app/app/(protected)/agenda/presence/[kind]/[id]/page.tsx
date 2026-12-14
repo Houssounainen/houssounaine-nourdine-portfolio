@@ -68,3 +68,5 @@ export default async function PresencePage({ params }: { params: Promise<{ kind:
     </div>
   </section>;
 }
+
+export const metadata = { title: "Présences" };

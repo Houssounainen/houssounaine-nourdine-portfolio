@@ -63,7 +63,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
                 <div><dt>Téléphone</dt><dd>{member.phone || "—"}</dd></div>
                 <div><dt>Email</dt><dd>{member.email || "—"}</dd></div>
                 <div><dt>Études</dt><dd>{[member.program, member.study_level].filter(Boolean).join(" · ") || "—"}</dd></div>
-                <div><dt>Adhésion</dt><dd>{member.joined_at ? new Date(member.joined_at).toLocaleDateString("fr-FR") : "—"}</dd></div>
+                <div><dt>Adhésion</dt><dd>{member.joined_at ? new Date(member.joined_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}) : "—"}</dd></div>
               </dl>
             </div>
           </article>;

@@ -97,7 +97,7 @@ export default async function GovernanceDocumentDetailPage({params}:{params:Prom
       <div className="section-heading-row"><div><span className="eyebrow">Amendements</span><h2>Propositions & décisions</h2></div></div>
       <div className="amendment-stack">
         {(amendments||[]).map((a:any)=><article className="panel amendment-card" key={a.id}>
-          <div className="article-meta"><span className="badge">{a.number}</span><span className={"badge status-"+a.status}>{a.status}</span><time>{new Date(a.created_at).toLocaleDateString("fr-FR")}</time></div>
+          <div className="article-meta"><span className="badge">{a.number}</span><span className={"badge status-"+a.status}>{a.status}</span><time>{new Date(a.created_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time></div>
           <h3>{a.title}</h3>{a.rationale&&<p><b>Motif :</b> {a.rationale}</p>}<div className="amendment-text">{a.proposed_text}</div>
           {a.decision_notes&&<p className="staff-response"><b>Décision :</b> {a.decision_notes}</p>}
           {staff&&!["adopted","rejected","withdrawn"].includes(a.status)&&<form action={reviewAmendment} className="review-box"><input type="hidden" name="amendment_id" value={a.id}/><input type="hidden" name="document_id" value={doc.id}/><label>Note<textarea name="decision_notes" rows={2}/></label><div className="review-actions"><button className="button secondary" name="status" value="review">Mettre en revue</button><button className="button primary" name="status" value="adopted">Marquer adopté</button><button className="button secondary" name="status" value="rejected">Rejeter</button></div></form>}
@@ -108,3 +108,5 @@ export default async function GovernanceDocumentDetailPage({params}:{params:Prom
     </section>
   </section>
 }
+
+export const metadata = { title: "Texte officiel" };

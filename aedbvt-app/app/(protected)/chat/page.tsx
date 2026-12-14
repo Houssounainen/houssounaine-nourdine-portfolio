@@ -6,7 +6,7 @@ import { loadChatPage, type ChatMessage } from "@/lib/chat";
 import { getPeople } from "@/lib/people";
 import type { ChatPerson } from "@/components/chat-room";
 
-export const metadata = { title: "Discussion | AEDBVT" };
+export const metadata = { title: "Discussion" };
 export const dynamic = "force-dynamic";
 
 export default async function ChatPage() {

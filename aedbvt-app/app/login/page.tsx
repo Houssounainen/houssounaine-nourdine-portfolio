@@ -4,6 +4,8 @@ import { PasswordInput } from "@/components/password-input";
 import { SubmitButton } from "@/components/submit-button";
 import { AuthShell } from "@/components/auth-shell";
 
+export const metadata = { title: "Connexion" };
+
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; password?: string; verified?: string; next?: string }> }) {
   const query = await searchParams;
   return (

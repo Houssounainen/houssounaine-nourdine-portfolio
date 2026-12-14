@@ -88,7 +88,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
             {isOperator(selected.operator) && <div><dt>Opérateur</dt><dd><i className="pay-dot" style={{ background: OPERATORS[selected.operator].color }} aria-hidden="true"/>{OPERATORS[selected.operator].label}</dd></div>}
             <div><dt>Référence</dt><dd className="mono">{selected.reference}</dd></div>
             {selected.transaction_id && <div><dt>Transaction</dt><dd className="mono">{selected.transaction_id}</dd></div>}
-            <div><dt>Date</dt><dd>{new Date(selected.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</dd></div>
+            <div><dt>Date</dt><dd>{new Date(selected.created_at).toLocaleDateString("fr-FR",{day: "numeric", month: "long", year: "numeric",timeZone:"Indian/Antananarivo"})}</dd></div>
             <div><dt>Statut</dt><dd><span className={`badge ${PAYMENT_STATUS[selected.status]?.tone || ""}`}>{PAYMENT_STATUS[selected.status]?.label || selected.status}</span></dd></div>
           </dl>
         </article>}
@@ -121,7 +121,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
           <header><h2>Reçus</h2><Link href="/me">Tout voir</Link></header>
           {receipts.map((receipt, index) => <a key={receipt.id || index} className="list-row pay-history-row" href={`/receipts/${receipt.id}`} style={{ gridTemplateColumns: "auto minmax(0,1fr) auto" }}>
             <span className="icon-tile" style={{ "--tile": "var(--ok)" } as React.CSSProperties} aria-hidden="true"><UiIcon name="receipt"/></span>
-            <div><b>{receipt.receipt_number || "Reçu"}</b><small>{receipt.method} · {receipt.paid_at ? new Date(receipt.paid_at).toLocaleDateString("fr-FR") : ""}</small></div>
+            <div><b>{receipt.receipt_number || "Reçu"}</b><small>{receipt.method} · {receipt.paid_at ? new Date(receipt.paid_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}) : ""}</small></div>
             <span className="meta">{ariary(Number(receipt.amount))}</span>
           </a>)}
         </article>}

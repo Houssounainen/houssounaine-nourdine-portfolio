@@ -30,10 +30,12 @@ export default async function GovernanceDocumentsPage(){
         <div className="article-meta"><span className="badge">{doc.category}</span><span className={"badge "+(doc.published?"ok":"")}>{doc.published?"Publié":"Brouillon"}</span></div>
         <h2>{doc.title}</h2>
         <p>Version courante : {doc.version||"—"}</p>
-        <small>Mis à jour le {new Date(doc.updated_at).toLocaleDateString("fr-FR")}</small>
+        <small>Mis à jour le {new Date(doc.updated_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small>
         <b>Ouvrir →</b>
       </Link>)}
       {!docs?.length&&<div className="panel empty-state">Aucun document institutionnel.</div>}
     </div>
   </section>
 }
+
+export const metadata = { title: "Textes officiels" };

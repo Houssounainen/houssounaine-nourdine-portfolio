@@ -173,3 +173,5 @@ export default async function OrganizationPage() {
     </section>
   );
 }
+
+export const metadata = { title: "Organigramme" };

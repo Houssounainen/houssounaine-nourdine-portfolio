@@ -126,7 +126,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
             {currentDue?<><div className="dues-card-title"><strong>{currentDue.cycle_label}</strong><span className={"badge dues-"+currentDue.current_status}>{dueLabels[currentDue.current_status]||currentDue.current_status}</span></div>
             <strong>{paid.toLocaleString("fr-FR")} / {effectiveDue.toLocaleString("fr-FR")} Ar</strong>
             <div className="progress-track"><i style={{width:dueProgress+"%"}} /></div>
-            <p>{due===0?"Cotisation à jour.":"Reste à régler : "+due.toLocaleString("fr-FR")+" Ar · échéance "+new Date(currentDue.due_on+"T12:00:00").toLocaleDateString("fr-FR")}</p>{due>0&&<Link className="button primary" href="/pay" style={{width:"100%",marginTop:8}}>Payer par mobile money</Link>}</>:<p>Aucun exercice de cotisation ne vous est actuellement attribué.</p>}
+            <p>{due===0?"Cotisation à jour.":"Reste à régler : "+due.toLocaleString("fr-FR")+" Ar · échéance "+new Date(currentDue.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</p>{due>0&&<Link className="button primary" href="/pay" style={{width:"100%",marginTop:8}}>Payer par mobile money</Link>}</>:<p>Aucun exercice de cotisation ne vous est actuellement attribué.</p>}
           </div>
         </div>
       </div>
@@ -161,7 +161,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
         <article className="panel" id="recus">
           <div className="panel-head"><div><span className="eyebrow">Finances personnelles</span><h2>Mes reçus</h2></div><span>{payments?.length||0}</span></div>
           <div className="receipt-list">
-            {(payments||[]).map((p)=><div key={p.id}><span><b>{p.receipt_number||"Reçu"}</b><small>{new Date(p.paid_at||Date.now()).toLocaleDateString("fr-FR")} · {p.method}</small></span><strong>{Number(p.amount).toLocaleString("fr-FR")} Ar</strong><Link className="button secondary" href={"/receipts/"+p.id}>Reçu A4</Link></div>)}
+            {(payments||[]).map((p)=><div key={p.id}><span><b>{p.receipt_number||"Reçu"}</b><small>{new Date(p.paid_at||Date.now()).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})} · {p.method}</small></span><strong>{Number(p.amount).toLocaleString("fr-FR")} Ar</strong><Link className="button secondary" href={"/receipts/"+p.id}>Reçu A4</Link></div>)}
             {!payments?.length&&<p>Aucun paiement confirmé pour le moment.</p>}
           </div>
         </article>
@@ -169,7 +169,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
         <article className="panel">
           <span className="eyebrow">Suivi</span><h2>Mes demandes</h2>
           <div className="request-list">
-            {(requests||[]).map((request)=><details key={request.id}><summary><span><b>{request.subject}</b><small>{requestLabels[request.request_type]||request.request_type} · {new Date(request.created_at).toLocaleDateString("fr-FR")}</small></span><span className={"badge request-"+request.status}>{statusLabels[request.status]||request.status}</span></summary><p>{request.details||"Aucun détail."}</p>{request.response&&<div className="staff-response"><b>Réponse du Bureau</b><p>{request.response}</p></div>}</details>)}
+            {(requests||[]).map((request)=><details key={request.id}><summary><span><b>{request.subject}</b><small>{requestLabels[request.request_type]||request.request_type} · {new Date(request.created_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small></span><span className={"badge request-"+request.status}>{statusLabels[request.status]||request.status}</span></summary><p>{request.details||"Aucun détail."}</p>{request.response&&<div className="staff-response"><b>Réponse du Bureau</b><p>{request.response}</p></div>}</details>)}
             {!requests?.length&&<p>Aucune demande envoyée.</p>}
           </div>
         </article>
@@ -178,7 +178,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
       <article className="panel no-print">
         <div className="panel-head"><div><span className="eyebrow">Adhésion</span><h2>Historique des cotisations</h2></div><span>{duesOverview?.length||0}</span></div>
         <div className="dues-history-list">
-          {(duesOverview||[]).map((row:any)=><div key={row.id}><span><b>{row.cycle_label}</b><small>Échéance {new Date(row.due_on+"T12:00:00").toLocaleDateString("fr-FR")}</small></span><span><strong>{Number(row.paid_amount).toLocaleString("fr-FR")} / {Math.max(0,Number(row.amount_due)-Number(row.waived_amount)).toLocaleString("fr-FR")} Ar</strong><em className={"badge dues-"+row.current_status}>{dueLabels[row.current_status]||row.current_status}</em></span></div>)}
+          {(duesOverview||[]).map((row:any)=><div key={row.id}><span><b>{row.cycle_label}</b><small>Échéance {new Date(row.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small></span><span><strong>{Number(row.paid_amount).toLocaleString("fr-FR")} / {Math.max(0,Number(row.amount_due)-Number(row.waived_amount)).toLocaleString("fr-FR")} Ar</strong><em className={"badge dues-"+row.current_status}>{dueLabels[row.current_status]||row.current_status}</em></span></div>)}
           {!duesOverview?.length&&<p>Aucun historique de cotisation disponible.</p>}
         </div>
       </article>
@@ -189,7 +189,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
       <article className="panel no-print member-documents">
         <div className="panel-head"><div><span className="eyebrow">Secrétariat</span><h2>Mes documents administratifs</h2></div><span>{issuedDocs?.length||0}</span></div>
         <div className="member-document-list">
-          {(issuedDocs||[]).map((doc:any)=><div key={doc.id}><span><small>{doc.number} · {doc.document_type}</small><b>{doc.subject}</b><em>{doc.issued_at?new Date(doc.issued_at).toLocaleDateString("fr-FR"):"Délivré"}</em></span><div><a className="button secondary" href={"/api/administration/issuances/"+doc.id}>PDF</a><Link href={"/verify/admin/"+doc.verification_token}>Vérifier →</Link></div></div>)}
+          {(issuedDocs||[]).map((doc:any)=><div key={doc.id}><span><small>{doc.number} · {doc.document_type}</small><b>{doc.subject}</b><em>{doc.issued_at?new Date(doc.issued_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Délivré"}</em></span><div><a className="button secondary" href={"/api/administration/issuances/"+doc.id}>PDF</a><Link href={"/verify/admin/"+doc.verification_token}>Vérifier →</Link></div></div>)}
           {!issuedDocs?.length&&<p>Aucun document administratif délivré pour le moment.</p>}
         </div>
       </article>
@@ -198,11 +198,13 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
         <span className="eyebrow">Vie associative</span><h2>Mes participations</h2>
         {(checkins||[]).length>0&&<p className="participation-summary"><UiIcon name="check"/>Présent à {(checkins||[]).length} rendez-vous pointé{(checkins||[]).length>1?"s":""} par le Bureau.</p>}
         <div className="participation-grid">
-          {(events||[]).map((event:any)=><div key={"e-"+event.id}><span className="badge">Événement</span>{presentEvents.has(event.id)&&<span className="badge ok">Présent</span>}<b>{event.title}</b><small>{new Date(event.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · {event.location||"Lieu à confirmer"}</small></div>)}
-          {(meetings||[]).map((meeting:any)=><div key={"m-"+meeting.id}><span className="badge pinned">Réunion</span>{presentMeetings.has(meeting.id)&&<span className="badge ok">Présent</span>}<b>{meeting.title}</b><small>{new Date(meeting.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · {meeting.location||"Lieu à confirmer"}</small></div>)}
+          {(events||[]).map((event:any)=><div key={"e-"+event.id}><span className="badge">Événement</span>{presentEvents.has(event.id)&&<span className="badge ok">Présent</span>}<b>{event.title}</b><small>{new Date(event.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Indian/Antananarivo"})} · {event.location||"Lieu à confirmer"}</small></div>)}
+          {(meetings||[]).map((meeting:any)=><div key={"m-"+meeting.id}><span className="badge pinned">Réunion</span>{presentMeetings.has(meeting.id)&&<span className="badge ok">Présent</span>}<b>{meeting.title}</b><small>{new Date(meeting.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Indian/Antananarivo"})} · {meeting.location||"Lieu à confirmer"}</small></div>)}
           {!events?.length&&!meetings?.length&&<p>Aucune participation enregistrée.</p>}
         </div>
       </article>
     </section>
   );
 }
+
+export const metadata = { title: "Mon espace" };

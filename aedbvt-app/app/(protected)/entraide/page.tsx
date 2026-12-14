@@ -113,3 +113,5 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
     </>}
   </section>;
 }
+
+export const metadata = { title: "Entraide" };

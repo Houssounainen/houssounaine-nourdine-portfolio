@@ -192,7 +192,7 @@ export default async function GeneralAssemblyReportPage({ searchParams }: { sear
           <h3>6. Cotisations des membres</h3>
           {cycles.size ? <table className="agr-table">
             <thead><tr><th>Exercice</th><th className="num">Membres</th><th className="num">Attendu</th><th className="num">Encaissé</th><th className="num">Reste</th><th className="num">Taux</th></tr></thead>
-            <tbody>{[...cycles.entries()].map(([id, c]) => <tr key={id}><td>{c.label}<small> · {c.upToDate} à jour, {c.late} en retard{c.exempt ? ", " + c.exempt + " exonéré(s)" : ""}</small></td><td className="num">{c.members}</td><td className="num">{formatAriary(c.expected - c.waived)}</td><td className="num">{formatAriary(c.paid)}</td><td className="num">{formatAriary(c.balance)}</td><td className="num">{pct(c.paid, c.expected - c.waived)}</td></tr>)}</tbody>
+            <tbody>{[...cycles.entries()].map(([id, c]) => <tr key={id}><td>{c.label}<small> · {c.upToDate} à jour, {c.late} en retard{c.exempt ? ", " + c.exempt + (c.exempt > 1 ? " exonérés" : " exonéré") : ""}</small></td><td className="num">{c.members}</td><td className="num">{formatAriary(c.expected - c.waived)}</td><td className="num">{formatAriary(c.paid)}</td><td className="num">{formatAriary(c.balance)}</td><td className="num">{pct(c.paid, c.expected - c.waived)}</td></tr>)}</tbody>
           </table> : <p className="agr-text agr-empty">Aucun exercice de cotisation sur cette période.</p>}
         </section>
 
@@ -209,7 +209,7 @@ export default async function GeneralAssemblyReportPage({ searchParams }: { sear
           <div>
             <h3>8. Principales dépenses</h3>
             <table className="agr-table"><tbody>
-              {topExpenses.map((row, index) => <tr key={index}><td>{new Date(day(row.entry_date) + "T12:00:00").toLocaleDateString("fr-FR")} · {row.label || row.reference || "Dépense"}</td><td className="num">{formatAriary(Number(row.expense))}</td></tr>)}
+              {topExpenses.map((row, index) => <tr key={index}><td>{new Date(day(row.entry_date) + "T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})} · {row.label || row.reference || "Dépense"}</td><td className="num">{formatAriary(Number(row.expense))}</td></tr>)}
               {!topExpenses.length && <tr><td className="agr-empty">Aucune dépense sur la période.</td></tr>}
             </tbody></table>
           </div>

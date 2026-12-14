@@ -36,7 +36,10 @@ function guideFor(platform:InstallPlatform):{intro:string;steps:string[];copy?:b
 
 export function PwaBootstrap(){
   const pathname=usePathname();
-  const publicPage=isPublicPath(pathname);
+  const [statePage,setStatePage]=useState(false);
+  // Page introuvable, accès refusé, hors ligne : pas de bannière d’installation par-dessus.
+  useEffect(()=>{ setStatePage(Boolean(document.querySelector(".access-state-page"))); },[pathname]);
+  const publicPage=isPublicPath(pathname)||statePage;
   const promptRef=useRef<BeforeInstallPromptEvent|null>(null);
   const [offline,setOffline]=useState(false);
   const [platform,setPlatform]=useState<InstallPlatform>("other");

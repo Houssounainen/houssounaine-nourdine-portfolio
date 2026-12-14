@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PublicFooter } from "@/components/public-footer";
 import { getPublicSettings } from "@/lib/public-settings";
 
+export const metadata = { title: "Confidentialité" };
+
 export default async function PrivacyPage(){
   const settings=await getPublicSettings();
   const privacyContact=settings.privacy_email||settings.contact_email;

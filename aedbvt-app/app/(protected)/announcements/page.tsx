@@ -79,3 +79,5 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     </section>
   );
 }
+
+export const metadata = { title: "Annonces" };

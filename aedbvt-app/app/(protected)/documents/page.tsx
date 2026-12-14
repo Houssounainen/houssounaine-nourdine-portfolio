@@ -13,7 +13,7 @@ const fmt = (value: number) => value.toLocaleString("fr-FR") + " Ar";
 const quoteStatus: Record<string,string> = { draft: "Brouillon", issued: "Envoyé", accepted: "Accepté", converted: "Facturé", cancelled: "Annulé" };
 const invoiceStatus: Record<string,string> = { draft: "Brouillon", issued: "Émise", partial: "Partielle", paid: "Payée", cancelled: "Annulée" };
 const statusClass: Record<string,string> = { draft: " pinned", issued: " featured", accepted: " ok", converted: " ok", partial: " pinned", paid: " ok", cancelled: "" };
-const day = (value?: string | null) => value ? new Date(value.length <= 10 ? value + "T12:00:00" : value).toLocaleDateString("fr-FR") : null;
+const day = (value?: string | null) => value ? new Date(value.length <= 10 ? value + "T12:00:00" : value).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}) : null;
 
 export default async function DocumentsPage() {
   const supabase = await createClient();
@@ -140,7 +140,7 @@ export default async function DocumentsPage() {
   return (
     <section className="page manage-page">
       <header className="page-header">
-        <div><PageIcon href="/documents"/><h1>Documents</h1><p>{quotes?.length||0} devis, {invoices?.length||0} facture(s) dont {openInvoices.length} non soldée(s). Les documents émis ne sont jamais supprimés.</p></div>
+        <div><PageIcon href="/documents"/><h1>Documents</h1><p>{quotes?.length||0} devis, {invoices?.length||0} {Number(invoices?.length||0)>1?"factures dont":"facture dont"} {openInvoices.length} {Number(openInvoices.length)>1?"non soldées":"non soldée"}. Les documents émis ne sont jamais supprimés.</p></div>
         <div className="header-actions">{finance&&invoiceSheet()}{quoteSheet()}</div>
       </header>
 
@@ -161,3 +161,5 @@ export default async function DocumentsPage() {
     </section>
   );
 }
+
+export const metadata = { title: "Documents" };

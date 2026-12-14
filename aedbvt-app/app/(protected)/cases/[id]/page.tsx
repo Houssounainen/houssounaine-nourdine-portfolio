@@ -145,3 +145,5 @@ export default async function CaseDetailPage({params}:{params:Promise<{id:string
     </form>}
   </section>;
 }
+
+export const metadata = { title: "Dossier" };

@@ -16,7 +16,7 @@ const statusClass=(status:string)=>status==="open"?" ok":status==="published"?" 
 function DateChip({value}:{value?:string|null}){
   if(!value) return <span className="date-chip" aria-hidden="true"><b>—</b></span>;
   const date=new Date(value.length<=10?value+"T12:00:00":value);
-  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short"}).replace(".","")}</small></span>;
+  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
 }
 
 export default async function GovernancePage() {
@@ -81,7 +81,7 @@ export default async function GovernancePage() {
       facets:{type:assembly.assembly_type,status:assembly.status},
       node:<Link className="list-row stack-sm" href={"/governance/assemblies/"+assembly.id}>
         <DateChip value={assembly.starts_at}/>
-        <div><b>{assembly.title}</b><small>{new Date(assembly.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})} · {assembly.location||assembly.mode} · quorum {Number(assembly.quorum_percent)} %</small></div>
+        <div><b>{assembly.title}</b><small>{new Date(assembly.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short",timeZone:"Indian/Antananarivo"})} · {assembly.location||assembly.mode} · quorum {Number(assembly.quorum_percent)} %</small></div>
         <div className="row-end">
           {assembly.assembly_type==="extraordinary"&&<span className="badge badge-muted">Extraordinaire</span>}
           <span className={"badge"+statusClass(assembly.status)}>{statusLabel[assembly.status]||assembly.status}</span>
@@ -93,7 +93,7 @@ export default async function GovernancePage() {
   const electionView=(elections||[]).length
     ? <div className="panel list-card">{(elections||[]).map(election=><Link className="list-row stack-sm" href={"/governance/elections/"+election.id} key={election.id}>
       <DateChip value={election.starts_at}/>
-      <div><b>{election.title}</b><small>Du {new Date(election.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} au {new Date(election.ends_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}</small></div>
+      <div><b>{election.title}</b><small>Du {new Date(election.starts_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Indian/Antananarivo"})} au {new Date(election.ends_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Indian/Antananarivo"})}</small></div>
       <div className="row-end"><span className={"badge"+statusClass(election.status)}>{electionStatus[election.status]||election.status}</span></div>
     </Link>)}</div>
     : <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="check"/></span><div><b>Aucune élection</b><small>Les scrutins de l’association apparaîtront ici.</small></div>{staff&&electionSheet("primary")}</div>;
@@ -110,7 +110,7 @@ export default async function GovernancePage() {
         facets:{category:d.category},
         node:<Link className="list-row stack-sm" href={"/governance/documents/"+d.id}>
           <span className="row-icon"><UiIcon name="document"/></span>
-          <div><b>{d.title}</b><small>{d.category} · version {d.version} · mis à jour le {new Date(d.updated_at).toLocaleDateString("fr-FR")}</small></div>
+          <div><b>{d.title}</b><small>{d.category} · version {d.version} · mis à jour le {new Date(d.updated_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small></div>
           <div className="row-end"><span className={"badge"+(d.published?" ok":" pinned")}>{d.published?"Publié":"Brouillon"}</span></div>
         </Link>,
       }))}
@@ -123,7 +123,7 @@ export default async function GovernancePage() {
     {(decisions||[]).length
       ? <div className="panel list-card">{(decisions||[]).map(d=><Link className="list-row stack-sm" href="/governance/decisions" key={d.id}>
         <span className="row-icon"><UiIcon name="check"/></span>
-        <div><b>{d.title}</b><small>{d.number}{d.decision_date?" · "+new Date(d.decision_date).toLocaleDateString("fr-FR"):""}{d.decision_type?" · "+d.decision_type:""}</small></div>
+        <div><b>{d.title}</b><small>{d.number}{d.decision_date?" · "+new Date(d.decision_date).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):""}{d.decision_type?" · "+d.decision_type:""}</small></div>
         <div className="row-end"><span className={"badge"+(["adopted","elected"].includes(d.outcome)?" ok":"")}>{outcomeLabel[d.outcome]||d.outcome}</span></div>
       </Link>)}</div>
       : <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="list"/></span><div><b>Aucune décision consignée</b><small>Le registre des décisions est vide.</small></div></div>}
@@ -133,14 +133,14 @@ export default async function GovernancePage() {
     <section className="page manage-page hm-gov">
       <header className="page-header hm-page-head">
         <span className="icon-tile solid lg" style={{"--tile":"var(--text-2)"} as React.CSSProperties}><UiIcon name="shield"/></span>
-        <div><h1>Gouvernance</h1><p>{upcoming.length} assemblée(s) à venir, {openElections.length} scrutin(s) ouvert(s), {docs?.length||0} texte(s) de référence.</p></div>
+        <div><h1>Gouvernance</h1><p>{upcoming.length} {Number(upcoming.length)>1?"assemblées à venir":"assemblée à venir"}, {openElections.length} {Number(openElections.length)>1?"scrutins ouverts":"scrutin ouvert"}, {docs?.length||0} {Number(docs?.length||0)>1?"textes de référence":"texte de référence"}.</p></div>
         {staff&&<div className="header-actions">{electionSheet()}{assemblySheet()}</div>}
       </header>
 
       <div className="stat-grid manage-stats hm-stat-tiles">
         <article><a className="stat-link" href="#assemblees"><span className="icon-tile" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="users"/></span><small>Assemblées</small><strong>{assemblies?.length||0}</strong><span>{upcoming.length} à venir</span></a></article>
-        <article><a className="stat-link" href="#elections"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="check"/></span><small>Élections</small><strong>{elections?.length||0}</strong><span>{openElections.length} scrutin(s) ouvert(s)</span></a></article>
-        <article><a className="stat-link" href="#textes"><span className="icon-tile" style={{"--tile":"var(--text-2)"} as React.CSSProperties}><UiIcon name="book"/></span><small>Textes officiels</small><strong>{docs?.length||0}</strong><span>{(docs||[]).filter(d=>d.published).length} publié(s)</span></a></article>
+        <article><a className="stat-link" href="#elections"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="check"/></span><small>Élections</small><strong>{elections?.length||0}</strong><span>{openElections.length} {Number(openElections.length)>1?"scrutins ouverts":"scrutin ouvert"}</span></a></article>
+        <article><a className="stat-link" href="#textes"><span className="icon-tile" style={{"--tile":"var(--text-2)"} as React.CSSProperties}><UiIcon name="book"/></span><small>Textes officiels</small><strong>{docs?.length||0}</strong><span>{(docs||[]).filter(d=>d.published).length} {Number((docs||[]).filter(d=>d.published).length)>1?"publiés":"publié"}</span></a></article>
         <article><a className="stat-link" href="#decisions"><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="list"/></span><small>Décisions récentes</small><strong>{decisions?.length||0}</strong><span>registre durable</span></a></article>
       </div>
 
@@ -153,3 +153,5 @@ export default async function GovernancePage() {
     </section>
   );
 }
+
+export const metadata = { title: "Gouvernance" };

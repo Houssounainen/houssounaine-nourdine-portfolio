@@ -47,7 +47,7 @@ export default async function RequestsPage({
   });
 
   return <section className="page">
-    <header className="page-header"><div><PageIcon href="/requests"/><h1>Demandes</h1></div><span className="status-pill">{pending} reçue(s) · {inReview} en traitement</span></header>
+    <header className="page-header"><div><PageIcon href="/requests"/><h1>Demandes</h1></div><span className="status-pill">{pending} {Number(pending)>1?"reçues":"reçue"} · {inReview} en traitement</span></header>
 
     <form className="panel request-filter-bar" method="get">
       <label className="request-filter-search"><span className="sr-only">Rechercher</span><input name="q" defaultValue={filters.q||""} placeholder="Nom, numéro membre, objet…"/></label>
@@ -62,7 +62,7 @@ export default async function RequestsPage({
       {filtered.map((request:any)=>{
         const member=Array.isArray(request.members)?request.members[0]:request.members;
         return <article className="panel request-admin-card" key={request.id}>
-          <div className="article-meta"><span className="badge">{labels[request.request_type]||request.request_type}</span><span className={"badge request-"+request.status}>{statusLabels[request.status]||request.status}</span><time>{new Date(request.created_at).toLocaleDateString("fr-FR")}</time></div>
+          <div className="article-meta"><span className="badge">{labels[request.request_type]||request.request_type}</span><span className={"badge request-"+request.status}>{statusLabels[request.status]||request.status}</span><time>{new Date(request.created_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time></div>
           <h2>{request.subject}</h2>
           <p>{request.details||"Aucun détail fourni."}</p>
           <div className="request-member mg-person"><Avatar name={member?.full_name||"Membre"} size={38}/><span><b>{member?.full_name||"Membre"}</b><small>{[member?.member_number,member?.village].filter(Boolean).join(" · ")}</small></span></div>
@@ -80,3 +80,5 @@ export default async function RequestsPage({
     </div>
   </section>
 }
+
+export const metadata = { title: "Demandes" };

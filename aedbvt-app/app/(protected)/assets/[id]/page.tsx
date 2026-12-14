@@ -98,3 +98,5 @@ export default async function AssetDetailPage({
     </div>
   </section>;
 }
+
+export const metadata = { title: "Matériel" };

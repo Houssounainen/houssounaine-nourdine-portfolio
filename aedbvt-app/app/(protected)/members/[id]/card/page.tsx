@@ -23,3 +23,5 @@ export default async function MemberCardAdminPrintPage({ params }: { params: Pro
   ]);
   return <MemberCardPrint data={data} settings={settings} presidentName={president.name} signatureUrl={brand.signatureUrls.president} stampUrl={brand.stampUrl} backHref={"/members/" + member.id} backLabel={member.full_name}/>;
 }
+
+export const metadata = { title: "Carte de membre" };

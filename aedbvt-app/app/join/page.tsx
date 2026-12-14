@@ -4,6 +4,8 @@ import { MembershipApplicationForm } from "@/components/membership-application-f
 import { PublicFooter } from "@/components/public-footer";
 import { UiIcon } from "@/components/ui-icon";
 
+export const metadata = { title: "Adhésion", description: "Demander à rejoindre l’AEDBVT en ligne." };
+
 const steps=[
   {icon:"send",tone:"var(--accent)",title:"Envoi de la demande",text:"Identité, coordonnées, études et mot de passe."},
   {icon:"users",tone:"var(--orange)",title:"Examen par le Bureau",text:"Le compte reste inactif pendant l’examen."},

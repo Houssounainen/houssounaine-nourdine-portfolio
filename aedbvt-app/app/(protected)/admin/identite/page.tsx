@@ -83,3 +83,5 @@ export default async function IdentityPage() {
     </div>
   </section>;
 }
+
+export const metadata = { title: "Identité visuelle" };

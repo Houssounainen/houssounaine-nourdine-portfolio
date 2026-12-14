@@ -7,6 +7,8 @@ import { PublicNav } from "@/components/public-nav";
 import { PublicFooter } from "@/components/public-footer";
 import { UiIcon } from "@/components/ui-icon";
 
+export const metadata = { title: "Actualités", description: "Communiqués et informations officielles de l’AEDBVT." };
+
 const HUES=["var(--accent)","var(--violet)","var(--teal)","var(--pink)","var(--orange)","var(--sky)","var(--coral)"];
 function hue(value:string){let h=0;for(const c of value)h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length];}
 

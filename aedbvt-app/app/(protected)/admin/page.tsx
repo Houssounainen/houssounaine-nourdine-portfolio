@@ -60,7 +60,7 @@ export default async function AdminPage() {
       <article className="panel onboarding-admin-list">
         {(members||[]).map((member)=>{
           const state=member.account_activated_at?"Activé":member.profile_id?"Invité":"À inviter";
-          return <div key={member.id}><span className="mg-person"><Avatar name={member.full_name} url={member.profile_id?people.get(member.profile_id)?.avatar_url:null} size={36}/><span><b>{member.full_name}</b><small>{member.member_number||"—"} · {member.email||"email non renseigné"}</small></span></span><span className={"badge onboarding-"+(member.account_activated_at?"active":member.profile_id?"invited":"pending")}>{state}</span><small>{member.account_activated_at?"Activé le "+new Date(member.account_activated_at).toLocaleDateString("fr-FR"):member.invitation_sent_at?"Invité le "+new Date(member.invitation_sent_at).toLocaleDateString("fr-FR"):"Aucune invitation envoyée"}</small>{!member.profile_id&&member.email&&<form action={inviteMemberAccount}><input type="hidden" name="member_id" value={member.id}/><button className="button secondary">Inviter</button></form>}</div>;
+          return <div key={member.id}><span className="mg-person"><Avatar name={member.full_name} url={member.profile_id?people.get(member.profile_id)?.avatar_url:null} size={36}/><span><b>{member.full_name}</b><small>{member.member_number||"—"} · {member.email||"email non renseigné"}</small></span></span><span className={"badge onboarding-"+(member.account_activated_at?"active":member.profile_id?"invited":"pending")}>{state}</span><small>{member.account_activated_at?"Activé le "+new Date(member.account_activated_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):member.invitation_sent_at?"Invité le "+new Date(member.invitation_sent_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Aucune invitation envoyée"}</small>{!member.profile_id&&member.email&&<form action={inviteMemberAccount}><input type="hidden" name="member_id" value={member.id}/><button className="button secondary">Inviter</button></form>}</div>;
         })}
         {!members?.length&&<div className="empty-state mg-empty-auto">Aucun membre actif.</div>}
       </article>
@@ -79,3 +79,5 @@ export default async function AdminPage() {
     </section>
   );
 }
+
+export const metadata = { title: "Administration" };
