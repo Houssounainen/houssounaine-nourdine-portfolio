@@ -31,8 +31,11 @@ function message(row: DueRow) {
 /** Relance un membre : notification dans l’app et sur le téléphone. Gratuit, aucun SMS. */
 export async function remindDue(client: Client, row: DueRow): Promise<boolean> {
   if (!["due", "partial", "overdue"].includes(row.current_status) || Number(row.balance) <= 0) return false;
-  const { data: member } = await client.from("members").select("profile_id").eq("id", row.member_id).maybeSingle();
-  if (!member?.profile_id) return false;
+  const { data: member } = await client.from("members").select("profile_id,status").eq("id", row.member_id).maybeSingle();
+  // Membre sorti de l’association ou compte suspendu : pas de relance.
+  if (!member?.profile_id || member.status === "inactive") return false;
+  const { data: profile } = await client.from("profiles").select("active").eq("id", member.profile_id).maybeSingle();
+  if (profile && profile.active === false) return false;
   const body = message(row);
   const { error } = await client.from("internal_notifications").insert({
     recipient_id: member.profile_id, kind: row.current_status === "overdue" ? "warning" : "info",

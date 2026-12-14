@@ -16,6 +16,17 @@ export async function setOfflinePages(enabled: boolean) {
   } catch { /* stockage indisponible */ }
 }
 
+export const OWNER_KEY = "aedbvt-offline-owner";
+
 export async function clearOfflinePages() {
-  try { await caches.delete(PAGES_CACHE); localStorage.removeItem(OFFLINE_KEY); } catch { /* rien */ }
+  try { await caches.delete(PAGES_CACHE); localStorage.removeItem(OFFLINE_KEY); localStorage.removeItem(OWNER_KEY); } catch { /* rien */ }
+}
+
+/** Téléphone partagé : les pages gardées par un autre compte sont effacées dès qu’un nouveau compte se connecte. */
+export async function claimOfflinePages(userId: string) {
+  try {
+    const owner = localStorage.getItem(OWNER_KEY);
+    if (owner && owner !== userId) await clearOfflinePages();
+    localStorage.setItem(OWNER_KEY, userId);
+  } catch { /* stockage indisponible */ }
 }

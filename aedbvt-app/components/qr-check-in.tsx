@@ -7,6 +7,9 @@ import { UiIcon } from "@/components/ui-icon";
 import { checkInMember, type CheckInResult } from "@/app/(protected)/agenda/presence/actions";
 
 type Member = { id: string; full_name: string; member_number: string | null };
+const OFFLINE_MESSAGE = "Hors connexion : présence non enregistrée. Réessayez quand le réseau revient.";
+const OFFLINE = { ok: false, message: OFFLINE_MESSAGE } as CheckInResult;
+
 type Detector = { detect: (source: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 
 /**
@@ -32,7 +35,19 @@ export function QrCheckIn({ kind, targetId, members }: { kind: "event" | "meetin
     stream.current = null;
     setActive(false);
   }
-  useEffect(() => stop, []);
+  useEffect(() => {
+    // Onglet masqué ou téléphone verrouillé : on coupe la caméra pour la batterie et la vie privée.
+    const onHide = () => { if (document.visibilityState === "hidden") stop(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => { document.removeEventListener("visibilitychange", onHide); stop(); };
+  }, []);
+
+  /** Pointe sans jamais laisser une coupure réseau passer sous silence. */
+  async function send(qr: string | null, memberId: string | null): Promise<CheckInResult> {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return OFFLINE;
+    try { return await checkInMember(kind, targetId, qr, memberId); }
+    catch { return OFFLINE; }
+  }
 
   function feedback(next: CheckInResult) {
     setResult(next);
@@ -45,7 +60,12 @@ export function QrCheckIn({ kind, targetId, members }: { kind: "event" | "meetin
     if (busy.current || (value === lastScan.current.value && now - lastScan.current.at < 4000)) return;
     lastScan.current = { value, at: now };
     busy.current = true;
-    try { feedback(await checkInMember(kind, targetId, value, null)); }
+    try {
+      const next = await send(value, null);
+      // Échec réseau : le même QR peut être relu tout de suite.
+      if (!next.ok && next.message === OFFLINE_MESSAGE) lastScan.current = { value: "", at: 0 };
+      feedback(next);
+    }
     finally { busy.current = false; }
   }
 
@@ -113,7 +133,7 @@ export function QrCheckIn({ kind, targetId, members }: { kind: "event" | "meetin
     <div className="qr-manual">
       <label>Pointer à la main (oubli de carte)<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Nom ou numéro de membre" autoComplete="off"/></label>
       {matches.length > 0 && <ul>{matches.map(m => <li key={m.id}><span><b>{m.full_name}</b><small>{m.member_number || "—"}</small></span>
-        <button type="button" className="button secondary" disabled={pending} onClick={() => startTransition(async () => { feedback(await checkInMember(kind, targetId, null, m.id)); setQuery(""); })}>Pointer</button></li>)}</ul>}
+        <button type="button" className="button secondary" disabled={pending} onClick={() => startTransition(async () => { const next = await send(null, m.id); feedback(next); if (next.ok) setQuery(""); })}>Pointer</button></li>)}</ul>}
     </div>
   </div>;
 }

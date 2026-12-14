@@ -20,7 +20,11 @@ export async function createAidPost(formData: FormData) {
   const intent = String(formData.get("intent") || "");
   const title = String(formData.get("title") || "").trim().slice(0, 120);
   if (!KINDS.includes(kind) || !["offre", "demande"].includes(intent) || title.length < 3) back("Choisissez un type et donnez un titre.", true);
-  const days = Math.min(120, Math.max(7, Number(formData.get("days") || 60)));
+  const days = Math.min(120, Math.max(7, Number(formData.get("days") || 60) || 60));
+  // Garde-fou anti-spam : 5 annonces ouvertes par membre.
+  const { count } = await supabase.from("mutual_aid_posts").select("id", { count: "exact", head: true })
+    .eq("author_id", user.id).eq("status", "ouvert").is("deleted_at", null).gt("expires_at", new Date().toISOString());
+  if ((count || 0) >= 5) back("Vous avez déjà 5 annonces ouvertes. Marquez-en une comme trouvée avant d’en publier une autre.", true);
   const { error } = await supabase.from("mutual_aid_posts").insert({
     author_id: user.id, kind, intent, title,
     body: String(formData.get("body") || "").trim().slice(0, 2000) || null,
@@ -37,8 +41,16 @@ export async function setAidStatus(formData: FormData) {
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "");
   if (!UUID.test(id) || !["ouvert", "pourvu"].includes(status)) return;
-  await supabase.from("mutual_aid_posts").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
-  back(status === "pourvu" ? "Marquée comme trouvée" : "Annonce rouverte");
+  const now = new Date();
+  const patch: Record<string, string> = { status, updated_at: now.toISOString() };
+  // Rouvrir une annonce expirée la rend de nouveau visible 60 jours.
+  if (status === "ouvert") {
+    const { data: post } = await supabase.from("mutual_aid_posts").select("expires_at").eq("id", id).maybeSingle();
+    if (post?.expires_at && new Date(post.expires_at).getTime() <= now.getTime()) patch.expires_at = new Date(now.getTime() + 60 * 864e5).toISOString();
+  }
+  const { error } = await supabase.from("mutual_aid_posts").update(patch).eq("id", id);
+  if (error) back("L’annonce n’a pas pu être modifiée.", true);
+  back(status === "pourvu" ? "Marquée comme trouvée" : patch.expires_at ? "Annonce rouverte pour 60 jours" : "Annonce rouverte");
 }
 
 export async function removeAidPost(formData: FormData) {
@@ -46,6 +58,7 @@ export async function removeAidPost(formData: FormData) {
   if (!allowed) return;
   const id = String(formData.get("id") || "");
   if (!UUID.test(id)) return;
-  await supabase.from("mutual_aid_posts").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+  const { error } = await supabase.from("mutual_aid_posts").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+  if (error) back("L’annonce n’a pas pu être retirée.", true);
   back("Annonce retirée");
 }

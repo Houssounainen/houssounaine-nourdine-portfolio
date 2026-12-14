@@ -31,7 +31,7 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   const staff = isStaff(profile?.role);
 
-  const { data, error } = await supabase.from("mutual_aid_posts").select("id,author_id,kind,intent,title,body,location,status,expires_at,created_at").order("created_at", { ascending: false }).limit(120);
+  const { data, error } = await supabase.from("mutual_aid_posts").select("id,author_id,kind,intent,title,body,location,status,expires_at,created_at").is("deleted_at", null).order("created_at", { ascending: false }).limit(120);
   const ready = !error;
   const now = Date.now();
   const all = ((data || []) as Post[]).filter(p => new Date(p.expires_at).getTime() > now || p.author_id === user.id);
@@ -101,6 +101,7 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
               <div className="aid-actions">
                 <ShareButton title={post.title} text={`Entraide AEDBVT · ${info.label} : ${post.title}`} url={`/entraide#aide-${post.id}`} compact className="icon-button"/>
                 {!mine && post.status === "ouvert" && <form action={startConversation}><input type="hidden" name="profile_id" value={post.author_id}/><button className="button primary"><UiIcon name="mail"/>Contacter</button></form>}
+                {mine && expired && post.status === "ouvert" && <form action={setAidStatus}><input type="hidden" name="id" value={post.id}/><input type="hidden" name="status" value="ouvert"/><button className="button primary">Prolonger 60 jours</button></form>}
                 {(mine || staff) && <form action={setAidStatus}><input type="hidden" name="id" value={post.id}/><input type="hidden" name="status" value={post.status === "pourvu" ? "ouvert" : "pourvu"}/><button className="button secondary">{post.status === "pourvu" ? "Rouvrir" : "Trouvé"}</button></form>}
                 {(mine || staff) && <form action={removeAidPost}><input type="hidden" name="id" value={post.id}/><ConfirmButton className="icon-button" message="Retirer cette annonce ?"><UiIcon name="trash"/></ConfirmButton></form>}
               </div>

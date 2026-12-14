@@ -22,7 +22,8 @@ const statusLabels: Record<string,string> = {
   pending:"Reçue", in_review:"En traitement", completed:"Terminée", rejected:"Refusée"
 };
 
-export default async function MySpacePage() {
+export default async function MySpacePage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+  const { erreur } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -63,6 +64,7 @@ export default async function MySpacePage() {
   if (!member) {
     return (
       <section className="page">
+        {erreur && <p className="error-box no-print" role="alert">{erreur.slice(0, 200)}</p>}
         {hero([{ label: "Publications", value: postCount || 0, href: `/people/${user.id}` }])}
         <article className="panel warning"><h2>Compte non lié à une fiche membre</h2><p>Ton compte existe, mais aucune fiche membre AEDBVT n’est encore liée. L’administration doit effectuer le rattachement avant d’activer la carte et l’historique personnel.</p></article>
       </section>
@@ -105,6 +107,7 @@ export default async function MySpacePage() {
 
   return (
     <section className="page my-space">
+      {erreur && <p className="error-box no-print" role="alert">{erreur.slice(0, 200)}</p>}
       {hero([
         { label: "Publications", value: postCount || 0, href: `/people/${user.id}` },
         { label: "Reçus", value: payments?.length || 0, href: "#recus" },

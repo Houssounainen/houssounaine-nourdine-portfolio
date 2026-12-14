@@ -76,8 +76,12 @@ export async function sendDuesReminder(formData:FormData){
     .select("id,cycle_label,due_on,balance,current_status,member_id,last_reminded_at")
     .eq("id",dueId)
     .maybeSingle();
-  if(due) await remindDue(supabase,due as DueRow);
+  // Double appui ou relance faite il y a moins de 10 minutes : on n’envoie pas deux fois.
+  const sent=due&&!remindedRecently(due as DueRow,10/1440)?await remindDue(supabase,due as DueRow):false;
   revalidatePath("/finance/dues");
+  const back=String(formData.get("cycle_id")||"");
+  const base=back?`/finance/dues?cycle=${encodeURIComponent(back)}&`:"/finance/dues?";
+  redirect(`${base}ok=${encodeURIComponent(sent?"Relance envoyée":"Pas de relance : membre à jour, inactif, sans compte, ou déjà relancé à l’instant")}`);
 }
 
 /** Relance en un geste tous les membres qui doivent encore, sauf ceux relancés ces 3 derniers jours. */

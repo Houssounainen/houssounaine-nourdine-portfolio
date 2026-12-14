@@ -21,5 +21,5 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   await supabase.rpc("mark_my_account_activated");
 
-  return <AppShell profile={profile} unreadNotifications={unreadCount||0}><LiveRefresh userId={user.id}/><OfflineBanner/>{children}</AppShell>;
+  return <AppShell profile={profile} unreadNotifications={unreadCount||0}><LiveRefresh userId={user.id}/><OfflineBanner userId={user.id}/>{children}</AppShell>;
 }
