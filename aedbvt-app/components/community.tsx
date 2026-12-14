@@ -44,9 +44,9 @@ export function Composer({ action, authorName, authorAvatar, canAnnounce, defaul
       <textarea ref={area} id="composer-body" name="body" rows={expanded ? 4 : 1} maxLength={3000} placeholder={`Quoi de neuf${firstName ? `, ${firstName}` : ""} ?`} onFocus={() => setExpanded(true)}/>
     </div>
     {!expanded && <div className="soc-composer-quick">
-      <button type="button" onClick={() => open(true, "photo")}><span className="icon-tile" style={{ "--tile": "#12b76a" } as React.CSSProperties}><UiIcon name="image"/></span>Photo</button>
-      <button type="button" onClick={() => open(false, "fete")}><span className="icon-tile" style={{ "--tile": "#ee46bc" } as React.CSSProperties}><UiIcon name="sparkle"/></span>Fête</button>
-      <button type="button" onClick={() => open(false, "partage")}><span className="icon-tile" style={{ "--tile": "#15b79e" } as React.CSSProperties}><UiIcon name="book"/></span>Partage</button>
+      <button type="button" onClick={() => open(true, "photo")}><span className="icon-tile" style={{ "--tile": "var(--ok)" } as React.CSSProperties}><UiIcon name="image"/></span>Photo</button>
+      <button type="button" onClick={() => open(false, "fete")}><span className="icon-tile" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="sparkle"/></span>Fête</button>
+      <button type="button" onClick={() => open(false, "partage")}><span className="icon-tile" style={{ "--tile": "var(--teal)" } as React.CSSProperties}><UiIcon name="book"/></span>Partage</button>
     </div>}
     {expanded && <div className="soc-composer-more">
       <input type="hidden" name="category" value={category}/>

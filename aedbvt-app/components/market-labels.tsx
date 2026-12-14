@@ -3,13 +3,13 @@
 import type { IconName } from "@/components/ui-icon";
 
 export const MARKET_CATEGORIES: readonly { id: string; label: string; icon: IconName; color: string }[] = [
-  { id: "livres", label: "Livres", icon: "book", color: "#7a5af8" },
-  { id: "electronique", label: "Électronique", icon: "bolt", color: "#0ba5ec" },
-  { id: "vetements", label: "Vêtements", icon: "shirt", color: "#ee46bc" },
-  { id: "maison", label: "Maison", icon: "home", color: "#f79009" },
-  { id: "services", label: "Services", icon: "users", color: "#15b79e" },
-  { id: "alimentation", label: "Alimentation", icon: "cup", color: "#f2545b" },
-  { id: "autre", label: "Autre", icon: "grid", color: "#667085" },
+  { id: "livres", label: "Livres", icon: "book", color: "var(--violet)" },
+  { id: "electronique", label: "Électronique", icon: "bolt", color: "var(--sky)" },
+  { id: "vetements", label: "Vêtements", icon: "shirt", color: "var(--pink)" },
+  { id: "maison", label: "Maison", icon: "home", color: "var(--orange)" },
+  { id: "services", label: "Services", icon: "users", color: "var(--teal)" },
+  { id: "alimentation", label: "Alimentation", icon: "cup", color: "var(--coral)" },
+  { id: "autre", label: "Autre", icon: "grid", color: "var(--muted)" },
 ];
 
 export function marketCategory(id?: string | null) {

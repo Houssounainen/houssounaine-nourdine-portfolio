@@ -118,7 +118,7 @@ export function QrCheckIn({ kind, targetId, members }: { kind: "event" | "meetin
     <div className={`qr-stage${active ? " is-live" : ""}`}>
       <video ref={video} playsInline muted aria-label="Image de la caméra"/>
       <canvas ref={canvas} hidden/>
-      {!active && <div className="qr-stage-idle"><span className="icon-tile solid lg" style={{ "--tile": "#12b76a" } as React.CSSProperties}><UiIcon name="camera"/></span><p>Visez le QR de la carte de membre : la présence s’enregistre toute seule.</p></div>}
+      {!active && <div className="qr-stage-idle"><span className="icon-tile solid lg" style={{ "--tile": "var(--ok)" } as React.CSSProperties}><UiIcon name="camera"/></span><p>Visez le QR de la carte de membre : la présence s’enregistre toute seule.</p></div>}
       {active && <span className="qr-frame" aria-hidden="true"/>}
     </div>
     <div className="qr-controls">

@@ -22,10 +22,10 @@ type Props = {
 };
 
 const LOOK: Record<GameId, { icon: IconName; from: string; to: string; tag: string }> = {
-  quiz: { icon: "sparkle", from: "#7a5af8", to: "#ee46bc", tag: "Culture" },
-  mot: { icon: "document", from: "#0e9f86", to: "#0ba5ec", tag: "Lettres" },
-  memoire: { icon: "grid", from: "#f97316", to: "#f2545b", tag: "Mémoire" },
-  calcul: { icon: "bolt", from: "#2453d6", to: "#0ba5ec", tag: "Rapidité" },
+  quiz: { icon: "sparkle", from: "var(--violet)", to: "var(--pink)", tag: "Culture" },
+  mot: { icon: "document", from: "var(--teal)", to: "var(--sky)", tag: "Lettres" },
+  memoire: { icon: "grid", from: "var(--orange)", to: "var(--coral)", tag: "Mémoire" },
+  calcul: { icon: "bolt", from: "var(--accent)", to: "var(--sky)", tag: "Rapidité" },
 };
 
 const DAYS_KEY = "aedbvt-games:days";
@@ -237,7 +237,7 @@ export function GamesHub({ today: serverToday, userId, userName, entries: initia
 
         <aside className="panel games-board gm-board" aria-label="Classement du jour">
           <header className="gm-board-head">
-            <span className="icon-tile solid" style={{ "--tile": "#f7b500" } as React.CSSProperties}><UiIcon name="trophy" /></span>
+            <span className="icon-tile solid" style={{ "--tile": "var(--gold)" } as React.CSSProperties}><UiIcon name="trophy" /></span>
             <div><h2>Classement du jour</h2><small>Meilleur score par membre</small></div>
           </header>
           <div className="gm-board-tabs" role="group" aria-label="Choisir un jeu">
@@ -251,7 +251,7 @@ export function GamesHub({ today: serverToday, userId, userName, entries: initia
             <p className="notice games-board-notice">Le classement sera disponible après l’activation du module.</p>
           ) : ranking.length === 0 ? (
             <div className="gm-board-empty">
-              <span className="icon-tile lg" style={{ "--tile": "#f7b500" } as React.CSSProperties}><UiIcon name="trophy" /></span>
+              <span className="icon-tile lg" style={{ "--tile": "var(--gold)" } as React.CSSProperties}><UiIcon name="trophy" /></span>
               <p>Aucun score aujourd’hui. Soyez le premier sur le podium !</p>
             </div>
           ) : (

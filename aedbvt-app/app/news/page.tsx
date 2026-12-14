@@ -7,7 +7,7 @@ import { PublicNav } from "@/components/public-nav";
 import { PublicFooter } from "@/components/public-footer";
 import { UiIcon } from "@/components/ui-icon";
 
-const HUES=["#2453d6","#7a5af8","#15b79e","#ee46bc","#f79009","#0ba5ec","#f2545b"];
+const HUES=["var(--accent)","var(--violet)","var(--teal)","var(--pink)","var(--orange)","var(--sky)","var(--coral)"];
 function hue(value:string){let h=0;for(const c of value)h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length];}
 
 const categories=["Toutes",...ARTICLE_CATEGORIES];
@@ -38,7 +38,7 @@ export default async function NewsPage({
     <PublicNav/>
     <section className="page hm-news-page">
       <header className="page-header hm-page-head">
-        <span className="icon-tile solid lg" style={{"--tile":"#2453d6"} as React.CSSProperties}><UiIcon name="document"/></span>
+        <span className="icon-tile solid lg" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="document"/></span>
         <div><h1>Actualités</h1><p>Communiqués et informations officielles de l’AEDBVT.</p></div>
         <span className="status-pill">{articles.length} publication{articles.length>1?"s":""}</span>
       </header>
@@ -56,13 +56,13 @@ export default async function NewsPage({
         {articles.map((article:any,index:number)=><Link href={"/news/"+article.slug} key={article.id} className={"hm-news-card"+(index===0&&!q&&cat==="Toutes"?" is-lead":"")}>
           <span className="hm-news-cover" style={{"--hue":hue(article.category||"Actualité")} as React.CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {article.cover_url?<img src={article.cover_url} alt="" loading="lazy"/>:<UiIcon name="document"/>}
+            {article.cover_url?<img src={article.cover_url} alt="" loading="lazy"/>:<img className="cover-logo" src="/aedbvt-logo.webp" alt="" loading="lazy"/>}
             <span className="hm-news-cat">{article.category||"Actualité"}</span>
             {article.featured&&<span className="hm-news-star"><UiIcon name="sparkle"/>À la une</span>}
           </span>
           <span className="hm-news-body"><b>{article.title}</b>{article.excerpt&&<small>{article.excerpt}</small>}{article.published_at&&<time dateTime={article.published_at}>{day(article.published_at)}</time>}</span>
         </Link>)}
-      </div>:<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"#2453d6"} as React.CSSProperties}><UiIcon name="document"/></span><div><b>{q||cat!=="Toutes"?"Aucun résultat":"Aucune publication"}</b><small>{q||cat!=="Toutes"?"Aucune publication ne correspond à ces critères.":"Aucune publication pour le moment."}</small></div>{(q||cat!=="Toutes")&&<Link className="button secondary" href="/news">Tout afficher</Link>}</div>}
+      </div>:<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="document"/></span><div><b>{q||cat!=="Toutes"?"Aucun résultat":"Aucune publication"}</b><small>{q||cat!=="Toutes"?"Aucune publication ne correspond à ces critères.":"Aucune publication pour le moment."}</small></div>{(q||cat!=="Toutes")&&<Link className="button secondary" href="/news">Tout afficher</Link>}</div>}
     </section>
     <PublicFooter/>
   </main>;

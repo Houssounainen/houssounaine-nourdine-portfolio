@@ -151,7 +151,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           </article>;
         })}
         {!posts.length && <div className="panel soc-empty">
-          <span className="icon-tile lg solid" style={{ "--tile": "#ee46bc" } as React.CSSProperties}><UiIcon name="image"/></span>
+          <span className="icon-tile lg solid" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="image"/></span>
           <h2>{cat ? "Rien dans cette catégorie" : "Le fil est encore vide"}</h2>
           <p>{cat ? "Aucune publication ne correspond à ce filtre pour l’instant." : "Partagez la première nouvelle, photo ou idée avec les membres."}</p>
           <Link className="button primary" href="/community?new=1#composer"><UiIcon name="plus"/>Publier</Link>
@@ -179,7 +179,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         {library.length > 0 && <article className="panel soc-side-card">
           <header><h2>Bibliothèque</h2><Link href="/library">Tout voir</Link></header>
           {library.map(item => <Link className="soc-side-doc" key={item.id} href="/library">
-            <span className="icon-tile" style={{ "--tile": "#7a5af8" } as React.CSSProperties}><UiIcon name="book"/></span>
+            <span className="icon-tile" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name="book"/></span>
             <span><b>{item.title}</b><small>{item.author_name} · {relativeTime(item.created_at)}</small></span>
           </Link>)}
         </article>}
@@ -187,10 +187,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         <article className="panel soc-side-card">
           <header><h2>Raccourcis</h2></header>
           <div className="soc-side-shortcuts">
-            <Link href="/community?cat=photos"><span className="icon-tile" style={{ "--tile": "#f79009" } as React.CSSProperties}><UiIcon name="image"/></span>Galerie</Link>
-            <Link href="/chat"><span className="icon-tile" style={{ "--tile": "#0ba5ec" } as React.CSSProperties}><UiIcon name="chat"/></span>Discussion</Link>
-            <Link href="/market"><span className="icon-tile" style={{ "--tile": "#15b79e" } as React.CSSProperties}><UiIcon name="tag"/></span>Marché</Link>
-            <Link href="/games"><span className="icon-tile" style={{ "--tile": "#ee46bc" } as React.CSSProperties}><UiIcon name="game"/></span>Jeux</Link>
+            <Link href="/community?cat=photos"><span className="icon-tile" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="image"/></span>Galerie</Link>
+            <Link href="/chat"><span className="icon-tile" style={{ "--tile": "var(--sky)" } as React.CSSProperties}><UiIcon name="chat"/></span>Discussion</Link>
+            <Link href="/market"><span className="icon-tile" style={{ "--tile": "var(--teal)" } as React.CSSProperties}><UiIcon name="tag"/></span>Marché</Link>
+            <Link href="/games"><span className="icon-tile" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="game"/></span>Jeux</Link>
           </div>
         </article>
 

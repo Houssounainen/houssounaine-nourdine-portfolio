@@ -16,7 +16,7 @@ type PublicPosition = { slug: string; title: string; parent_slug: string | null;
 
 const TZ = "Indian/Antananarivo";
 const day = (date: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => new Date(date).toLocaleDateString("fr-FR", { ...options, timeZone: TZ });
-const COVER_TONES = ["#2453d6", "#7a5af8", "#15b79e", "#f79009", "#ee46bc"];
+const COVER_TONES = ["var(--accent)", "var(--violet)", "var(--teal)", "var(--orange)", "var(--pink)"];
 
 export default async function Home() {
   const settings = await getPublicSettings();
@@ -99,7 +99,7 @@ export default async function Home() {
         {latest.length ? <div className={"pub-news-grid count-" + latest.length}>{latest.map((article, index) => <Link href={"/news/" + article.slug} key={article.id} className={"pub-news-card" + (index === 0 ? " is-lead" : "")}>
           <span className="pub-news-cover" style={{ "--cover": COVER_TONES[index % COVER_TONES.length] } as React.CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {article.cover_url ? <img src={article.cover_url} alt="" loading="lazy"/> : <UiIcon name="document"/>}
+            {article.cover_url ? <img src={article.cover_url} alt="" loading="lazy"/> : <img className="cover-logo" src="/aedbvt-logo.webp" alt="" loading="lazy"/>}
             <span className="pub-news-tag">{article.category}</span>
           </span>
           <span className="pub-news-body">

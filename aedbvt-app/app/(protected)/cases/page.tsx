@@ -50,13 +50,13 @@ export default async function CasesPage(){
 
   return <section className="page hm-cases">
     <header className="page-header hm-page-head">
-      <span className="icon-tile solid lg" style={{"--tile":"#f04438"} as React.CSSProperties}><UiIcon name="shield"/></span>
+      <span className="icon-tile solid lg" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="shield"/></span>
       <div><h1>Signalements</h1><p>Un canal confidentiel pour signaler une situation au Bureau.</p></div>
       <span className="status-pill">{manager?"Gestion Admin/Bureau":"Mes dossiers"}</span>
     </header>
 
     <div className="case-confidentiality-notice hm-case-notice">
-      <span className="icon-tile solid lg" style={{"--tile":"#7a5af8"} as React.CSSProperties}><UiIcon name="eyeOff"/></span>
+      <span className="icon-tile solid lg" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="eyeOff"/></span>
       <b>Confidentialité renforcée</b>
       <span>Ces dossiers sont séparés des demandes ordinaires. Seuls vous-même et les responsables Admin/Bureau autorisés peuvent consulter le contenu.</span>
     </div>
@@ -70,7 +70,7 @@ export default async function CasesPage(){
 
     <div className="content-grid case-create-grid">
       <form action={createConfidentialCase} className="panel form-stack">
-        <div className="hm-form-head"><span className="icon-tile solid lg" style={{"--tile":"#f04438"} as React.CSSProperties}><UiIcon name="send"/></span><div><span className="eyebrow">Nouveau dossier</span><h2>Déposer un signalement</h2></div></div>
+        <div className="hm-form-head"><span className="icon-tile solid lg" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="send"/></span><div><span className="eyebrow">Nouveau dossier</span><h2>Déposer un signalement</h2></div></div>
         <label>Catégorie<select name="category" defaultValue="other">{Object.entries(categoryLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
         <label>Priorité<select name="priority" defaultValue="normal"><option value="normal">Normale</option><option value="high">Élevée</option><option value="urgent">Urgente</option></select></label>
         <label>Objet<input name="subject" minLength={4} maxLength={160} required/></label>
@@ -80,7 +80,7 @@ export default async function CasesPage(){
       </form>
 
       <article className="panel case-guidance">
-        <span className="icon-tile lg" style={{"--tile":"#0ba5ec"} as React.CSSProperties}><UiIcon name="info"/></span>
+        <span className="icon-tile lg" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="info"/></span>
         <span className="eyebrow">Avant d’envoyer</span><h2>À quoi sert ce canal ?</h2>
         <p>Utilisez-le pour un problème de conduite, une situation de harcèlement ou discrimination, une inquiétude de sécurité, un problème financier ou de gouvernance, ou tout autre sujet qui nécessite un traitement confidentiel.</p>
         <p>Pour une attestation, une correction de profil ou une demande administrative classique, utilisez plutôt <Link href="/me">Mon espace → Demandes</Link>.</p>
@@ -101,7 +101,7 @@ export default async function CasesPage(){
           {manager&&item.submitted_by&&<span className="hm-case-who"><Avatar name={peopleMap.get(item.submitted_by)||"Membre"} url={people.get(item.submitted_by)?.avatar_url||null} size={22}/>{peopleMap.get(item.submitted_by)||"Compte membre"}</span>}
           <small>{categoryLabels[item.category]||item.category}{manager?" · Déposé par "+(peopleMap.get(item.submitted_by)||"Compte membre"):""}{item.assigned_to?" · Responsable : "+(peopleMap.get(item.assigned_to)||"Bureau"):""}</small>
         </Link>)}
-        {!cases?.length&&<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"#12b76a"} as React.CSSProperties}><UiIcon name="check"/></span><div><b>Aucun dossier</b><small>Aucun dossier confidentiel pour le moment.</small></div></div>}
+        {!cases?.length&&<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span><div><b>Aucun dossier</b><small>Aucun dossier confidentiel pour le moment.</small></div></div>}
       </div>
     </article>
   </section>;

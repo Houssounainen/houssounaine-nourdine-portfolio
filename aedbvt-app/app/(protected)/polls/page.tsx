@@ -57,7 +57,7 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
 
   return <section className="page polls-page">
     <header className="page-header hm-page-head">
-      <span className="icon-tile solid lg" style={{ "--tile": "#7a5af8" } as React.CSSProperties}><UiIcon name="chart"/></span>
+      <span className="icon-tile solid lg" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name="chart"/></span>
       <div><h1>Sondages</h1><p>Donnez votre avis en un geste : dates, choix d’activités, décisions rapides.</p></div>
       {staff && ready && <div className="header-actions"><Sheet label="Nouveau sondage" title="Nouveau sondage" successMessage="">
         <form action={createPoll} className="form-stack">
@@ -77,7 +77,7 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
     {!ready && <article className="panel warning"><p>Les sondages seront disponibles dès la mise à jour de la base de données.</p></article>}
     {ready && <>
       <div className="poll-grid">{open.map(poll => <PollCard key={poll.id} poll={poll} staff={staff}/>)}</div>
-      {!open.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "#7a5af8" } as React.CSSProperties}><UiIcon name="chart"/></span><div><b>Aucun sondage ouvert</b><small>{staff ? "Lancez le premier : une question, deux choix, c’est parti." : "Le Bureau vous consultera ici."}</small></div></div>}
+      {!open.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name="chart"/></span><div><b>Aucun sondage ouvert</b><small>{staff ? "Lancez le premier : une question, deux choix, c’est parti." : "Le Bureau vous consultera ici."}</small></div></div>}
       {closed.length > 0 && <><h2 className="section-title">Sondages clos</h2><div className="poll-grid">{closed.map(poll => <PollCard key={poll.id} poll={poll} staff={staff}/>)}</div></>}
     </>}
   </section>;

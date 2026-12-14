@@ -71,7 +71,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
   const docsTab = docs.length ? <div className="soc-profile-docs">
     {docs.map(doc => <a key={doc.id} href={doc.url || `/api/library/${doc.id}`} target={doc.url ? "_blank" : undefined} rel={doc.url ? "noreferrer" : undefined} className="soc-profile-doc">
-      <span className="icon-tile" style={{ "--tile": "#7a5af8" } as React.CSSProperties}><UiIcon name={doc.url ? "link" : "document"}/></span>
+      <span className="icon-tile" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name={doc.url ? "link" : "document"}/></span>
       <span><b>{doc.title}</b><small>{doc.category} · {relativeTime(doc.created_at)}</small></span>
       <UiIcon name={doc.url ? "external" : "download"}/>
     </a>)}

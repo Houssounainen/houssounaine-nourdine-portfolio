@@ -157,15 +157,15 @@ export default async function DashboardPage() {
         {can(role,"staff")&&<AdminSearchBar/>}
         <div className={"hm-due"+(nextDue?" is-due":"")}>
           {nextDue?<>
-            <span className="icon-tile solid lg" style={{"--tile":"#f7b500"} as React.CSSProperties}><UiIcon name="wallet"/></span>
+            <span className="icon-tile solid lg" style={{"--tile":"var(--gold)"} as React.CSSProperties}><UiIcon name="wallet"/></span>
             <div><small>Prochaine échéance · Cotisation {nextDue.cycle_label}</small><b>{ariary(Number(nextDue.balance))}</b><span>{nextDue.due_on?"à régler avant le "+new Date(nextDue.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"à régler"}</span></div>
             <Link className="hm-pay-btn" href="/pay">Payer<UiIcon name="arrow"/></Link>
           </>:memberId&&duesKnown&&memberActive?<>
-            <span className="icon-tile solid lg" style={{"--tile":"#12b76a"} as React.CSSProperties}><UiIcon name="check"/></span>
+            <span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span>
             <div><small>Cotisation</small><b>Vous êtes à jour</b><span>Merci pour votre soutien à l’association.</span></div>
             <Link className="hm-glass-btn" href="/pay">Mes reçus</Link>
           </>:<>
-            <span className="icon-tile solid lg" style={{"--tile":"#0ba5ec"} as React.CSSProperties}><UiIcon name="info"/></span>
+            <span className="icon-tile solid lg" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="info"/></span>
             <div><small>Adhésion</small><b>{memberId?"Adhésion à vérifier":"Compte non lié"}</b><span>{memberId?"Consultez votre espace membre.":"Le secrétariat doit relier votre compte à votre fiche."}</span></div>
             <Link className="hm-glass-btn" href="/me">Mon espace</Link>
           </>}
@@ -173,7 +173,7 @@ export default async function DashboardPage() {
       </header>
 
       {announcement&&<Link href="/announcements" className={"hm-flash level-"+announcement.level}>
-        <span className="icon-tile solid" style={{"--tile":announcement.level==="urgent"?"#f04438":announcement.level==="alert"?"#f79009":"#2453d6"} as React.CSSProperties}><UiIcon name="bell"/></span>
+        <span className="icon-tile solid" style={{"--tile":announcement.level==="urgent"?"var(--coral)":announcement.level==="alert"?"var(--orange)":"var(--accent)"} as React.CSSProperties}><UiIcon name="bell"/></span>
         <p><b>{announcement.title}</b><span>{announcement.message}</span></p>
         <UiIcon name="chevron" className="hm-flash-go"/>
       </Link>}
@@ -187,7 +187,7 @@ export default async function DashboardPage() {
       </nav>
 
       {(birthdays.length>0||openPolls.length>0)&&<section className="hm-section hm-week" aria-labelledby="hm-week-title">
-        <header className="hm-section-head"><h2 id="hm-week-title"><span className="icon-tile" style={{"--tile":"#ee46bc"} as React.CSSProperties}><UiIcon name="sparkle"/></span>Cette semaine</h2></header>
+        <header className="hm-section-head"><h2 id="hm-week-title"><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="sparkle"/></span>Cette semaine</h2></header>
         <div className="hm-week-grid">
           {birthdays.length>0&&<article className="hm-week-card is-birthday">
             <b className="hm-week-title"><UiIcon name="cup"/>Anniversaires</b>
@@ -206,7 +206,7 @@ export default async function DashboardPage() {
       </section>}
 
       {staff&&<section className="hm-section hm-workspace" aria-labelledby="hm-workspace-title">
-        <header className="hm-section-head"><h2 id="hm-workspace-title"><span className="icon-tile" style={{"--tile":"#7a5af8"} as React.CSSProperties}><UiIcon name="lock"/></span>Mon espace de travail · {ROLE_MISSIONS[normalizeRole(role)].title}</h2></header>
+        <header className="hm-section-head"><h2 id="hm-workspace-title"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="lock"/></span>Mon espace de travail · {ROLE_MISSIONS[normalizeRole(role)].title}</h2></header>
         <p className="hm-workspace-mission">{ROLE_MISSIONS[normalizeRole(role)].mission}</p>
         <div className="hm-workspace-tools">
           {toolsForRole(role).slice(0,8).map(tool=><Link key={tool.href} href={tool.href} className="hm-workspace-tool" style={{"--tile":routeColor(tool.href)} as React.CSSProperties}>
@@ -226,7 +226,7 @@ export default async function DashboardPage() {
       <section className="hm-section" aria-labelledby="hm-feed-title">
         <header className="hm-section-head"><h2 id="hm-feed-title"><span className="icon-tile" style={{"--tile":routeColor("/community")} as React.CSSProperties}><UiIcon name="image"/></span>Dernières publications</h2><Link href="/community">Ouvrir le fil<UiIcon name="chevron"/></Link></header>
         {feed.length>0?<div className="hm-carousel">
-          {feed.map((post,index)=>{const author=person(post.author_id,post.author_name);const cover=post.images?.[0];return <Link key={post.id} href={"/community#post-"+post.id} className={"hm-post"+(cover?"":" is-text")} style={{"--hue":["#2453d6","#ee46bc","#7a5af8","#15b79e","#f79009"][index%5]} as React.CSSProperties}>
+          {feed.map((post,index)=>{const author=person(post.author_id,post.author_name);const cover=post.images?.[0];return <Link key={post.id} href={"/community#post-"+post.id} className={"hm-post"+(cover?"":" is-text")} style={{"--hue":["var(--accent)","var(--pink)","var(--violet)","var(--teal)","var(--orange)"][index%5]} as React.CSSProperties}>
             <span className="hm-post-media">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {cover?<img src={cover} alt="" loading="lazy"/>:<span className="hm-post-quote">{post.body.slice(0,140)}</span>}
@@ -273,9 +273,9 @@ export default async function DashboardPage() {
         <header className="hm-section-head"><h2 id="hm-news-title"><span className="icon-tile" style={{"--tile":routeColor("/news")} as React.CSSProperties}><UiIcon name="document"/></span>Actualités</h2><Link href="/news">Tout voir<UiIcon name="chevron"/></Link></header>
         {(articles.data||[]).length>0?<div className="hm-news">
           {(articles.data||[]).map((item,index)=><Link className="hm-news-card" href={"/news/"+item.slug} key={item.id}>
-            <span className="hm-news-cover" style={{"--hue":["#2453d6","#7a5af8","#15b79e"][index%3]} as React.CSSProperties}>
+            <span className="hm-news-cover" style={{"--hue":["var(--accent)","var(--violet)","var(--teal)"][index%3]} as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {(item as {cover_url?:string|null}).cover_url?<img src={(item as {cover_url?:string|null}).cover_url!} alt="" loading="lazy"/>:<UiIcon name="document"/>}
+              {(item as {cover_url?:string|null}).cover_url?<img src={(item as {cover_url?:string|null}).cover_url!} alt="" loading="lazy"/>:<img className="cover-logo" src="/aedbvt-logo.webp" alt="" loading="lazy"/>}
               <span className="hm-news-cat">{item.category||"Actualité"}</span>
             </span>
             <span className="hm-news-body"><b>{item.title}</b>{item.excerpt&&<small>{item.excerpt}</small>}{item.published_at&&<time dateTime={item.published_at}>{shortDate(item.published_at)}</time>}</span>
@@ -292,7 +292,7 @@ export default async function DashboardPage() {
             <small><UiIcon name="clock"/>{task.due_on?"Échéance "+new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"Sans échéance"}</small>
             <span className="hm-task-progress"><span className="progress-mini"><i style={{width:Math.min(100,Number(task.progress)||0)+"%"}}/></span>{task.progress}%</span>
           </Link>)}
-          {!activeTasks.length&&<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":"#12b76a"} as React.CSSProperties}><UiIcon name="check"/></span><div><b>Aucune action en cours</b><small>Le Bureau est à jour.</small></div></div>}
+          {!activeTasks.length&&<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span><div><b>Aucune action en cours</b><small>Le Bureau est à jour.</small></div></div>}
         </div>
       </section>}
     </section>

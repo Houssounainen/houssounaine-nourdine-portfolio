@@ -15,7 +15,7 @@ type Holder = { full_name: string; village: string | null; member_number: string
 type Position = { id: string; slug: string; title: string; mission: string | null; parent_slug: string | null; sort_order: number; member_id: string | null; holder: Holder | null };
 
 /** Couleurs des pôles : chaque fonction du Bureau a sa teinte, héritée par ses rattachés. */
-const POLE_COLORS = ["#2453d6", "#7a5af8", "#15b79e", "#f79009", "#ee46bc", "#0ba5ec", "#f2545b", "#12b76a"];
+const POLE_COLORS = ["var(--accent)", "var(--violet)", "var(--teal)", "var(--orange)", "var(--pink)", "var(--sky)", "var(--coral)", "var(--ok)"];
 const ROOT_COLOR = "#101828";
 
 export default async function OrganizationPage() {
@@ -152,13 +152,13 @@ export default async function OrganizationPage() {
   return (
     <section className="page hm-org">
       <header className="page-header hm-page-head">
-        <span className="icon-tile solid lg" style={{ "--tile": "#0ba5ec" } as React.CSSProperties}><UiIcon name="users"/></span>
+        <span className="icon-tile solid lg" style={{ "--tile": "var(--sky)" } as React.CSSProperties}><UiIcon name="users"/></span>
         <div><h1>Organigramme</h1><p>Organes et fonctions de l’association. Sélectionnez un poste pour voir sa mission{staff ? " ou désigner un titulaire" : ""}.</p></div>
         <span className="hm-org-meter" aria-label={`${filled} postes pourvus sur ${rows.length}`}><span style={{ "--p": percent + "%" } as React.CSSProperties}/><b>{filled}/{rows.length}</b> postes pourvus</span>
         <span className="no-print"><PrintButton label="Imprimer"/></span>
       </header>
 
-      {!rows.length ? <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "#0ba5ec" } as React.CSSProperties}><UiIcon name="users"/></span><div><b>Organigramme à construire</b><small>Les postes de l’association apparaîtront ici.</small></div></div>
+      {!rows.length ? <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--sky)" } as React.CSSProperties}><UiIcon name="users"/></span><div><b>Organigramme à construire</b><small>Les postes de l’association apparaîtront ici.</small></div></div>
       : <Tabs tabs={[
         { id: "organigramme", label: "Organigramme", content: chart },
         { id: "schema", label: "Arborescence", content: <div className="org-chart-scroll hm-org-scroll"><div className="org-chart hm-org-chart">{branch(null)}</div></div> },

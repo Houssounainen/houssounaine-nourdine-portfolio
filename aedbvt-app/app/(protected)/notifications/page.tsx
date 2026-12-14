@@ -8,17 +8,17 @@ import { relativeTime } from "@/lib/format";
 import { markAllNotificationsRead, markNotificationRead, updateNotificationPreferences } from "./actions";
 
 const KIND_STYLE: Record<string,{icon:IconName;color:string;label:string}>={
-  info:{icon:"info",color:"#2453d6",label:"Information"},
-  task:{icon:"check",color:"#7a5af8",label:"Tâche"},
-  deadline:{icon:"clock",color:"#f79009",label:"Échéance"},
-  decision:{icon:"shield",color:"#15b79e",label:"Décision"},
-  warning:{icon:"bell",color:"#f2545b",label:"Alerte"},
-  message:{icon:"mail",color:"#12b76a",label:"Message privé"},
-  post:{icon:"image",color:"#ee46bc",label:"Publication"},
-  article:{icon:"document",color:"#2453d6",label:"Article"},
-  announcement:{icon:"bell",color:"#f79009",label:"Annonce"},
+  info:{icon:"info",color:"var(--accent)",label:"Information"},
+  task:{icon:"check",color:"var(--violet)",label:"Tâche"},
+  deadline:{icon:"clock",color:"var(--orange)",label:"Échéance"},
+  decision:{icon:"shield",color:"var(--teal)",label:"Décision"},
+  warning:{icon:"bell",color:"var(--coral)",label:"Alerte"},
+  message:{icon:"mail",color:"var(--ok)",label:"Message privé"},
+  post:{icon:"image",color:"var(--pink)",label:"Publication"},
+  article:{icon:"document",color:"var(--accent)",label:"Article"},
+  announcement:{icon:"bell",color:"var(--orange)",label:"Annonce"},
 };
-const LEVEL_COLOR: Record<string,string>={alert:"#f2545b",warning:"#f79009",urgent:"#f2545b",info:"#0ba5ec",success:"#12b76a"};
+const LEVEL_COLOR: Record<string,string>={alert:"var(--coral)",warning:"var(--orange)",urgent:"var(--coral)",info:"var(--sky)",success:"var(--ok)"};
 
 function dayGroup(date:string){
   const d=new Date(date); const now=new Date();
@@ -71,7 +71,7 @@ export default async function NotificationsPage(){
               </div>
             </div>;
           })}
-          {!notifications?.length&&<div className="soc-empty"><span className="icon-tile lg solid" style={{"--tile":"#2453d6"} as React.CSSProperties}><UiIcon name="bell"/></span><h3>Aucune notification</h3><p>Les tâches, échéances et décisions vous concernant apparaîtront ici.</p></div>}
+          {!notifications?.length&&<div className="soc-empty"><span className="icon-tile lg solid" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="bell"/></span><h3>Aucune notification</h3><p>Les tâches, échéances et décisions vous concernant apparaîtront ici.</p></div>}
         </div>
       </article>
 
@@ -79,7 +79,7 @@ export default async function NotificationsPage(){
         <article className="panel soc-side-card">
           <header><h2>Dernières annonces</h2><Link href="/announcements">Tout voir</Link></header>
           {(announcements||[]).map((item)=><Link className="soc-notif-announce" href="/announcements" key={item.id}>
-            <span className="icon-tile" style={{"--tile":LEVEL_COLOR[item.level]||"#0ba5ec"} as React.CSSProperties}><UiIcon name={item.pinned?"pin":"bell"}/></span>
+            <span className="icon-tile" style={{"--tile":LEVEL_COLOR[item.level]||"var(--sky)"} as React.CSSProperties}><UiIcon name={item.pinned?"pin":"bell"}/></span>
             <span><b>{item.title}</b><span>{item.message}</span><small>{relativeTime(item.published_at||item.created_at)}</small></span>
           </Link>)}
           {!announcements?.length&&<p className="soc-notif-none">Aucune annonce.</p>}

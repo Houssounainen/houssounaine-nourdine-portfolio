@@ -8,12 +8,12 @@ type Item = { href: string; label: string; hint: string; icon: IconName; color: 
 
 export function createItems(staff: boolean, contentManager: boolean): Item[] {
   return [
-    { href: "/community?new=1", label: "Publication", hint: "Photo, nouvelle, fête", icon: "image", color: "#ee46bc" },
-    { href: "/market?new=1", label: "Annonce au marché", hint: "Vendre ou donner", icon: "tag", color: "#15b79e" },
-    { href: "/library?new=1", label: "Document", hint: "Cours, mémoire, modèle", icon: "book", color: "#7a5af8" },
-    { href: "/pay", label: "Payer ma cotisation", hint: "MVola, Orange Money", icon: "wallet", color: "#12b76a" },
-    ...(staff ? [{ href: "/agenda?new=1", label: "Événement", hint: "Agenda de l’association", icon: "calendar" as IconName, color: "#f79009" }] : []),
-    ...(contentManager ? [{ href: "/content?new=1", label: "Article", hint: "Actualité officielle", icon: "document" as IconName, color: "#2453d6" }] : []),
+    { href: "/community?new=1", label: "Publication", hint: "Photo, nouvelle, fête", icon: "image", color: "var(--pink)" },
+    { href: "/market?new=1", label: "Annonce au marché", hint: "Vendre ou donner", icon: "tag", color: "var(--teal)" },
+    { href: "/library?new=1", label: "Document", hint: "Cours, mémoire, modèle", icon: "book", color: "var(--violet)" },
+    { href: "/pay", label: "Payer ma cotisation", hint: "MVola, Orange Money", icon: "wallet", color: "var(--ok)" },
+    ...(staff ? [{ href: "/agenda?new=1", label: "Événement", hint: "Agenda de l’association", icon: "calendar" as IconName, color: "var(--orange)" }] : []),
+    ...(contentManager ? [{ href: "/content?new=1", label: "Article", hint: "Actualité officielle", icon: "document" as IconName, color: "var(--accent)" }] : []),
   ];
 }
 

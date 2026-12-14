@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const PALETTE = ["#2453d6", "#12b76a", "#f79009", "#ee46bc", "#7a5af8", "#0ba5ec", "#f04438", "#15b79e"];
+const PALETTE = ["var(--accent)", "var(--ok)", "var(--orange)", "var(--pink)", "var(--violet)", "var(--sky)", "var(--coral)", "var(--teal)"];
 
 function hue(name: string) {
   let hash = 0;

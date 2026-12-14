@@ -1,0 +1,19 @@
+/* AEDBVT — identité visuelle des écrans membres (communauté, marché, bibliothèque, jeux, paiement, discussion).
+   Chargé après s-social, s-shop et s-documents dans la mise en page des pages connectées. */
+
+.shop-hero-market { --hero-bg: radial-gradient(circle at 90% 0, #f0a80047 0, transparent 38%), linear-gradient(130deg, #0a2559 0%, #1d6f8a 100%); --hero-shadow: #1d6f8a; }
+.shop-hero-library { --hero-bg: radial-gradient(circle at 90% 0, #f0a80047 0, transparent 38%), linear-gradient(130deg, #071a42 0%, #12357f 55%, #1f4fb8 100%); --hero-shadow: #12357f; }
+.shop-hero-games { --hero-bg: radial-gradient(circle at 90% 0, #f0a8005c 0, transparent 40%), linear-gradient(130deg, #0a2559 0%, #1f4fb8 70%, #2b6ad6 100%); --hero-shadow: #1f4fb8; }
+.shop-hero-pay { --hero-bg: radial-gradient(circle at 90% 0, #f0a80047 0, transparent 38%), linear-gradient(130deg, #071a42 0%, #0f3580 55%, #1f4fb8 100%); }
+.pay-summary.is-clear { background: linear-gradient(135deg, #075e3a, #0a7a4a 60%, #129160); }
+
+.soc-story.is-active .soc-story-ring, .soc-profile-avatar { background: conic-gradient(from 200deg, var(--brand-gold), var(--brand-royal), var(--brand-navy), var(--brand-red), var(--brand-gold)); }
+.soc-count-likes i { background: linear-gradient(135deg, var(--brand-red), #e0485d); }
+.soc-profile-banner, .soc-me-cover { background: var(--brand-hero); }
+.soc-chat-group-icon { background: linear-gradient(135deg, var(--brand-sky), var(--brand-royal) 60%, var(--brand-navy)); }
+
+/* Rebords blancs autour des photos : suivent la couleur des cartes en thème sombre. */
+@media screen {
+  [data-theme="dark"] :is(.soc-story-ring, .soc-person-card, .soc-profile-avatar) .ui-avatar { box-shadow: 0 0 0 3px var(--card); }
+  [data-theme="dark"] .oc-photo .ui-avatar { border-color: var(--card); }
+}

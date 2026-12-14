@@ -7,19 +7,19 @@ const TZ = "Indian/Antananarivo";
 
 /** Couleur stable d’une catégorie d’événement (calendrier, billets, légende). */
 const CATEGORY_COLORS: [RegExp, string][] = [
-  [/r[ée]union/i, "#f79009"],
-  [/assembl|^ag$|gouvern/i, "#0ba5ec"],
-  [/acad|cours|examen|soutenance/i, "#7a5af8"],
-  [/cultur/i, "#ee46bc"],
-  [/sport/i, "#15b79e"],
+  [/r[ée]union/i, "var(--orange)"],
+  [/assembl|^ag$|gouvern/i, "var(--sky)"],
+  [/acad|cours|examen|soutenance/i, "var(--violet)"],
+  [/cultur/i, "var(--pink)"],
+  [/sport/i, "var(--teal)"],
   [/solidar/i, "#f97316"],
-  [/f[êe]te|soir[ée]e|int[ée]gration/i, "#f2545b"],
-  [/[ée]tudiant/i, "#12b76a"],
+  [/f[êe]te|soir[ée]e|int[ée]gration/i, "var(--coral)"],
+  [/[ée]tudiant/i, "var(--ok)"],
 ];
 export function categoryColor(label?: string | null) {
   const value = (label || "").trim();
   for (const [pattern, color] of CATEGORY_COLORS) if (pattern.test(value)) return color;
-  return "#2453d6";
+  return "var(--accent)";
 }
 
 export type TicketPerson = { name?: string | null; url?: string | null };

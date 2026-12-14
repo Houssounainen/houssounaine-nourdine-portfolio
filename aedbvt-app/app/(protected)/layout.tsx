@@ -1,4 +1,8 @@
 import { redirect } from "next/navigation";
+import "@/app/s-social.css";
+import "@/app/s-shop.css";
+import "@/app/s-documents.css";
+import "@/app/brand-screens.css";
 import { AppShell } from "@/components/app-shell";
 import { LiveRefresh } from "@/components/live-refresh";
 import { OfflineBanner } from "@/components/data-saver";

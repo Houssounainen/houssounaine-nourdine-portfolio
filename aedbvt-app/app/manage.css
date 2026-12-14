@@ -33,7 +33,7 @@
 .list-row .row-end form { display: inline-flex; gap: 6px; margin: 0; }
 .list-row .row-end .button { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .list-row > div small + small { margin-top: 1px; }
-.row-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-subtle); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.row-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-subtle); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
 .row-icon svg { width: 16px; height: 16px; }
 .row-icon.in { color: var(--ok); background: var(--ok-soft); border-color: #d3ecdb; }
 .row-icon.out { color: var(--accent); background: var(--accent-soft); border-color: #d6def7; }
@@ -78,8 +78,6 @@ a.manage-card:hover { border-color: var(--line-strong); background: var(--bg-sub
 .manage-card p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.5; }
 .manage-card small { color: var(--muted); font-size: 12.5px; }
 .manage-card .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.manage-card .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.manage-card .card-actions .button { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .manage-card strong { font-size: 18px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 
 /* Formulaires dans les panneaux */
@@ -94,7 +92,7 @@ a.manage-card:hover { border-color: var(--line-strong); background: var(--bg-sub
 .budget-row > div { display: grid; min-width: 0; }
 .budget-row b { overflow: hidden; font-size: 13.5px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .budget-row small { color: var(--muted); font-size: 12px; }
-.budget-row label { display: grid; gap: 2px; margin: 0; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+.budget-row label { display: grid; gap: 2px; margin: 0; color: var(--muted); font-size: 12px; font-weight: 500; }
 .budget-row input { min-height: 32px !important; padding: 5px 8px !important; font-size: 13px; }
 .budget-row .button { height: 32px; padding: 0 10px; font-size: 12.5px; }
 .budget-row .budget-real { display: grid; gap: 4px; }
@@ -114,7 +112,7 @@ a.manage-card:hover { border-color: var(--line-strong); background: var(--bg-sub
 
 /* Cotisations */
 .dues-cycles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
-.dues-cycles .chip small { color: inherit; opacity: .7; font-size: 11.5px; }
+.dues-cycles .chip small { color: inherit; opacity: .7; font-size: 12px; }
 
 @media (max-width: 760px) {
   .manage-page .page-header { flex-direction: column; align-items: stretch; gap: 12px; }
