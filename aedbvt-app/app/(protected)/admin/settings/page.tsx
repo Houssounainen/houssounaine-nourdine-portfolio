@@ -31,6 +31,7 @@ export default async function InstitutionalSettingsPage(){
     <form action={updateInstitutionalSettings} className="settings-form">
       <article className="panel form-stack" id="identite">
         <div><span className="eyebrow">Identité</span><h2>Association</h2></div>
+        <Link href="/admin/identite" className="identity-link">Logo, signatures et cachet officiels →</Link>
         <label>Nom officiel<input name="association_name" defaultValue={value("association_name","Association des Étudiants de Darsalama et Bandrani-Vouani à Tuléar")} required/></label>
         <label>Nom court<input name="association_short_name" defaultValue={value("association_short_name","AEDBVT")} required/></label>
         <div className="form-two"><label>Ville<input name="association_city" defaultValue={value("association_city","Tuléar")}/></label><label>Pays<input name="association_country" defaultValue={value("association_country","Madagascar")}/></label></div>

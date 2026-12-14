@@ -6,6 +6,7 @@ import { MemberIdCard } from "@/components/member-id-card";
 import { getMemberCardData, type MemberCardMember } from "@/lib/member-card";
 import { getPublicSettings } from "@/lib/public-settings";
 import { getSignatories } from "@/lib/official-documents";
+import { getBrandAssets } from "@/lib/brand-assets";
 import { MemberPhoto } from "@/components/member-photo";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { UiIcon } from "@/components/ui-icon";
@@ -87,10 +88,11 @@ export default async function MySpacePage() {
   const due=currentDue?Number(currentDue.balance||0):0;
   const dueProgress=effectiveDue>0?Math.min(100,Math.round(paid/effectiveDue*100)):100;
   const dueLabels:Record<string,string>={due:"À régler",partial:"Paiement partiel",paid:"À jour",overdue:"En retard",exempt:"Exonéré"};
-  const [cardData, settings, [president]] = await Promise.all([
+  const [cardData, settings, [president], brand] = await Promise.all([
     getMemberCardData(supabase, member as MemberCardMember),
     getPublicSettings(),
     getSignatories(supabase, [{ slug: "president", title: "Le Président" }]),
+    getBrandAssets(supabase),
   ]);
   const verificationUrl = cardData.verificationUrl;
 
@@ -104,7 +106,7 @@ export default async function MySpacePage() {
       <h2 className="soc-me-section no-print"><UiIcon name="shield"/>Ma carte de membre</h2>
 
       <div className="member-hero" id="carte">
-        <MemberIdCard data={cardData} associationName={settings.association_name} shortName={settings.association_short_name} contact={[settings.contact_phone, settings.contact_email, settings.association_city].filter(Boolean).join(" · ")} presidentName={president.name} photo={<MemberPhoto url={cardData.photoUrl} name={member.full_name}/>}/>
+        <MemberIdCard data={cardData} associationName={settings.association_name} shortName={settings.association_short_name} contact={[settings.contact_phone, settings.contact_email, settings.association_city].filter(Boolean).join(" · ")} presidentName={president.name} signatureUrl={brand.signatureUrls.president} stampUrl={brand.stampUrl} photo={<MemberPhoto url={cardData.photoUrl} name={member.full_name}/>}/>
         <div className="member-side">
           <MemberCardActions verificationUrl={verificationUrl}/>
           <div className="dues-card panel">
