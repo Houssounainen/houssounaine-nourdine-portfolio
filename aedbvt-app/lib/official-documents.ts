@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type Signatory = { title: string; name: string | null };
+export type Signatory = { title: string; name: string | null; slug?: string };
 
 /**
  * Signataires des documents officiels, repris de l’organigramme (postes du Bureau).
@@ -16,7 +16,7 @@ export async function getSignatories(supabase: SupabaseClient, slugs: { slug: st
     const member = Array.isArray(row.members) ? row.members[0] : row.members;
     names.set(row.slug, member?.full_name || null);
   }
-  return slugs.map(item => ({ title: item.title, name: names.get(item.slug) || null }));
+  return slugs.map(item => ({ title: item.title, name: names.get(item.slug) || null, slug: item.slug }));
 }
 
 export const FINANCE_SIGNATORIES = [

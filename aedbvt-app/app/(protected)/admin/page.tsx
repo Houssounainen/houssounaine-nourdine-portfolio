@@ -34,6 +34,7 @@ export default async function AdminPage() {
 
       <div className="admin-tools-grid">
         <Link href="/admin/settings" className="panel admin-tool-card"><span className="eyebrow">Institutionnel</span><h2>Paramètres</h2><p>Nom, contacts, support, textes publics et cotisation par défaut.</p><b>Configurer →</b></Link>
+        <Link href="/admin/identite" className="panel admin-tool-card"><span className="eyebrow">Documents</span><h2>Identité</h2><p>Logo, signatures du Bureau et cachet repris sur reçus, factures et cartes.</p><b>Gérer →</b></Link>
         <Link href="/admin/system" className="panel admin-tool-card"><span className="eyebrow">Production</span><h2>État du système</h2><p>Supabase, PWA, Push, Android, origine officielle et health check.</p><b>Diagnostiquer →</b></Link>
         <Link href="/admin/audit" className="panel admin-tool-card"><span className="eyebrow">Traçabilité</span><h2>Journal d’audit</h2><p>Actions, acteurs, tables, changements et historique détaillé.</p><b>Consulter →</b></Link>
       </div>

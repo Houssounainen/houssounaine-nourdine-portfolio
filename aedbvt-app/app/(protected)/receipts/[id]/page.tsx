@@ -23,15 +23,17 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   if (!context.user) notFound();
   const { supabase } = context;
 
-  const [{ data }, settings, signatories] = await Promise.all([
+  const [{ data }, settings, finance] = await Promise.all([
     supabase.from("payments")
       .select("id,amount,method,external_reference,receipt_number,paid_at,status,notes,members(id,full_name,member_number,village),membership_dues_cycles(label)")
       .eq("id", id).in("status", ["confirmed", "cancelled"]).maybeSingle(),
     getPublicSettings(),
-    getSignatories(supabase, FINANCE_SIGNATORIES.slice(0, 1)),
+    getSignatories(supabase, FINANCE_SIGNATORIES),
   ]);
   const payment = data as Payment | null;
   if (!payment) notFound();
+  // Le reçu est signé par le Trésorier ; tant que le poste est vacant, le Président signe à sa place.
+  const signatories = [finance.find(person => person.slug === "tresorerie" && person.name) || finance.find(person => person.slug === "president") || finance[0]];
 
   const member = Array.isArray(payment.members) ? payment.members[0] : payment.members;
   const cycle = Array.isArray(payment.membership_dues_cycles) ? payment.membership_dues_cycles[0] : payment.membership_dues_cycles;

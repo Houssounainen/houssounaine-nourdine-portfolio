@@ -4,12 +4,15 @@ import type { ReactNode } from "react";
 import type { PublicSettings } from "@/lib/public-settings";
 import type { Signatory } from "@/lib/official-documents";
 import { PrintButton } from "@/components/print-button";
+import { createClient } from "@/lib/supabase/server";
+import { getBrandAssets } from "@/lib/brand-assets";
 
 /**
  * Mise en page commune des documents officiels (facture, devis, reçu) :
  * en-tête avec logo, références, corps, signatures, cachet et pied de page. Format A4 à l’impression.
+ * Signatures et cachet viennent de la page Identité (fichiers privés, liens signés).
  */
-export function OfficialDocument({
+export async function OfficialDocument({
   settings,
   kind,
   number,
@@ -31,6 +34,7 @@ export function OfficialDocument({
   children: ReactNode;
 }) {
   const contacts = [settings.official_address, settings.contact_phone, settings.contact_email].filter(Boolean);
+  const brand = await getBrandAssets(await createClient());
   const printedOn = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Indian/Antananarivo" });
 
   return <section className="page official-page">

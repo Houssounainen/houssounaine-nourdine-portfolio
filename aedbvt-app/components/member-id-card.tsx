@@ -20,12 +20,15 @@ function shortDate(value: string | null) {
  * Recto : en-tête (logo + association), photo, identité alignée sur une grille, bandeau année universitaire et validité.
  * Verso : QR de vérification, signature du Président, coordonnées.
  */
-export function MemberIdCard({ data, associationName, shortName, contact, presidentName, photo, side = "both" }: {
+export function MemberIdCard({ data, associationName, shortName, contact, presidentName, signatureUrl, stampUrl, photo, side = "both" }: {
   data: MemberCardData;
   associationName: string;
   shortName: string;
   contact: string;
   presidentName: string | null;
+  /** Signature du Président et cachet (page Identité), liens signés. */
+  signatureUrl?: string | null;
+  stampUrl?: string | null;
   /** Permet d’insérer la photo modifiable dans « Mon espace ». */
   photo?: ReactNode;
   side?: "front" | "back" | "both";
@@ -71,7 +74,14 @@ export function MemberIdCard({ data, associationName, shortName, contact, presid
           <div><dt>Membre depuis</dt><dd>{shortDate(member.joined_at)}</dd></div>
           <div><dt>Cotisation</dt><dd>{data.duesUpToDate ? "À jour" : "À régulariser"}</dd></div>
         </dl>
-        <div className="id-card-signature"><span className="id-card-sign-line"/><small>Le Président{presidentName ? " · " + presidentName : ""}</small></div>
+        <div className="id-card-signature">
+          {(signatureUrl || stampUrl) && <div className="id-card-sign-art">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {stampUrl && <img className="id-card-stamp" src={stampUrl} alt="Cachet de l’association"/>}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {signatureUrl && <img className="id-card-sign-img" src={signatureUrl} alt="Signature du Président"/>}
+          </div>}
+          <span className="id-card-sign-line"/><small>Le Président{presidentName ? " · " + presidentName : ""}</small></div>
       </div>
     </div>
     <footer className="id-card-back-foot">{contact || associationName} · En cas de perte, merci de la remettre à l’association.</footer>
