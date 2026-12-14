@@ -305,7 +305,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     <section className="page manage-page">
       <header className="page-header">
         <div><PageIcon href="/finance"/><h1>Finances</h1><p>Solde {fmt(balance)} sur {totals.length} écriture(s), {accountBalances.length} compte(s) actif(s).</p></div>
-        <div className="header-actions"><Link className="button secondary" href="/finance/mobile"><UiIcon name="phone"/>Paiements mobiles</Link><Link className="button secondary" href="/finance/dues"><UiIcon name="users"/>Cotisations</Link>{expenseSheet()}{paymentSheet()}</div>
+        <div className="header-actions"><Link className="button secondary" href="/finance/rapport-ag"><UiIcon name="document"/>Rapport d’AG</Link><Link className="button secondary" href="/finance/mobile"><UiIcon name="phone"/>Paiements mobiles</Link><Link className="button secondary" href="/finance/dues"><UiIcon name="users"/>Cotisations</Link>{expenseSheet()}{paymentSheet()}</div>
       </header>
 
       {erreur&&<p className="form-error" role="alert">{erreur}</p>}
