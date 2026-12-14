@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { UiIcon } from "@/components/ui-icon";
-import { LITE_KEY, OFFLINE_KEY, PAGES_CACHE, OFFLINE_FLAG_URL, setOfflinePages } from "@/lib/data-saver";
+import { LITE_KEY, OFFLINE_KEY, PAGES_CACHE, OFFLINE_FLAG_URL, claimOfflinePages, setOfflinePages } from "@/lib/data-saver";
 
 type Mode = "auto" | "on" | "off";
 
@@ -56,8 +56,9 @@ export function DataSaverToggle() {
 }
 
 /** Bandeau discret quand la connexion tombe. */
-export function OfflineBanner() {
+export function OfflineBanner({ userId }: { userId?: string }) {
   const [online, setOnline] = useState(true);
+  useEffect(() => { if (userId) void claimOfflinePages(userId); }, [userId]);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     update();

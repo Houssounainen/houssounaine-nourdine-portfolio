@@ -25,7 +25,8 @@ export async function getPolls(supabase: Client, userId: string, limit = 30): Pr
     ready: true,
     polls: (polls || []).map((p: any) => {
       const own = (options || []).filter((o: any) => o.poll_id === p.id);
-      const total = own.reduce((sum: number, o: any) => sum + (votes.get(o.id) || 0), 0);
+      // Choix multiples : le pourcentage se lit « part des votants ayant coché ce choix ».
+      const total = p.multiple ? (voters.get(p.id) || 0) : own.reduce((sum: number, o: any) => sum + (votes.get(o.id) || 0), 0);
       return {
         ...p,
         open: !p.closed_at && (!p.closes_at || new Date(p.closes_at).getTime() > now),

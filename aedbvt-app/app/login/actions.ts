@@ -3,6 +3,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+/** Retour après connexion : uniquement un chemin interne de l’application (jamais un autre site). */
+function safeNext(value: FormDataEntryValue | null) {
+  const next = String(value || "");
+  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || next.length > 300) return "/dashboard";
+  if (/^\/(login|auth|access-denied)(\/|\?|$)/.test(next)) return "/dashboard";
+  return next;
+}
+
 export async function login(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
@@ -23,9 +31,9 @@ export async function login(formData: FormData) {
 
   if(profile?.active===false){
     await supabase.auth.signOut();
-    redirect("/login?error=pending");
+    redirect("/login?error=inactif");
   }
 
   await supabase.rpc("mark_my_account_activated");
-  redirect("/dashboard");
+  redirect(safeNext(formData.get("next")));
 }

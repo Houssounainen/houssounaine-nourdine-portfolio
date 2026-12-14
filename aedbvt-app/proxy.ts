@@ -21,12 +21,13 @@ export async function proxy(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
-  const protectedPath = ["/dashboard", "/me", "/pay", "/chat", "/community", "/polls", "/entraide", "/people", "/market", "/library", "/games", "/agenda", "/announcements", "/members", "/applications", "/organization", "/finance", "/documents", "/governance", "/operations", "/administration", "/notifications", "/requests", "/cases", "/analytics", "/communication", "/content", "/exports", "/assets", "/partners", "/search", "/admin"].some((x) => pathname===x || pathname.startsWith(x+"/"));
+  const protectedPath = ["/dashboard", "/me", "/pay", "/chat", "/community", "/polls", "/entraide", "/people", "/market", "/library", "/games", "/agenda", "/announcements", "/members", "/applications", "/organization", "/finance", "/documents", "/governance", "/operations", "/administration", "/notifications", "/requests", "/cases", "/analytics", "/communication", "/content", "/exports", "/assets", "/partners", "/search", "/admin", "/messages", "/receipts"].some((x) => pathname===x || pathname.startsWith(x+"/"));
 
   if (protectedPath && !user) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
-    login.searchParams.set("next",pathname);
+    login.search = "";
+    login.searchParams.set("next",pathname + request.nextUrl.search);
     return NextResponse.redirect(login);
   }
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PwaBootstrap } from "@/components/pwa-bootstrap";
+import { FormGuard } from "@/components/form-guard";
 import { LITE_BOOT_SCRIPT } from "@/lib/data-saver";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip-link" href="#contenu">Aller au contenu</a>
         <PwaBootstrap/>
+        <FormGuard/>
         {children}
       </body>
     </html>

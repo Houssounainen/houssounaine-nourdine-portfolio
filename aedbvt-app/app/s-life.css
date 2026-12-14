@@ -146,3 +146,9 @@
   .dues-reminder-bar .row-end, .dues-reminder-bar .row-end form, .dues-reminder-bar .button { width: 100%; }
   .qr-stage { aspect-ratio: 3 / 4; }
 }
+
+/* Envoi en cours (réseau lent) : le bouton appuyé attend la réponse. */
+button.is-busy, input.is-busy { cursor: progress; opacity: .7; }
+button.is-busy::after { content: ""; display: inline-block; width: .9em; height: .9em; margin-left: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -.12em; animation: aedbvt-spin .7s linear infinite; }
+@keyframes aedbvt-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { button.is-busy::after { animation: none; } }

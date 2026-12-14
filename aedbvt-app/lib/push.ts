@@ -21,6 +21,16 @@ function configureWebPush(){
   return true;
 }
 
+/** Comptes suspendus : aucune notification sur le téléphone. */
+async function withoutSuspended(admin:any,subscriptions:any[]){
+  const ids=[...new Set(subscriptions.map((s:any)=>s.profile_id).filter(Boolean))];
+  if(!ids.length) return subscriptions;
+  const {data,error}=await admin.from("profiles").select("id").in("id",ids).eq("active",false);
+  if(error) return subscriptions;
+  const suspended=new Set((data||[]).map((p:any)=>p.id));
+  return subscriptions.filter((s:any)=>!suspended.has(s.profile_id));
+}
+
 function preferenceAllows(
   preference:Record<string,boolean>|undefined,
   category:PushCategory
@@ -98,7 +108,7 @@ export async function sendPushToProfiles(
 
   const prefMap=new Map((preferences||[]).map((p:any)=>[p.profile_id,p]));
   const allowed=(subscriptions||[]).filter((s:any)=>preferenceAllows(prefMap.get(s.profile_id),category));
-  return sendToSubscriptions(allowed,payload);
+  return sendToSubscriptions(await withoutSuspended(admin,allowed),payload);
 }
 
 export async function sendPushToAll(
@@ -115,5 +125,5 @@ export async function sendPushToAll(
 
   const prefMap=new Map((preferences||[]).map((p:any)=>[p.profile_id,p]));
   const allowed=(subscriptions||[]).filter((s:any)=>preferenceAllows(prefMap.get(s.profile_id),category));
-  return sendToSubscriptions(allowed,payload);
+  return sendToSubscriptions(await withoutSuspended(admin,allowed),payload);
 }

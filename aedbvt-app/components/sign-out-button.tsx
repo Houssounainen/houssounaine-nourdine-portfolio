@@ -3,7 +3,7 @@
 import { UiIcon } from "@/components/ui-icon";
 import { clearOfflinePages } from "@/lib/data-saver";
 
-export function SignOutButton({ compact = false }: { compact?: boolean }){
+export function SignOutButton({ compact = false, className = "ghost-button" }: { compact?: boolean; className?: string }){
   async function signOut(){
     try{
       if("serviceWorker" in navigator){
@@ -33,5 +33,5 @@ export function SignOutButton({ compact = false }: { compact?: boolean }){
   }
 
   if(compact) return <button className="signout-icon" type="button" onClick={signOut} aria-label="Se déconnecter" title="Se déconnecter"><UiIcon name="logout"/></button>;
-  return <button className="ghost-button" type="button" onClick={signOut}><UiIcon name="logout"/>Se déconnecter</button>;
+  return <button className={className} type="button" onClick={signOut}><UiIcon name="logout"/>Se déconnecter</button>;
 }

@@ -68,7 +68,7 @@ export default async function DashboardPage() {
   const [birthdayResult,pollResult,aidResult]=await Promise.all([
     supabase.rpc("upcoming_birthdays",{p_days:7}),
     supabase.from("polls").select("id,question,closes_at,closed_at").is("closed_at",null).order("created_at",{ascending:false}).limit(6),
-    supabase.from("mutual_aid_posts").select("id",{count:"exact",head:true}).eq("status","ouvert").gt("expires_at",now),
+    supabase.from("mutual_aid_posts").select("id",{count:"exact",head:true}).is("deleted_at",null).eq("status","ouvert").gt("expires_at",now),
   ]);
   const birthdays=((birthdayResult.error?[]:birthdayResult.data)||[]) as {member_id:string;profile_id:string|null;full_name:string;day:number;month:number;in_days:number}[];
   const openPolls=((pollResult.error?[]:pollResult.data)||[]).filter((p:{closes_at:string|null})=>!p.closes_at||p.closes_at>now) as {id:string;question:string}[];

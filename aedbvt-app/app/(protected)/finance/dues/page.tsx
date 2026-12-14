@@ -112,7 +112,7 @@ export default async function DuesPage({
               <span>{fmt(Number(due.paid_amount))} / {fmt(effective)}</span>
               <span className="progress-mini"><i style={{width:pct+"%"}}/></span>
               <span className={"badge"+(statusClass[due.current_status]||"")}>{labels[due.current_status]||due.current_status}</span>
-              {Number(due.balance)>0&&member?.profile_id&&<form action={sendDuesReminder}><input type="hidden" name="due_id" value={due.id}/><button className="button secondary">Relancer</button></form>}
+              {Number(due.balance)>0&&member?.profile_id&&<form action={sendDuesReminder}><input type="hidden" name="due_id" value={due.id}/><input type="hidden" name="cycle_id" value={selectedId||""}/><button className="button secondary">Relancer</button></form>}
               <Sheet label="Ajuster" title="Ajuster la cotisation" description={`${member?.full_name||"Membre"} · reste ${fmt(Number(due.balance))}`} icon="tag" variant="secondary">
                 <form action={updateMemberDue} className="form-stack">
                   <input type="hidden" name="due_id" value={due.id}/>

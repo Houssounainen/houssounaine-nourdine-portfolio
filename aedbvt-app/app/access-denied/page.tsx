@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { UiIcon } from "@/components/ui-icon";
+import { SignOutButton } from "@/components/sign-out-button";
 
 export default async function AccessDeniedPage({
   searchParams,
@@ -24,7 +25,7 @@ export default async function AccessDeniedPage({
           :"Votre rôle ne donne pas accès à cette rubrique. Les autres espaces autorisés restent disponibles depuis le tableau de bord."}</p>
       <div className="access-state-actions">
         {!suspended&&!missing&&<Link className="button primary" href="/dashboard">Retour au tableau de bord</Link>}
-        <form action="/auth/signout" method="post"><button className="button secondary">Se déconnecter</button></form>
+        <SignOutButton className="button secondary"/>
       </div>
     </article>
   </main>;

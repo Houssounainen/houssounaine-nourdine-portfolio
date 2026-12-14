@@ -21,14 +21,24 @@ export async function createPoll(formData: FormData) {
   const options = [...new Set(String(formData.get("options") || "").split("\n").map(x => x.trim().slice(0, 120)).filter(Boolean))].slice(0, 12);
   const closes = String(formData.get("closes_at") || "").trim();
   if (question.length < 3 || options.length < 2) return done("/polls", "Une question et au moins deux choix sont nécessaires.", true);
+  // Heure de Madagascar (UTC+3) ; une date passée fermerait le sondage avant même sa publication.
+  const closesAt = closes ? new Date(closes + (closes.length === 16 ? ":00+03:00" : "T23:59:00+03:00")) : null;
+  if (closesAt && (Number.isNaN(closesAt.getTime()) || closesAt.getTime() <= Date.now() + 5 * 60_000)) {
+    return done("/polls", "La date de clôture doit être dans le futur.", true);
+  }
 
   const { data: poll, error } = await supabase.from("polls").insert({
     question, details, multiple: formData.get("multiple") === "on",
-    closes_at: closes ? new Date(closes + (closes.length === 16 ? ":00+03:00" : "+03:00")).toISOString() : null,
+    closes_at: closesAt ? closesAt.toISOString() : null,
     created_by: user.id,
   }).select("id").single();
   if (error || !poll) return done("/polls", "Le sondage n’a pas pu être créé.", true);
-  await supabase.from("poll_options").insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
+  const { error: optionsError } = await supabase.from("poll_options").insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
+  if (optionsError) {
+    // Pas de sondage sans choix : on retire la question restée seule.
+    await supabase.from("polls").delete().eq("id", poll.id);
+    return done("/polls", "Le sondage n’a pas pu être créé. Réessayez.", true);
+  }
   if (formData.get("notify") === "on") {
     await sendPushToAll({ title: "Nouveau sondage AEDBVT", body: question, url: `/polls#poll-${poll.id}`, tag: "poll-" + poll.id }, "announcements").catch(() => undefined);
   }
