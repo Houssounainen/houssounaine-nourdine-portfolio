@@ -14,7 +14,7 @@ export default function manifest():MetadataRoute.Manifest{
     orientation:"portrait-primary",
     lang:"fr",
     // Permet à Chrome (Android) de savoir que l’app est déjà installée, même ouverte dans un onglet.
-    related_applications:[{platform:"webapp",url:`${(process.env.NEXT_PUBLIC_APP_URL||"https://aedbvt-houssounourdine-2288.vercel.app").replace(/\/$/,"")}/manifest.webmanifest`}],
+    related_applications:[{platform:"webapp",url:"https://aedbvt-houssounourdine-2288.vercel.app/manifest.webmanifest"}],
     categories:["productivity","social","education"],
     icons:[
       {src:"/icons/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
