@@ -131,3 +131,5 @@ export default async function MemberDetailPage({ params, searchParams }: { param
     </article>}
   </section>;
 }
+
+export const metadata = { title: "Fiche membre" };

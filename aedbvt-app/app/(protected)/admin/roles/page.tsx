@@ -158,3 +158,5 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
     </article>
   </section>;
 }
+
+export const metadata = { title: "Rôles et accès" };

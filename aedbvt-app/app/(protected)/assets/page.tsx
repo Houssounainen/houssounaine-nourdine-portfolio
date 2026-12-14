@@ -201,7 +201,7 @@ export default async function AssetsPage({
         return <div className="list-row is-static stack-sm" key={move.id}>
           <span className={"row-icon "+(incoming?"in":"out")}>{incoming?"+":"−"}</span>
           <div><b>{item?.name||"Article"}</b><small>{movementLabel[move.movement_type]||move.movement_type} · {move.reason}{receiver?" · "+receiver.full_name:""}</small></div>
-          <div className="row-end"><strong>{Number(move.quantity).toLocaleString("fr-FR")} {item?.unit||""}</strong><time>{new Date(move.created_at).toLocaleDateString("fr-FR")}</time></div>
+          <div className="row-end"><strong>{Number(move.quantity).toLocaleString("fr-FR")} {item?.unit||""}</strong><time>{new Date(move.created_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time></div>
         </div>;
       })}
       {!movements?.length&&<div className="empty-state mg-empty-auto">Aucun mouvement enregistré.</div>}
@@ -214,7 +214,7 @@ export default async function AssetsPage({
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/assets"/><h1>Patrimoine</h1><p>{assets?.length||0} bien(s) inventorié(s), {stockItems?.length||0} article(s) de stock, {lowStock} à réapprovisionner.</p></div>
+      <div><PageIcon href="/assets"/><h1>Patrimoine</h1><p>{assets?.length||0} {Number(assets?.length||0)>1?"biens inventoriés":"bien inventorié"}, {stockItems?.length||0} {Number(stockItems?.length||0)>1?"articles de stock":"article de stock"}, {lowStock} à réapprovisionner.</p></div>
       <div className="header-actions">
         <a className="button secondary" href="/api/exports/assets?format=csv"><UiIcon name="download"/>Exporter</a>
         {manage&&stockSheet()}
@@ -226,8 +226,8 @@ export default async function AssetsPage({
       <article><a className="stat-link" href="#equipements"><span className="icon-tile" style={{"--tile":"var(--orange)"} as React.CSSProperties}><UiIcon name="tag"/></span><small>Patrimoine actif</small><strong>{(assets||[]).filter((a)=>!["retired","lost"].includes(a.status)).length}</strong><span>biens suivis</span></a></article>
       <article><a className="stat-link" href="#equipements"><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="wallet"/></span><small>Valeur d’acquisition</small><strong>{totalValue.toLocaleString("fr-FR")} Ar</strong><span>hors biens retirés/perdus</span></a></article>
       <article><a className="stat-link" href="#equipements"><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="user"/></span><small>Affectés</small><strong>{assigned}</strong><span>avec détenteur</span></a></article>
-      <article><a className="stat-link" href="#maintenance"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="bolt"/></span><small>Maintenance</small><strong>{maintenance}</strong><span>bien(s)</span></a></article>
-      <article className={lowStock?"attention-stat":""}><a className="stat-link" href="#stock"><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="info"/></span><small>Stock bas</small><strong>{lowStock}</strong><span>article(s) à réapprovisionner</span></a></article>
+      <article><a className="stat-link" href="#maintenance"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="bolt"/></span><small>Maintenance</small><strong>{maintenance}</strong><span>{Number(maintenance)>1?"biens":"bien"}</span></a></article>
+      <article className={lowStock?"attention-stat":""}><a className="stat-link" href="#stock"><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="info"/></span><small>Stock bas</small><strong>{lowStock}</strong><span>{Number(lowStock)>1?"articles à réapprovisionner":"article à réapprovisionner"}</span></a></article>
     </div>
 
     <Tabs tabs={[
@@ -237,3 +237,5 @@ export default async function AssetsPage({
     ]}/>
   </section>;
 }
+
+export const metadata = { title: "Inventaire" };

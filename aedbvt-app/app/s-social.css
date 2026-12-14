@@ -293,7 +293,9 @@
 }
 .soc-people-hero h1, .soc-people-hero .soc-hero-kicker { color: #fff; }
 .soc-profile-avatar { display: grid; line-height: 0; }
-.soc-profile-avatar > * { display: grid !important; }
+.soc-profile-avatar > :not(dialog):not(input) { display: grid !important; }
+.soc-profile-avatar dialog { line-height: 1.45; }
+.soc-profile-avatar dialog:not([open]) { display: none !important; }
 .soc-profile-stats a, .soc-profile-stats b { color: var(--text); }
 .soc-profile-post, .soc-profile-listing, .soc-profile-doc, .soc-person-card, .soc-person-card > b { color: var(--text); }
 .avatar-editor input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -303,7 +305,9 @@
 .soc-me-cover { height: 150px; background: radial-gradient(circle at 80% 10%, #f7b50080, transparent 40%), radial-gradient(circle at 10% 100%, #15b79e66, transparent 45%), var(--brand-gradient); }
 .soc-me-main { display: flex; align-items: flex-end; gap: 18px; margin-top: -56px; padding: 0 24px; }
 .soc-me-avatar { display: grid; line-height: 0; padding: 4px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow-md); }
-.soc-me-avatar > * { display: grid !important; }
+.soc-me-avatar > :not(dialog):not(input) { display: grid !important; }
+.soc-me-avatar dialog { line-height: 1.45; }
+.soc-me-avatar dialog:not([open]) { display: none !important; }
 .soc-me-id { flex: 1; min-width: 0; padding-bottom: 6px; }
 .soc-me-id h1 { margin: 0 0 6px; overflow: hidden; font-size: 26px; font-weight: 780; letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
 .soc-me-id p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }

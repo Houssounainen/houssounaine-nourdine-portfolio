@@ -17,8 +17,8 @@ const statusLabel:Record<string,string>={
 const priorityLabel:Record<string,string>={low:"Faible",normal:"Normale",high:"Haute",urgent:"Urgente"};
 const groupStatus:Record<string,string>={active:"Active",closed:"Clôturée",completed:"Terminée",suspended:"Suspendue",revoked:"Révoqué"};
 const mandateStatus:Record<string,string>={active:"En cours",completed:"Terminé",revoked:"Révoqué"};
-const day=(value:string)=>new Date(value+"T12:00:00").toLocaleDateString("fr-FR");
-const shortDay=(value:string)=>new Date(value+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+const day=(value:string)=>new Date(value+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"});
+const shortDay=(value:string)=>new Date(value+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"Indian/Antananarivo"});
 
 export default async function OperationsPage(){
   const supabase=await createClient();
@@ -180,7 +180,7 @@ export default async function OperationsPage(){
       return <Link className="panel manage-card" href={"/operations/commissions/"+c.id} key={c.id}>
         <div className="card-top"><h3>{c.name}</h3><span className={"badge"+(c.status==="active"?" ok":"")}>{groupStatus[c.status]||c.status}</span></div>
         {(c.mandate||c.description)&&<p>{c.mandate||c.description}</p>}
-        <small>{lead?.full_name?"Responsable : "+lead.full_name:"Responsable à désigner"} · {count} membre(s) · {open} action(s) ouverte(s)</small>
+        <small>{lead?.full_name?"Responsable : "+lead.full_name:"Responsable à désigner"} · {count} {Number(count)>1?"membres":"membre"} · {open} {Number(open)>1?"actions ouvertes":"action ouverte"}</small>
       </Link>;
     })}</div>
     : <div className="panel empty-state mg-empty-auto"><p>Aucune commission.</p>{commissionSheet("primary")}</div>;
@@ -212,11 +212,11 @@ export default async function OperationsPage(){
     : <div className="panel empty-state mg-empty-auto">Aucune décision nécessitant un suivi. Les décisions adoptées génèrent ici leurs actions.</div>;
 
   const notificationView=<>
-    {unread.length>0&&<div className="tab-head"><p>{unread.length} non lue(s)</p><form action={markAllNotificationsRead}><button className="button secondary">Tout marquer lu</button></form></div>}
+    {unread.length>0&&<div className="tab-head"><p>{unread.length} {Number(unread.length)>1?"non lues":"non lue"}</p><form action={markAllNotificationsRead}><button className="button secondary">Tout marquer lu</button></form></div>}
     {(notifications||[]).length
       ? <div className="panel list-card">{(notifications||[]).map(n=><div className={"list-row is-static stack-sm"+(!n.read_at?" unread":"")} key={n.id}>
         <span className="row-icon"><UiIcon name="bell"/></span>
-        <div><b>{n.title}</b><small>{n.message?n.message+" · ":""}{new Date(n.created_at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</small></div>
+        <div><b>{n.title}</b><small>{n.message?n.message+" · ":""}{new Date(n.created_at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Indian/Antananarivo"})}</small></div>
         <div className="row-end">
           {n.href&&<Link className="button secondary" href={n.href}>Ouvrir</Link>}
           {!n.read_at&&<form action={markNotificationRead}><input type="hidden" name="notification_id" value={n.id}/><button className="button secondary">Lu</button></form>}
@@ -227,16 +227,16 @@ export default async function OperationsPage(){
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/operations"/><h1>Pilotage</h1><p>{activeTasks.length} action(s) ouverte(s), {activeCommissions.length} commission(s) active(s), {activeMandates.length} mandat(s) en cours.</p></div>
+      <div><PageIcon href="/operations"/><h1>Pilotage</h1><p>{activeTasks.length} {Number(activeTasks.length)>1?"actions ouvertes":"action ouverte"}, {activeCommissions.length} {Number(activeCommissions.length)>1?"commissions actives":"commission active"}, {activeMandates.length} {Number(activeMandates.length)>1?"mandats en cours":"mandat en cours"}.</p></div>
       <div className="header-actions">{commissionSheet()}{mandateSheet()}{taskSheet()}</div>
     </header>
 
     <div className="mg-stats stat-grid manage-stats">
-      <article><a className="stat-link" href="#liste"><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="list"/></span><small>Actions ouvertes</small><strong>{activeTasks.length}</strong><span>{completed.length} terminée(s)</span></a></article>
+      <article><a className="stat-link" href="#liste"><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="list"/></span><small>Actions ouvertes</small><strong>{activeTasks.length}</strong><span>{completed.length} {Number(completed.length)>1?"terminées":"terminée"}</span></a></article>
       <article className={overdue.length?"attention-stat":""}><a className="stat-link" href="#liste"><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="clock"/></span><small>En retard</small><strong>{overdue.length}</strong><span>échéance dépassée</span></a></article>
       <article className={blocked.length?"attention-stat":""}><a className="stat-link" href="#tableau"><span className="icon-tile" style={{"--tile":"var(--orange)"} as React.CSSProperties}><UiIcon name="lock"/></span><small>Bloquées</small><strong>{blocked.length}</strong><span>à débloquer</span></a></article>
       <article><a className="stat-link" href="#liste"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="user"/></span><small>Non attribuées</small><strong>{unassigned.length}</strong><span>à affecter</span></a></article>
-      <article><a className="stat-link" href="#notifications"><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="bell"/></span><small>Notifications</small><strong>{unread.length}</strong><span>non lue(s)</span></a></article>
+      <article><a className="stat-link" href="#notifications"><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="bell"/></span><small>Notifications</small><strong>{unread.length}</strong><span>{Number(unread.length)>1?"non lues":"non lue"}</span></a></article>
     </div>
 
     <Tabs tabs={[
@@ -249,3 +249,5 @@ export default async function OperationsPage(){
     ]}/>
   </section>;
 }
+
+export const metadata = { title: "Pilotage" };

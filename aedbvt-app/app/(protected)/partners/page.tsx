@@ -112,7 +112,7 @@ export default async function PartnersPage({
         facets:{status:c.status,type:c.contribution_type},
         node:<Link className="list-row stack-sm" href={"/partners/"+c.partner_id}>
           <span className="row-icon"><UiIcon name="heart"/></span>
-          <div><b>{c.title}</b><small>{partner?.name||"Partenaire"} · {contributionLabel[c.contribution_type]||c.contribution_type}{c.pledged_on?" · "+new Date(c.pledged_on+"T12:00:00").toLocaleDateString("fr-FR"):""}{c.due_on?" · échéance "+new Date(c.due_on+"T12:00:00").toLocaleDateString("fr-FR"):""}</small></div>
+          <div><b>{c.title}</b><small>{partner?.name||"Partenaire"} · {contributionLabel[c.contribution_type]||c.contribution_type}{c.pledged_on?" · "+new Date(c.pledged_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):""}{c.due_on?" · échéance "+new Date(c.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):""}</small></div>
           <div className="row-end">
             {c.contribution_type!=="in_kind"&&<><span>{money(Number(c.received_amount||0))} / {money(Number(c.pledged_amount||0))}</span><span className="progress-mini"><i style={{width:pct+"%"}}/></span></>}
             <span className={"badge"+(c.status==="received"?" ok":c.status==="partial"?" pinned":"")}>{commitmentStatus[c.status]||c.status}</span>
@@ -128,7 +128,7 @@ export default async function PartnersPage({
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/partners"/><h1>Partenaires</h1><p>{partners?.length||0} partenaire(s), {openCommitments.length} engagement(s) en attente d’encaissement.</p></div>
+      <div><PageIcon href="/partners"/><h1>Partenaires</h1><p>{partners?.length||0} {Number(partners?.length||0)>1?"partenaires":"partenaire"}, {openCommitments.length} {Number(openCommitments.length)>1?"engagements en attente d’encaissement":"engagement en attente d’encaissement"}.</p></div>
       <div className="header-actions"><a className="button secondary" href="/api/exports/partners?format=csv"><UiIcon name="download"/>Exporter</a>{partnerSheet()}</div>
     </header>
 
@@ -146,3 +146,5 @@ export default async function PartnersPage({
     ]}/>
   </section>;
 }
+
+export const metadata = { title: "Partenaires" };

@@ -55,7 +55,7 @@ export default async function SystemPage(){
         <div><span className="eyebrow">Mobile</span><h2>PWA & Android</h2></div>
         <Check ok={Boolean(origin)} label="Origine Android/TWA" detail={origin||"AEDBVT_APP_ORIGIN absent"}/>
         <Check ok={Boolean(process.env.AEDBVT_ANDROID_PACKAGE_ID)} label="Package Android" detail={process.env.AEDBVT_ANDROID_PACKAGE_ID||"mg.aedbvt.tulear"}/>
-        <Check ok={androidFingerprints.length>0} label="Digital Asset Links" detail={androidFingerprints.length+" empreinte(s) configurée(s)"}/>
+        <Check ok={androidFingerprints.length>0} label="Digital Asset Links" detail={androidFingerprints.length+(androidFingerprints.length>1?" empreintes configurées":" empreinte configurée")}/>
         <div className="system-links"><a href="/manifest.webmanifest" target="_blank">Manifest PWA ↗</a><a href="/sw.js" target="_blank">Service worker ↗</a><a href="/.well-known/assetlinks.json" target="_blank">Asset Links ↗</a></div>
       </article>
     </div>
@@ -69,3 +69,5 @@ export default async function SystemPage(){
     </article>
   </section>;
 }
+
+export const metadata = { title: "État du système" };

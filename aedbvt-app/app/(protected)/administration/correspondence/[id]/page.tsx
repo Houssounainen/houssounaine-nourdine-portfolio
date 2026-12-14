@@ -90,3 +90,5 @@ export default async function CorrespondenceDetailPage({params}:{params:Promise<
     </div>
   </section>
 }
+
+export const metadata = { title: "Courrier" };

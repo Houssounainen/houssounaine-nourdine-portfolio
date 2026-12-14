@@ -23,7 +23,7 @@ const okStatuses=["approved","dispatched","issued","registered"];
 function DateChip({value}:{value?:string|null}){
   if(!value) return <span className="date-chip" aria-hidden="true"><b>—</b></span>;
   const date=new Date(value.length<=10?value+"T12:00:00":value);
-  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short"}).replace(".","")}</small></span>;
+  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
 }
 
 export default async function AdministrationPage(){
@@ -186,7 +186,7 @@ export default async function AdministrationPage(){
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/administration"/><h1>Secrétariat</h1><p>{rows.length} courrier(s) au registre, {docs.length} document(s) administratif(s), {pendingReview} en validation.</p></div>
+      <div><PageIcon href="/administration"/><h1>Secrétariat</h1><p>{rows.length} {Number(rows.length)>1?"courriers au registre":"courrier au registre"}, {docs.length} {Number(docs.length)>1?"documents administratifs":"document administratif"}, {pendingReview} en validation.</p></div>
       <div className="header-actions">{templateSheet()}{issuanceSheet()}{correspondenceSheet()}</div>
     </header>
 
@@ -205,3 +205,5 @@ export default async function AdministrationPage(){
     ]}/>
   </section>;
 }
+
+export const metadata = { title: "Secrétariat" };

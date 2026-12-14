@@ -18,7 +18,7 @@ const budgetStatus: Record<string,string> = { draft: "Brouillon", approved: "App
 function DateChip({ value }: { value?: string | null }) {
   if (!value) return <span className="date-chip" aria-hidden="true"><b>—</b></span>;
   const date = new Date(value.length <= 10 ? value + "T12:00:00" : value);
-  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short"}).replace(".","")}</small></span>;
+  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
 }
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
@@ -209,7 +209,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       text:[row.label,row.reference,categoryMap.get(row.category_id)?.name,accountMap.get(row.account_id)?.name].filter(Boolean).join(" "),
       facets:{flow:Number(row.income)>0?"in":"out",account:row.account_id||"",category:row.category_id||""},
       node:<tr>
-        <td>{new Date(row.entry_date).toLocaleDateString("fr-FR")}</td>
+        <td>{new Date(row.entry_date).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</td>
         <td>{row.label}{row.reference&&<small>{row.reference}</small>}</td>
         <td>{categoryMap.get(row.category_id)?.name||"—"}</td>
         <td>{accountMap.get(row.account_id)?.name||"—"}</td>
@@ -305,7 +305,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   return (
     <section className="page manage-page">
       <header className="page-header">
-        <div><PageIcon href="/finance"/><h1>Finances</h1><p>Solde {fmt(balance)} sur {totals.length} écriture(s), {accountBalances.length} compte(s) actif(s).</p></div>
+        <div><PageIcon href="/finance"/><h1>Finances</h1><p>Solde {fmt(balance)} sur {totals.length} écriture{totals.length>1?"s":""}, {accountBalances.length} compte{accountBalances.length>1?"s actifs":" actif"}.</p></div>
         <div className="header-actions"><Link className="button secondary" href="/finance/rapport-ag"><UiIcon name="document"/>Rapport d’AG</Link><Link className="button secondary" href="/finance/mobile"><UiIcon name="phone"/>Paiements mobiles</Link><Link className="button secondary" href="/finance/dues"><UiIcon name="users"/>Cotisations</Link>{expenseSheet()}{paymentSheet()}</div>
       </header>
 
@@ -319,7 +319,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </div>
 
       {accountBalances.length>0&&<div className="account-strip">
-        {accountBalances.map((account)=><article className="panel" key={account.id}><small>{account.provider || account.kind}</small><b>{account.name}</b><strong>{fmt(account.balance)}</strong><small>Entrées {fmt(account.income)} · Sorties {fmt(account.expense)}</small></article>)}
+        {accountBalances.map((account)=><article className="panel" key={account.id}><small>{account.provider || ({cash:"Espèces",bank:"Banque",mobile_money:"Mobile money",mobile:"Mobile money"} as Record<string,string>)[account.kind] || account.kind}</small><b>{account.name}</b><strong>{fmt(account.balance)}</strong><small>Entrées {fmt(account.income)} · Sorties {fmt(account.expense)}</small></article>)}
       </div>}
 
       <Tabs tabs={[
@@ -331,3 +331,5 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     </section>
   );
 }
+
+export const metadata = { title: "Finances" };

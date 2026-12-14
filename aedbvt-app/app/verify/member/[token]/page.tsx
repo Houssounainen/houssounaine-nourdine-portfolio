@@ -29,7 +29,7 @@ export default async function VerifyMemberPage({ params }: { params: Promise<{ t
         <span className="eyebrow">Vérification de carte</span>
         <h1>{member.status==="active"?"Membre AEDBVT vérifié":"Carte non active"}</h1>
         <div className={"verification-state "+(member.status==="active"?"valid":"invalid")}><b>{member.status==="active"?"✓ VALIDE":"! NON ACTIVE"}</b></div>
-        <dl><div><dt>Numéro membre</dt><dd>{member.member_number}</dd></div><div><dt>Nom</dt><dd>{member.full_name}</dd></div><div><dt>Village</dt><dd>{member.village||"—"}</dd></div><div><dt>Membre depuis</dt><dd>{member.joined_at?new Date(member.joined_at).toLocaleDateString("fr-FR"):"—"}</dd></div></dl>
+        <dl><div><dt>Numéro membre</dt><dd>{member.member_number}</dd></div><div><dt>Nom</dt><dd>{member.full_name}</dd></div><div><dt>Village</dt><dd>{member.village||"—"}</dd></div><div><dt>Membre depuis</dt><dd>{member.joined_at?new Date(member.joined_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"—"}</dd></div></dl>
         <p className="legal-note">Cette page ne révèle que les informations nécessaires à la vérification de la carte. Aucun téléphone, email, paiement ou donnée interne n’est affiché.</p>
         <Link className="button secondary" href="/">Retour à l’AEDBVT</Link>
       </section>

@@ -22,7 +22,7 @@ export default async function GlobalSearchPage({
   results.forEach((result)=>grouped.set(result.kind,[...(grouped.get(result.kind)||[]),result]));
 
   return <section className="page">
-    <header className="page-header"><div><PageIcon href="/search"/><h1>Recherche</h1></div><span className="status-pill">{query?results.length+" résultat(s)":"Bureau"}</span></header>
+    <header className="page-header"><div><PageIcon href="/search"/><h1>Recherche</h1></div><span className="status-pill">{query?results.length+(results.length>1?" résultats":" résultat"):"Bureau"}</span></header>
 
     <form className="panel global-search-form" method="get">
       <label><span className="sr-only">Rechercher dans AEDBVT</span><input name="q" defaultValue={query} minLength={2} placeholder="Membre, réglage, facture, reçu, publication, article, livre…" autoFocus/></label>
@@ -35,9 +35,11 @@ export default async function GlobalSearchPage({
 
     <div className="global-search-results">
       {[...grouped.entries()].map(([kind,items])=><article className="panel" key={kind}>
-        <div className="panel-head"><div><span className="eyebrow">{kind}</span><h2>{items.length} résultat(s)</h2></div></div>
+        <div className="panel-head"><div><span className="eyebrow">{kind}</span><h2>{items.length} {Number(items.length)>1?"résultats":"résultat"}</h2></div></div>
         <div className="global-search-list">{items.map((item,index)=><Link href={item.href} key={item.href+"-"+index}><span className="badge">{item.kind}</span><div><b>{item.title}</b><small>{item.meta||"AEDBVT"}</small></div><span>›</span></Link>)}</div>
       </article>)}
     </div>
   </section>;
 }
+
+export const metadata = { title: "Recherche" };

@@ -18,7 +18,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
     "Association des Etudiants de Darsalama et Bandrani-Vouani a Tulear (AEDBVT)",
     "",
     "RECU : "+payment.receipt_number,
-    "Date : "+new Date(payment.paid_at).toLocaleDateString("fr-FR"),
+    "Date : "+new Date(payment.paid_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     "Facture : "+(invoice?.number||"-"),
     "Destinataire : "+(invoice?.recipient_name||"-"),
     "Objet : "+(invoice?.subject||"-"),

@@ -129,6 +129,9 @@
   .public-nav-links .button.primary { width: auto; }
   .page-header { align-items: flex-start; }
   .page-header > div { max-width: 100%; }
+  /* Les tableaux défilent dans leur cadre ; la page elle-même ne doit jamais glisser sur le côté. */
+  html, body { overflow-x: clip; }
+  .table-wrap { max-width: 100%; }
 }
 
 /* ———— Thème sombre (au choix dans Mon espace) ———— */

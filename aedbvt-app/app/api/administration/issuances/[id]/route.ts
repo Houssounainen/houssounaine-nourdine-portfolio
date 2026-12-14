@@ -22,7 +22,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
     member?"Beneficiaire : "+member.full_name:"",
     member?.member_number?"Numero membre : "+member.member_number:"",
     member?.village?"Village : "+member.village:"",
-    item.issued_at?"Delivre le : "+new Date(item.issued_at).toLocaleDateString("fr-FR"):"",
+    item.issued_at?"Delivre le : "+new Date(item.issued_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"",
     "",
     item.body_snapshot,
     "",

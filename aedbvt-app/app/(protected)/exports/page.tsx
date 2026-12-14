@@ -61,3 +61,5 @@ export default async function ExportsPage(){
     <article className="panel export-note"><h2>À propos des exports</h2><p>Le format « Excel XML » est un classeur XML compatible avec Microsoft Excel et LibreOffice. Il évite d’ajouter une bibliothèque XLSX supplémentaire au serveur. Tous les exports sont générés à la demande et ne sont pas stockés publiquement.</p></article>
   </section>;
 }
+
+export const metadata = { title: "Exports" };

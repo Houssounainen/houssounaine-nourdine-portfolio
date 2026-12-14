@@ -98,3 +98,5 @@ export default async function ContentPage({
     </div>
   </section>;
 }
+
+export const metadata = { title: "Publications" };

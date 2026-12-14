@@ -65,8 +65,8 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
     <header className="page-header"><div><Link className="back-link" href="/governance">← Gouvernance</Link><span className="eyebrow">{assembly.assembly_type==="extraordinary"?"Assemblée extraordinaire":"Assemblée ordinaire"}</span><h1>{assembly.title}</h1></div><div className="header-actions"><a className="button secondary" href={"/api/governance/assemblies/"+assembly.id+"/minutes"}>PV PDF</a><span className={"status-pill status-"+assembly.status}>{assembly.status}</span></div></header>
 
     <div className="assembly-summary-grid">
-      <article className="panel"><small>Date & heure</small><strong>{new Date(assembly.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}</strong><span>{assembly.location||assembly.mode}</span></article>
-      <article className="panel"><small>Quorum configuré</small><strong>{Number(assembly.quorum_percent)}%</strong><span>{quorum?.required||0} membre(s) requis</span></article>
+      <article className="panel"><small>Date & heure</small><strong>{new Date(assembly.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short",timeZone:"Indian/Antananarivo"})}</strong><span>{assembly.location||assembly.mode}</span></article>
+      <article className="panel"><small>Quorum configuré</small><strong>{Number(assembly.quorum_percent)}%</strong><span>{quorum?.required||0} {Number(quorum?.required||0)>1?"membres requis":"membre requis"}</span></article>
       <article className="panel"><small>Présents comptés</small><strong>{quorum?.total_counted||0}/{quorum?.eligible||0}</strong><span>{quorum?.present||0} présents · {quorum?.represented||0} représentés</span></article>
       <article className={"panel quorum-card "+(quorum?.met?"quorum-ok":"quorum-warn")}><small>Quorum</small><strong>{quorum?.met?"ATTEINT":"NON ATTEINT"}</strong><span>Calculé sur les adhésions actives</span></article>
     </div>
@@ -121,7 +121,7 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
         <input type="hidden" name="assembly_id" value={assembly.id}/>
         <label>État<select name="present"><option value="true">Présent</option><option value="false">Absent / retiré du pointage</option></select></label>
         <button className="button primary">Mettre à jour le pointage</button>
-        <small className="muted">{(attendance||[]).filter((a:any)=>a.present).length} présence(s) enregistrée(s)</small>
+        <small className="muted">{(attendance||[]).filter((a:any)=>a.present).length} {Number((attendance||[]).filter((a:any)=>a.present).length)>1?"présences enregistrées":"présence enregistrée"}</small>
       </form>
     </div>}
 
@@ -148,7 +148,7 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
           return <article className="panel motion-card" key={motion.id}>
             <div className="motion-head"><div><span className="badge">{motion.vote_method==="secret"?"Vote secret":"Vote nominatif"}</span><h3>{motion.title}</h3></div><span className={"badge status-"+motion.status}>{motion.status}</span></div>
             {motion.body&&<p>{motion.body}</p>}
-            <div className="motion-meta"><span>{motion.majority_rule==="two_thirds"?"Majorité des 2/3":"Majorité simple"}</span><span>{meta?.turnout||0} votant(s)</span></div>
+            <div className="motion-meta"><span>{motion.majority_rule==="two_thirds"?"Majorité des 2/3":"Majorité simple"}</span><span>{meta?.turnout||0} {Number(meta?.turnout||0)>1?"votants":"votant"}</span></div>
 
             {motion.status==="open"&&!voted.has(motion.id)&&<div className="vote-actions">{["yes","no","abstain"].map(choice=><form action={castMotionVote} key={choice}><input type="hidden" name="assembly_id" value={assembly.id}/><input type="hidden" name="motion_id" value={motion.id}/><input type="hidden" name="choice" value={choice}/><button className={"button vote-"+choice}>{choiceLabel[choice]}</button></form>)}</div>}
             {motion.status==="open"&&voted.has(motion.id)&&<div className="vote-confirmed">✓ Vote enregistré. {motion.vote_method==="secret"?"Le bulletin est séparé de votre identité.":""}</div>}
@@ -168,3 +168,5 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
     </section>}
   </section>
 }
+
+export const metadata = { title: "Assemblée" };

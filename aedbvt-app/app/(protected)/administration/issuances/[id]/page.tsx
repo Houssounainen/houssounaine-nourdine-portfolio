@@ -85,3 +85,5 @@ export default async function IssuanceDetailPage({params}:{params:Promise<{id:st
     </div>
   </section>
 }
+
+export const metadata = { title: "Document délivré" };

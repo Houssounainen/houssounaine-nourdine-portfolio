@@ -52,7 +52,7 @@ export async function createCorrespondence(formData:FormData){
     const {data:template}=await supabase.from("administrative_templates")
       .select("subject_template,body_template").eq("id",templateId).maybeSingle();
     if(template){
-      const values={subject,body:rawBody,issue_date:new Date().toLocaleDateString("fr-FR")};
+      const values={subject,body:rawBody,issue_date:new Date().toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})};
       finalSubject=renderAdministrativeTemplate(template.subject_template||subject,values);
       finalBody=renderAdministrativeTemplate(template.body_template,values);
     }
@@ -185,7 +185,7 @@ export async function createIssuance(formData:FormData){
     village:member.village||"",
     program:member.program||"",
     study_level:member.study_level||"",
-    issue_date:new Date().toLocaleDateString("fr-FR"),
+    issue_date:new Date().toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     purpose,
   };
 
@@ -228,7 +228,7 @@ export async function createIssuanceFromRequest(formData:FormData){
     village:member.village||"",
     program:member.program||"",
     study_level:member.study_level||"",
-    issue_date:new Date().toLocaleDateString("fr-FR"),
+    issue_date:new Date().toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     purpose:request.subject||"",
   };
   const {data}=await supabase.from("administrative_issuances").insert({

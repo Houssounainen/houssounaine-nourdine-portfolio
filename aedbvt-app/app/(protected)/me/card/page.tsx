@@ -22,3 +22,5 @@ export default async function MyCardPrintPage() {
   ]);
   return <MemberCardPrint data={data} settings={settings} presidentName={president.name} signatureUrl={brand.signatureUrls.president} stampUrl={brand.stampUrl} backHref="/me#carte" backLabel="Mon espace"/>;
 }
+
+export const metadata = { title: "Ma carte de membre" };

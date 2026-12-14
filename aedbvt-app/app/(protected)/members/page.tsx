@@ -80,3 +80,5 @@ export default async function MembersPage({
     </section>
   );
 }
+
+export const metadata = { title: "Membres" };

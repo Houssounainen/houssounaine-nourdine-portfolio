@@ -230,7 +230,7 @@ export function MemberImportWizard(){
     {rows.length>0&&<div className="panel">
       <div className="panel-head">
         <div><span className="eyebrow">Étape 2</span><h2>Prévisualisation</h2></div>
-        <span className="status-pill">{valid.length} valide(s) · {invalid} erreur(s)</span>
+        <span className="status-pill">{valid.length} {Number(valid.length)>1?"valides":"valide"} · {invalid} {Number(invalid)>1?"erreurs":"erreur"}</span>
       </div>
 
       <div className="table-wrap">
@@ -256,7 +256,7 @@ export function MemberImportWizard(){
 
       <div className="import-submit">
         <button className="button primary" disabled={busy||invalid>0||!valid.length} onClick={submit}>
-          {busy?"Import en cours…":"Importer "+valid.length+" membre(s)"}
+          {busy?"Import en cours…":"Importer "+valid.length+(valid.length>1?" membres":" membre")}
         </button>
         {invalid>0&&<small>Corrigez les lignes invalides avant l’import.</small>}
       </div>
@@ -266,9 +266,9 @@ export function MemberImportWizard(){
       <span className="eyebrow">Résultat</span>
       <h2>Import terminé</h2>
       <div className="import-result-stats">
-        <span><b>{result.inserted}</b><small>ajouté(s)</small></span>
-        <span><b>{result.skipped}</b><small>doublon(s) ignoré(s)</small></span>
-        <span><b>{result.invalid}</b><small>invalide(s)</small></span>
+        <span><b>{result.inserted}</b><small>{Number(result.inserted)>1?"ajoutés":"ajouté"}</small></span>
+        <span><b>{result.skipped}</b><small>{Number(result.skipped)>1?"doublons ignorés":"doublon ignoré"}</small></span>
+        <span><b>{result.invalid}</b><small>{Number(result.invalid)>1?"invalides":"invalide"}</small></span>
       </div>
       {result.details?.length?<details><summary>Voir les détails</summary><ul>{result.details.map((detail,index)=><li key={index}>{detail}</li>)}</ul></details>:null}
       <a className="button secondary" href="/members">Retour au registre</a>

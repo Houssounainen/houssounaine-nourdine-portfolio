@@ -107,3 +107,5 @@ export default async function NotificationsPage(){
 
   </section>
 }
+
+export const metadata = { title: "Notifications" };

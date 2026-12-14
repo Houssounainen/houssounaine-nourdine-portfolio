@@ -91,12 +91,12 @@ export default async function AnalyticsPage(){
     <header className="page-header"><div><PageIcon href="/analytics"/><h1>Statistiques</h1></div><Link className="button secondary" href="/exports">Exporter →</Link></header>
 
     <div className="mg-stats stat-grid analytics-kpis">
-      <article><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="users"/></span><small>Membres actifs</small><strong>{activeMembers.length}</strong><span>{activated} compte(s) activé(s)</span></article>
-      <article><span className="icon-tile" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="phone"/></span><small>Activation numérique</small><strong>{pct(activated,activeMembers.length)}%</strong><span>{invited} invité(s) · {toInvite} à inviter</span></article>
-      <article><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="list"/></span><small>Actions ouvertes</small><strong>{open}</strong><span>{overdue} retard · {blocked} bloquée(s)</span></article>
+      <article><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="users"/></span><small>Membres actifs</small><strong>{activeMembers.length}</strong><span>{activated} {Number(activated)>1?"comptes activés":"compte activé"}</span></article>
+      <article><span className="icon-tile" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="phone"/></span><small>Activation numérique</small><strong>{pct(activated,activeMembers.length)}%</strong><span>{invited} {Number(invited)>1?"invités":"invité"} · {toInvite} à inviter</span></article>
+      <article><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="list"/></span><small>Actions ouvertes</small><strong>{open}</strong><span>{overdue} retard · {blocked} {Number(blocked)>1?"bloquées":"bloquée"}</span></article>
       <article><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span><small>Actions terminées</small><strong>{done}</strong><span>{pct(done,Math.max(1,allTasks.length))}% du registre</span></article>
       <article><span className="icon-tile" style={{"--tile":"var(--orange)"} as React.CSSProperties}><UiIcon name="calendar"/></span><small>Participations</small><strong>{participationCount}</strong><span>{publishedActivities} activités publiées</span></article>
-      <article><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="heart"/></span><small>Partenaires actifs</small><strong>{activePartners}</strong><span>{partnerProspects} prospect(s) · {openPartnerCommitments} engagement(s) ouvert(s)</span></article>
+      <article><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="heart"/></span><small>Partenaires actifs</small><strong>{activePartners}</strong><span>{partnerProspects} {Number(partnerProspects)>1?"prospects":"prospect"} · {openPartnerCommitments} {Number(openPartnerCommitments)>1?"engagements ouverts":"engagement ouvert"}</span></article>
       {finance&&<article><span className="icon-tile" style={{"--tile":"var(--teal)"} as React.CSSProperties}><UiIcon name="chart"/></span><small>Taux de cotisation</small><strong>{pct(collected,expected)}%</strong><span>{duesUpToDate} à jour · {duesOverdue} retard</span></article>}
     </div>
 
@@ -127,9 +127,11 @@ export default async function AnalyticsPage(){
     </div>
 
     {finance&&<div className="content-grid">
-      <article className="panel analytics-finance"><span className="eyebrow">Cotisations</span><h2>Exercice ouvert</h2><strong>{collected.toLocaleString("fr-FR")} / {expected.toLocaleString("fr-FR")} Ar</strong><div className="progress-track"><i style={{width:pct(collected,expected)+"%"}}/></div><p>{duesRows.length} membre(s) suivi(s) · {duesOverdue} en retard.</p></article>
+      <article className="panel analytics-finance"><span className="eyebrow">Cotisations</span><h2>Exercice ouvert</h2><strong>{collected.toLocaleString("fr-FR")} / {expected.toLocaleString("fr-FR")} Ar</strong><div className="progress-track"><i style={{width:pct(collected,expected)+"%"}}/></div><p>{duesRows.length} {Number(duesRows.length)>1?"membres suivis":"membre suivi"} · {duesOverdue} en retard.</p></article>
       <article className="panel analytics-finance"><span className="eyebrow">Trésorerie</span><h2>Flux enregistrés</h2><strong>{(totalIncome-totalExpense).toLocaleString("fr-FR")} Ar</strong><p>Entrées : {totalIncome.toLocaleString("fr-FR")} Ar · Sorties : {totalExpense.toLocaleString("fr-FR")} Ar</p></article>
-      <article className="panel analytics-finance"><span className="eyebrow">Partenariats</span><h2>Soutiens encaissés</h2><strong>{partnerReceived.toLocaleString("fr-FR")} Ar</strong><p>{activePartners} partenaire(s) actif(s) · {openPartnerCommitments} engagement(s) à suivre.</p></article>
+      <article className="panel analytics-finance"><span className="eyebrow">Partenariats</span><h2>Soutiens encaissés</h2><strong>{partnerReceived.toLocaleString("fr-FR")} Ar</strong><p>{activePartners} {Number(activePartners)>1?"partenaires actifs":"partenaire actif"} · {openPartnerCommitments} {Number(openPartnerCommitments)>1?"engagements à suivre":"engagement à suivre"}.</p></article>
     </div>}
   </section>;
 }
+
+export const metadata = { title: "Statistiques" };

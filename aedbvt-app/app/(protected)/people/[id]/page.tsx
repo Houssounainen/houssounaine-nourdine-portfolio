@@ -43,7 +43,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const listings = (listingRows || []) as Listing[];
   const docs = (docRows || []) as Doc[];
   const since = person.joined_at || person.created_at;
-  const sinceLabel = since ? new Date(since).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : null;
+  const sinceLabel = since ? new Date(since).toLocaleDateString("fr-FR",{month: "long", year: "numeric",timeZone:"Indian/Antananarivo"}) : null;
   const firstName = person.full_name.split(/\s+/)[0];
 
   const postsTab = posts.length ? <div className="soc-profile-posts">
@@ -56,7 +56,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         <span className="soc-profile-post-meta"><UiIcon name={style.icon}/>{POST_CATEGORIES[post.category] || "Social"} · {relativeTime(post.created_at)}</span>
       </Link>;
     })}
-  </div> : <EmptyTab icon="image" color="#ee46bc" text={isMe ? "Vous n’avez encore rien publié." : `${firstName} n’a encore rien publié.`} action={isMe ? <Link className="button primary" href="/community?new=1"><UiIcon name="plus"/>Publier</Link> : null}/>;
+  </div> : <EmptyTab icon="image" color="var(--pink)" text={isMe ? "Vous n’avez encore rien publié." : `${firstName} n’a encore rien publié.`} action={isMe ? <Link className="button primary" href="/community?new=1"><UiIcon name="plus"/>Publier</Link> : null}/>;
 
   const listingsTab = listings.length ? <div className="soc-profile-listings">
     {listings.map(item => <Link key={item.id} href={`/market/${item.id}`} className="soc-profile-listing">
@@ -75,7 +75,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
       <span><b>{doc.title}</b><small>{doc.category} · {relativeTime(doc.created_at)}</small></span>
       <UiIcon name={doc.url ? "external" : "download"}/>
     </a>)}
-  </div> : <EmptyTab icon="book" color="#7a5af8" text={isMe ? "Vous n’avez partagé aucun document." : `${firstName} n’a partagé aucun document.`} action={isMe ? <Link className="button primary" href="/library?new=1"><UiIcon name="plus"/>Partager un document</Link> : null}/>;
+  </div> : <EmptyTab icon="book" color="var(--violet)" text={isMe ? "Vous n’avez partagé aucun document." : `${firstName} n’a partagé aucun document.`} action={isMe ? <Link className="button primary" href="/library?new=1"><UiIcon name="plus"/>Partager un document</Link> : null}/>;
 
   return <section className="page soc-profile">
     <article className="soc-profile-card panel">

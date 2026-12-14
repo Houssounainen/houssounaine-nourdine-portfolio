@@ -18,3 +18,5 @@ export default async function MemberImportPage(){
     <MemberImportWizard/>
   </section>;
 }
+
+export const metadata = { title: "Importer des membres" };

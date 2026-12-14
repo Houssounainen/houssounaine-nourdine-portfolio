@@ -52,7 +52,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
           <div className="task-progress-large"><div><span>Progression</span><strong>{task.progress}%</strong></div><div className="task-progress"><i style={{width:task.progress+"%"}}/></div></div>
           {task.description&&<div className="article-body">{task.description}</div>}
           <dl className="task-meta-list">
-            <div><dt>Échéance</dt><dd>{task.due_on?new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR"):"Non définie"}</dd></div>
+            <div><dt>Échéance</dt><dd>{task.due_on?new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Non définie"}</dd></div>
             <div><dt>Responsable</dt><dd>{task.assignee_id===user.id?"Vous":profileMap.get(task.assignee_id||"")?.full_name||"Non attribué"}</dd></div>
             <div><dt>Commission</dt><dd>{(commissions||[]).find(c=>c.id===task.commission_id)?.name||"Aucune"}</dd></div>
             <div><dt>Créée le</dt><dd>{new Date(task.created_at).toLocaleString("fr-FR")}</dd></div>
@@ -98,3 +98,5 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
     </div>
   </section>
 }
+
+export const metadata = { title: "Action" };

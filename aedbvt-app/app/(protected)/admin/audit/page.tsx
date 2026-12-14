@@ -62,7 +62,7 @@ export default async function AuditPage({
       <label>Au<input type="date" name="to" defaultValue={filters.to||""}/></label>
       <button className="button secondary">Filtrer</button>
       <Link className="button secondary" href="/admin/audit">Réinitialiser</Link>
-      <span className="directory-count">{logs.length} résultat(s)</span>
+      <span className="directory-count">{logs.length} {Number(logs.length)>1?"résultats":"résultat"}</span>
     </form>
 
     <div className="audit-timeline">
@@ -91,3 +91,5 @@ export default async function AuditPage({
     </div>
   </section>;
 }
+
+export const metadata = { title: "Journal d’activité" };

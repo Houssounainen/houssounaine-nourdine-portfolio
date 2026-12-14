@@ -72,3 +72,5 @@ export default async function InstitutionalSettingsPage(){
     </form>
   </section>;
 }
+
+export const metadata = { title: "Paramètres" };

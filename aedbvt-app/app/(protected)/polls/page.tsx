@@ -82,3 +82,5 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
     </>}
   </section>;
 }
+
+export const metadata = { title: "Sondages" };

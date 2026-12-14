@@ -124,7 +124,8 @@ export default async function DashboardPage() {
   const duesKnown=Boolean(memberId)&&!(duesResult.error&&!isMissingTable(duesResult.error));
   const memberActive=(ownMember.data as {status?:string}|null)?.status==="active";
 
-  const hour=Number(new Intl.DateTimeFormat("fr-FR",{hour:"numeric",hour12:false,timeZone:TZ}).format(new Date()));
+  // « 15 h » en français : on lit seulement la partie « heure », sinon Number() donne NaN et c’est toujours « Bonsoir ».
+  const hour=Number(new Intl.DateTimeFormat("fr-FR",{hour:"numeric",hourCycle:"h23",timeZone:TZ}).formatToParts(new Date()).find(part=>part.type==="hour")?.value??12);
   const greeting=hour<18&&hour>=5?"Bonjour":"Bonsoir";
   const firstName=profile?.full_name?.split(" ")[0];
   const todayLabel=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
@@ -137,8 +138,8 @@ export default async function DashboardPage() {
       <header className="hm-hero">
         <svg className="hm-hero-art" viewBox="0 0 400 220" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
           <circle cx="330" cy="40" r="110" fill="#fff" opacity=".08"/>
-          <circle cx="250" cy="210" r="70" fill="#f7b500" opacity=".22"/>
-          <circle cx="390" cy="180" r="40" fill="#ee46bc" opacity=".25"/>
+          <circle cx="250" cy="210" r="70" fill="#f0a800" opacity=".22"/>
+          <circle cx="390" cy="180" r="40" fill="#2b6ad6" opacity=".35"/>
           <path d="M0 190 C80 150 140 230 230 180 S360 140 400 160 V220 H0Z" fill="#fff" opacity=".07"/>
         </svg>
         <div className="hm-hero-top">
@@ -158,7 +159,7 @@ export default async function DashboardPage() {
         <div className={"hm-due"+(nextDue?" is-due":"")}>
           {nextDue?<>
             <span className="icon-tile solid lg" style={{"--tile":"var(--gold)"} as React.CSSProperties}><UiIcon name="wallet"/></span>
-            <div><small>Prochaine échéance · Cotisation {nextDue.cycle_label}</small><b>{ariary(Number(nextDue.balance))}</b><span>{nextDue.due_on?"à régler avant le "+new Date(nextDue.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"à régler"}</span></div>
+            <div><small>Prochaine échéance · Cotisation {nextDue.cycle_label}</small><b>{ariary(Number(nextDue.balance))}</b><span>{nextDue.due_on?"à régler avant le "+new Date(nextDue.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"Indian/Antananarivo"}):"à régler"}</span></div>
             <Link className="hm-pay-btn" href="/pay">Payer<UiIcon name="arrow"/></Link>
           </>:memberId&&duesKnown&&memberActive?<>
             <span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span>
@@ -289,7 +290,7 @@ export default async function DashboardPage() {
           {activeTasks.slice(0,5).map((task:any)=><Link className={"hm-task priority-"+task.priority} href={"/operations/tasks/"+task.id} key={task.id}>
             <span className={"badge priority-"+task.priority}>{({urgent:"Urgent",critical:"Critique",high:"Haute",normal:"Normale",low:"Basse"} as Record<string,string>)[task.priority]||task.priority}</span>
             <b>{task.title}</b>
-            <small><UiIcon name="clock"/>{task.due_on?"Échéance "+new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"Sans échéance"}</small>
+            <small><UiIcon name="clock"/>{task.due_on?"Échéance "+new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"Indian/Antananarivo"}):"Sans échéance"}</small>
             <span className="hm-task-progress"><span className="progress-mini"><i style={{width:Math.min(100,Number(task.progress)||0)+"%"}}/></span>{task.progress}%</span>
           </Link>)}
           {!activeTasks.length&&<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span><div><b>Aucune action en cours</b><small>Le Bureau est à jour.</small></div></div>}
@@ -298,3 +299,5 @@ export default async function DashboardPage() {
     </section>
   );
 }
+
+export const metadata = { title: "Tableau de bord" };

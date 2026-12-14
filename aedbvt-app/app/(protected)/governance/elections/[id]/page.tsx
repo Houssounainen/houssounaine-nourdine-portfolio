@@ -49,8 +49,8 @@ export default async function ElectionDetailPage({params}:{params:Promise<{id:st
     <header className="page-header"><div><Link className="back-link" href="/governance">← Gouvernance</Link><h1>{election.title}</h1></div><span className={"status-pill status-"+election.status}>{election.status}</span></header>
 
     <div className="election-summary panel">
-      <div><small>Ouverture</small><strong>{new Date(election.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}</strong></div>
-      <div><small>Clôture</small><strong>{new Date(election.ends_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}</strong></div>
+      <div><small>Ouverture</small><strong>{new Date(election.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short",timeZone:"Indian/Antananarivo"})}</strong></div>
+      <div><small>Clôture</small><strong>{new Date(election.ends_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short",timeZone:"Indian/Antananarivo"})}</strong></div>
       <div><small>Postes</small><strong>{positions?.length||0}</strong></div>
       <div><small>Mode</small><strong>Scrutin secret</strong></div>
     </div>
@@ -83,7 +83,7 @@ export default async function ElectionDetailPage({params}:{params:Promise<{id:st
         const winnerVotes=Math.max(0,...Array.from(resultCounts.values()) as number[]);
 
         return <article className="panel election-position" key={position.id}>
-          <div className="election-position-head"><div><span className="eyebrow">Poste</span><h2>{position.title}</h2></div><div><span className="badge">{meta?.turnout||0} votant(s)</span>{votedPositions.has(position.id)&&<span className="badge ok">✓ Vote enregistré</span>}</div></div>
+          <div className="election-position-head"><div><span className="eyebrow">Poste</span><h2>{position.title}</h2></div><div><span className="badge">{meta?.turnout||0} {Number(meta?.turnout||0)>1?"votants":"votant"}</span>{votedPositions.has(position.id)&&<span className="badge ok">✓ Vote enregistré</span>}</div></div>
 
           <div className="candidate-grid">
             {posCandidates.map((candidate:any)=>{
@@ -121,3 +121,5 @@ export default async function ElectionDetailPage({params}:{params:Promise<{id:st
     </article>
   </section>
 }
+
+export const metadata = { title: "Élection" };

@@ -36,8 +36,8 @@ export default async function CommissionPage({params}:{params:Promise<{id:string
     <div className="commission-summary-grid">
       <article className="panel"><small>Responsable</small><strong>{lead?.full_name||"À désigner"}</strong><span>{lead?.role||"—"}</span></article>
       <article className="panel"><small>Membres actifs</small><strong>{activeMembers.length}</strong><span>équipe de travail</span></article>
-      <article className="panel"><small>Actions ouvertes</small><strong>{openTasks.length}</strong><span>{(tasks||[]).filter(t=>t.status==="blocked").length} bloquée(s)</span></article>
-      <article className="panel"><small>Période</small><strong>{commission.starts_on?new Date(commission.starts_on+"T12:00:00").toLocaleDateString("fr-FR"):"Non définie"}</strong><span>{commission.ends_on?"Fin : "+new Date(commission.ends_on+"T12:00:00").toLocaleDateString("fr-FR"):"Sans date de fin"}</span></article>
+      <article className="panel"><small>Actions ouvertes</small><strong>{openTasks.length}</strong><span>{(tasks||[]).filter(t=>t.status==="blocked").length} {Number((tasks||[]).filter(t=>t.status==="blocked").length)>1?"bloquées":"bloquée"}</span></article>
+      <article className="panel"><small>Période</small><strong>{commission.starts_on?new Date(commission.starts_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Non définie"}</strong><span>{commission.ends_on?"Fin : "+new Date(commission.ends_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Sans date de fin"}</span></article>
     </div>
 
     <article className="panel commission-mandate"><span className="eyebrow">Mission</span><h2>{commission.description||"Commission AEDBVT"}</h2><p>{commission.mandate||"Mandat opérationnel à préciser."}</p></article>
@@ -59,9 +59,11 @@ export default async function CommissionPage({params}:{params:Promise<{id:string
 
     <section className="operations-board-section">
       <div className="section-heading-row"><div><span className="eyebrow">Actions</span><h2>Tâches de la commission</h2></div></div>
-      <div className="commission-task-list">{(tasks||[]).map(task=><Link className="panel commission-task-row" href={"/operations/tasks/"+task.id} key={task.id}><div><span className={"badge priority-"+task.priority}>{task.priority}</span><h3>{task.title}</h3><small>{profileMap.get(task.assignee_id||"")?.full_name||"Non attribuée"}{task.due_on?" · échéance "+new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR"):""}</small></div><div><strong>{task.progress}%</strong><span className={"badge task-"+task.status}>{task.status}</span></div></Link>)}{!tasks?.length&&<div className="panel empty-state mg-empty-auto">Aucune tâche rattachée.</div>}</div>
+      <div className="commission-task-list">{(tasks||[]).map(task=><Link className="panel commission-task-row" href={"/operations/tasks/"+task.id} key={task.id}><div><span className={"badge priority-"+task.priority}>{task.priority}</span><h3>{task.title}</h3><small>{profileMap.get(task.assignee_id||"")?.full_name||"Non attribuée"}{task.due_on?" · échéance "+new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):""}</small></div><div><strong>{task.progress}%</strong><span className={"badge task-"+task.status}>{task.status}</span></div></Link>)}{!tasks?.length&&<div className="panel empty-state mg-empty-auto">Aucune tâche rattachée.</div>}</div>
     </section>
 
     {commission.status==="active"&&<form action={closeCommission} className="panel close-commission"><input type="hidden" name="commission_id" value={commission.id}/><div><span className="eyebrow">Clôture</span><h2>Terminer la commission</h2><p>La commission restera dans l’historique et ses tâches conserveront leur rattachement.</p></div><label>Date de fin<input name="ends_on" type="date"/></label><button className="button secondary">Clôturer la commission</button></form>}
   </section>
 }
+
+export const metadata = { title: "Commission" };

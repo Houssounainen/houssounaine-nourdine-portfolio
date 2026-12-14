@@ -95,7 +95,7 @@ export default async function CasesPage(){
           <div className="case-list-top">
             <span className={"badge case-priority-"+item.priority}>{priorityLabels[item.priority]||item.priority}</span>
             <span className={"badge case-status-"+item.status}>{statusLabels[item.status]||item.status}</span>
-            <time>{new Date(item.created_at).toLocaleDateString("fr-FR")}</time>
+            <time>{new Date(item.created_at).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time>
           </div>
           <b>{item.case_number} · {item.subject}</b>
           {manager&&item.submitted_by&&<span className="hm-case-who"><Avatar name={peopleMap.get(item.submitted_by)||"Membre"} url={people.get(item.submitted_by)?.avatar_url||null} size={22}/>{peopleMap.get(item.submitted_by)||"Compte membre"}</span>}
@@ -106,3 +106,5 @@ export default async function CasesPage(){
     </article>
   </section>;
 }
+
+export const metadata = { title: "Dossiers sociaux" };

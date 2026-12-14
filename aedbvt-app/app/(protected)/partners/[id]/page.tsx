@@ -46,7 +46,7 @@ export default async function PartnerDetailPage({params}:{params:Promise<{id:str
       <article><small>Statut</small><strong>{statusLabels[partner.status]||partner.status}</strong><span>{typeLabels[partner.partner_type]||partner.partner_type}</span></article>
       <article><small>Engagé</small><strong>{totalPledged.toLocaleString("fr-FR")} Ar</strong><span>monétaire</span></article>
       <article><small>Reçu</small><strong>{totalReceived.toLocaleString("fr-FR")} Ar</strong><span>{totalPledged?Math.round(totalReceived/totalPledged*100):0}%</span></article>
-      <article><small>Apports en nature</small><strong>{inKind}</strong><span>engagement(s)</span></article>
+      <article><small>Apports en nature</small><strong>{inKind}</strong><span>{Number(inKind)>1?"engagements":"engagement"}</span></article>
     </div>
 
     <div className="content-grid partner-detail-grid">
@@ -101,7 +101,7 @@ export default async function PartnerDetailPage({params}:{params:Promise<{id:str
           const monetary=item.contribution_type!=="in_kind";
           const progress=monetary&&Number(item.pledged_amount)>0?Math.min(100,Math.round(Number(item.received_amount)/Number(item.pledged_amount)*100)):item.status==="received"?100:0;
           return <div key={item.id}>
-            <div className="commitment-head"><span><b>{item.title}</b><small>{contributionLabels[item.contribution_type]||item.contribution_type} · {new Date(item.pledged_on+"T12:00:00").toLocaleDateString("fr-FR")}</small></span><span className={"badge commitment-"+item.status}>{commitmentLabels[item.status]||item.status}</span></div>
+            <div className="commitment-head"><span><b>{item.title}</b><small>{contributionLabels[item.contribution_type]||item.contribution_type} · {new Date(item.pledged_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small></span><span className={"badge commitment-"+item.status}>{commitmentLabels[item.status]||item.status}</span></div>
             {monetary?<><div className="commitment-money"><span>{Number(item.received_amount).toLocaleString("fr-FR")} Ar reçus</span><span>{Number(item.pledged_amount).toLocaleString("fr-FR")} Ar engagés</span></div><div className="progress-track"><i style={{width:progress+"%"}}/></div></>:<p>{item.in_kind_details||"Apport en nature sans détail."}</p>}
             {item.notes&&<p>{item.notes}</p>}
             {item.status==="pledged"&&item.contribution_type==="in_kind"&&<form action={updateCommitmentStatus}><input type="hidden" name="commitment_id" value={item.id}/><input type="hidden" name="partner_id" value={partner.id}/><input type="hidden" name="status" value="received"/><button className="button secondary">Marquer reçu</button></form>}
@@ -124,3 +124,5 @@ export default async function PartnerDetailPage({params}:{params:Promise<{id:str
     </article>}
   </section>;
 }
+
+export const metadata = { title: "Partenaire" };

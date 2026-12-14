@@ -31,13 +31,26 @@ export function SideNavigation({ links, unreadCount = 0, onNavigate }: { links: 
   </div>;
 }
 
+/** Nom lisible d’une sous-page dans le fil d’Ariane (« Finances / Cotisations » plutôt que « Détail »). */
+const SUB_PAGES: [string, string][] = [
+  ["/finance/dues", "Cotisations"], ["/finance/mobile", "Paiements mobiles"], ["/finance/rapport-ag", "Rapport d’AG"],
+  ["/members/import", "Importer"], ["/me/card", "Ma carte"], ["/agenda/presence", "Présences"],
+  ["/governance/decisions", "Décisions"], ["/governance/documents", "Textes officiels"], ["/governance/assemblies", "Assemblée"],
+  ["/governance/elections", "Élection"], ["/documents/invoices", "Facture"], ["/documents/quotes", "Devis"],
+  ["/operations/commissions", "Commission"], ["/operations/tasks", "Action"], ["/admin/roles", "Rôles"], ["/admin/settings", "Paramètres"],
+  ["/admin/audit", "Journal"], ["/admin/system", "Système"], ["/admin/identite", "Identité"],
+];
+function subPageLabel(pathname: string) {
+  return SUB_PAGES.find(([href]) => pathname === href || pathname.startsWith(href + "/"))?.[1] || "Détail";
+}
+
 export function WorkspaceTopbar({ links, unreadCount, account }: { links: NavLink[]; unreadCount: number; account: ShellAccount }) {
   const pathname = usePathname();
   const current = [...links].sort((a,b) => b[0].length-a[0].length).find(([href]) => isActiveLink(pathname, href));
   const nested = current && pathname !== current[0];
   return <header className="workspace-topbar">
     <div className="workspace-breadcrumb">
-      {nested ? <><Link href={current[0]}>{current[1]}</Link><span aria-hidden="true">/</span><span>Détail</span></> : <span>{current?.[1] || "Mon espace"}</span>}
+      {nested ? <><Link href={current[0]}>{current[1]}</Link><span aria-hidden="true">/</span><span>{subPageLabel(pathname)}</span></> : <span>{current?.[1] || "Mon espace"}</span>}
     </div>
     <button type="button" className="topbar-searchbar" onClick={openCommandPalette}><UiIcon name="search"/><span>Rechercher une rubrique, une action…</span><kbd>Ctrl K</kbd></button>
     <div className="workspace-topbar-actions">
