@@ -7,7 +7,15 @@ export const COMMUNITY_BUCKET = "community-media";
 // Réduit une photo avant envoi : connexions mobiles lentes et quota de stockage limité.
 export async function compressImage(file: File, maxSize = 1600, quality = 0.82): Promise<Blob> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
-  const bitmap = await createImageBitmap(file).catch(() => null);
+  // Décodage déjà réduit quand le navigateur le permet : évite de saturer la mémoire du téléphone.
+  const probe = file.size > 1_500_000 ? await createImageBitmap(file, { resizeWidth: 64, resizeQuality: "low" } as ImageBitmapOptions).catch(() => null) : null;
+  let bitmap: ImageBitmap | null = null;
+  if (probe) {
+    const landscape = probe.width >= probe.height;
+    probe.close();
+    bitmap = await createImageBitmap(file, { ...(landscape ? { resizeWidth: maxSize } : { resizeHeight: maxSize }), resizeQuality: "high", imageOrientation: "from-image" } as ImageBitmapOptions).catch(() => null);
+  }
+  bitmap ||= await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file;
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -16,6 +24,7 @@ export async function compressImage(file: File, maxSize = 1600, quality = 0.82):
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+  canvas.width = canvas.height = 0;
   return blob && blob.size < file.size ? blob : file;
 }
 

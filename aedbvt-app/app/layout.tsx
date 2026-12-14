@@ -22,8 +22,13 @@ export const metadata: Metadata = {
     statusBarStyle:"black-translucent",
   },
   icons:{
-    icon:[{url:"/aedbvt-pwa.svg",type:"image/svg+xml"}],
-    apple:[{url:"/aedbvt-logo.webp",type:"image/webp"}],
+    icon:[
+      {url:"/icons/favicon-32.png",sizes:"32x32",type:"image/png"},
+      {url:"/icons/favicon-48.png",sizes:"48x48",type:"image/png"},
+      {url:"/icons/icon-192.png",sizes:"192x192",type:"image/png"},
+    ],
+    shortcut:[{url:"/icons/favicon-48.png",type:"image/png"}],
+    apple:[{url:"/icons/apple-touch-icon.png",sizes:"180x180",type:"image/png"}],
   },
 };
 

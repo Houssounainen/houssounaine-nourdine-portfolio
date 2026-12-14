@@ -145,3 +145,10 @@ a.manage-card:hover { border-color: var(--line-strong); background: var(--bg-sub
 .list-row.has-link .row-end a, .list-row.has-link .row-end button, .list-row.has-link .row-end form { position: relative; z-index: 1; }
 .list-row .row-end .button svg { width: 13px; height: 13px; }
 .manage-page > .notice { margin-bottom: 16px; }
+
+/* Contrôle des chiffres */
+.form-error{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--coral,#e5533d) 12%,transparent);color:var(--coral,#c0392b);font-weight:600}
+.form-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.budget-actions{display:flex;gap:6px;flex-wrap:wrap}
+.row-end .button.ghost{padding-inline:10px}
+.line-row .line-tools{display:flex;gap:6px;justify-content:flex-end;grid-column:1/-1}
