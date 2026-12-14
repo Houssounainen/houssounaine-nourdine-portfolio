@@ -57,7 +57,7 @@
 .auth-x, .auth-x-sunset, .auth-x-teal { --auth-a: #071a42; --auth-b: #1f4fb8; --auth-c: #2b6ad6; }
 .pub-join-page {
   background:
-    radial-gradient(circle at 88% 0, #f0a80047 0, transparent 30%),
+    radial-gradient(circle at 88% 0, #f0a80047 0, transparent 60%) top / 100% 330px no-repeat,
     linear-gradient(140deg, #071a42 0, #0f3580 55%, #1f4fb8 100%) top / 100% 330px no-repeat,
     var(--bg) !important;
 }
