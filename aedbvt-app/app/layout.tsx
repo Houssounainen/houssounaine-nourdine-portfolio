@@ -2,17 +2,16 @@ import type { Metadata, Viewport } from "next";
 import { PwaBootstrap } from "@/components/pwa-bootstrap";
 import { FormGuard } from "@/components/form-guard";
 import { LITE_BOOT_SCRIPT } from "@/lib/data-saver";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import "./ui.css";
 import "./app.css";
-import "./s-social.css";
 import "./s-home.css";
-import "./s-shop.css";
 import "./s-admin.css";
-import "./s-documents.css";
 import "./s-life.css";
+import "./brand.css";
 
 export const metadata: Metadata = {
   applicationName:"AEDBVT",
@@ -45,7 +44,7 @@ export const viewport:Viewport={
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: LITE_BOOT_SCRIPT }}/></head>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + LITE_BOOT_SCRIPT }}/></head>
       <body>
         <a className="skip-link" href="#contenu">Aller au contenu</a>
         <PwaBootstrap/>

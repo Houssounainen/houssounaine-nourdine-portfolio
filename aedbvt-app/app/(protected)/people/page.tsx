@@ -66,7 +66,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
     {villages.length > 0 && <nav className="soc-people-villages" aria-label="Filtrer par village">
       <Link href={hrefWith(current, { village: undefined })} className={`soc-cat-chip${!params.village ? " is-active" : ""}`} style={{ "--cat": "#101828" } as React.CSSProperties} aria-current={!params.village ? "page" : undefined}><UiIcon name="mapPin"/>Tous les villages</Link>
-      {villages.map(village => <Link key={village} href={hrefWith(current, { village })} className={`soc-cat-chip${params.village === village ? " is-active" : ""}`} style={{ "--cat": "#15b79e" } as React.CSSProperties} aria-current={params.village === village ? "page" : undefined}><UiIcon name="mapPin"/>{village}</Link>)}
+      {villages.map(village => <Link key={village} href={hrefWith(current, { village })} className={`soc-cat-chip${params.village === village ? " is-active" : ""}`} style={{ "--cat": "var(--teal)" } as React.CSSProperties} aria-current={params.village === village ? "page" : undefined}><UiIcon name="mapPin"/>{village}</Link>)}
     </nav>}
 
     {error && <p className="notice">L’annuaire n’a pas pu être chargé. Actualisez la page.</p>}
@@ -90,7 +90,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       })}
     </div>
     {!people.length && !error && <div className="panel soc-empty">
-      <span className="icon-tile lg solid" style={{ "--tile": "#2453d6" } as React.CSSProperties}><UiIcon name="users"/></span>
+      <span className="icon-tile lg solid" style={{ "--tile": "var(--accent)" } as React.CSSProperties}><UiIcon name="users"/></span>
       <h2>Aucun membre trouvé</h2>
       <p>{filtered ? "Essayez un autre nom, une autre filière ou un autre village." : "Les membres actifs apparaîtront ici."}</p>
       {filtered && <Link className="button secondary" href="/people">Voir tout l’annuaire</Link>}

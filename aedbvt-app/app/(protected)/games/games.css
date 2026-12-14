@@ -4,7 +4,7 @@
 
 /* ———— Choix du jeu : grandes cartes dégradées ———— */
 .gm-hero { margin-bottom: 16px; }
-.gm-streak.is-on { background: #fff !important; color: #f97316; }
+.gm-streak.is-on { background: var(--card) !important; color: #f97316; }
 .gm-streak.is-on svg { fill: #f97316; stroke: #f97316; }
 
 .gm-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; }
@@ -15,16 +15,16 @@
 .gm-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .gm-card-icon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: #ffffff2e; box-shadow: inset 0 0 0 1px #ffffff40; backdrop-filter: blur(4px); }
 .gm-card-icon svg { width: 26px; height: 26px; stroke-width: 2; }
-.gm-badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; background: #fff; color: var(--gm-a); font-size: 11.5px; font-weight: 750; }
+.gm-badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--card); color: var(--gm-a); font-size: 12px; font-weight: 750; }
 .gm-badge svg { width: 13px; height: 13px; stroke-width: 2.6; }
 .gm-badge.is-new { background: #ffffff2e; color: #fff; }
 .gm-card h2 { margin: 0; color: #fff; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
 .gm-card p { margin: 4px 0 0; color: #ffffffd9; font-size: 13.5px; line-height: 1.45; }
 .gm-card footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: auto; }
 .gm-best { display: grid; line-height: 1.1; }
-.gm-best small { color: #ffffffcc; font-size: 11.5px; font-weight: 600; }
+.gm-best small { color: #ffffffcc; font-size: 12px; font-weight: 600; }
 .gm-best b { font-size: 26px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.gm-play { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--text); font: 750 13.5px var(--font); cursor: pointer; box-shadow: 0 8px 16px -8px #0006; transition: transform .15s; }
+.gm-play { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 16px; border: 0; border-radius: 999px; background: var(--card); color: var(--text); font: 750 13.5px var(--font); cursor: pointer; box-shadow: 0 8px 16px -8px #0006; transition: transform .15s; }
 .gm-play svg { width: 16px; height: 16px; color: var(--gm-a); stroke-width: 2.4; }
 .gm-play:hover { transform: translateX(2px); }
 .gm-play:active { transform: scale(.95); }
@@ -90,7 +90,7 @@
 .gm-podium-slot.place-3 { --medal: #e08a4b; --step: 38px; }
 .gm-podium-slot b { max-width: 100%; margin-top: 6px; overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .gm-podium-score { color: var(--muted); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.gm-podium-step { width: 100%; height: var(--step, 40px); margin-top: 6px; border-radius: 12px 12px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--medal) 30%, #fff), color-mix(in srgb, var(--medal) 8%, #fff)); }
+.gm-podium-step { width: 100%; height: var(--step, 40px); margin-top: 6px; border-radius: 12px 12px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--medal) 30%, var(--card)), color-mix(in srgb, var(--medal) 8%, var(--card))); }
 .gm-podium-slot.is-me b { color: var(--accent); }
 
 .gm-ranking { display: grid; gap: 2px; margin: 0; padding: 10px 10px 4px; list-style: none; border-top: 1px solid var(--line); }

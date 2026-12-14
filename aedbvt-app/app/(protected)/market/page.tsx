@@ -83,7 +83,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
     {params.erreur && <p className="notice">L’annonce n’a pas pu être publiée. Vérifiez le titre et réessayez.</p>}
 
     <nav className="shop-cats" aria-label="Catégories">
-      <Link href={hrefWith(params, { cat: undefined })} className={`shop-cat${!cat ? " active" : ""}`} aria-current={!cat ? "page" : undefined} style={{ "--tile": "#2453d6" } as React.CSSProperties}>
+      <Link href={hrefWith(params, { cat: undefined })} className={`shop-cat${!cat ? " active" : ""}`} aria-current={!cat ? "page" : undefined} style={{ "--tile": "var(--accent)" } as React.CSSProperties}>
         <span className="icon-tile"><UiIcon name="grid"/></span>Tout
       </Link>
       {MARKET_CATEGORIES.map(item => <Link key={item.id} href={hrefWith(params, { cat: item.id })} className={`shop-cat${cat === item.id ? " active" : ""}`} aria-current={cat === item.id ? "page" : undefined} style={{ "--tile": item.color } as React.CSSProperties}>
@@ -136,9 +136,9 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
           </footer>
         </article>;
       })}
-      <div className="shop-fav-empty panel"><span className="icon-tile lg" style={{ "--tile": "#f2545b" } as React.CSSProperties}><UiIcon name="heart"/></span><b>Aucun favori ici</b><small>Touchez le cœur d’une annonce pour la retrouver plus tard.</small></div>
+      <div className="shop-fav-empty panel"><span className="icon-tile lg" style={{ "--tile": "var(--coral)" } as React.CSSProperties}><UiIcon name="heart"/></span><b>Aucun favori ici</b><small>Touchez le cœur d’une annonce pour la retrouver plus tard.</small></div>
     </div> : <div className="panel shop-empty">
-      <span className="icon-tile solid lg" style={{ "--tile": "#15b79e" } as React.CSSProperties}><UiIcon name={filtered ? "search" : "tag"}/></span>
+      <span className="icon-tile solid lg" style={{ "--tile": "var(--teal)" } as React.CSSProperties}><UiIcon name={filtered ? "search" : "tag"}/></span>
       <h2>{filtered ? "Aucune annonce trouvée" : "Le marché est encore vide"}</h2>
       <p>{filtered ? "Essayez une autre catégorie ou un autre mot-clé." : "Un livre, une calculatrice, un service ? Publiez la première annonce."}</p>
       {filtered ? <Link href="/market" className="button secondary">Voir toutes les annonces</Link> : <Link href="/market?new=1" className="button primary"><UiIcon name="plus"/>Publier une annonce</Link>}

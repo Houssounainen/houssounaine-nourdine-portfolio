@@ -11,9 +11,9 @@ import { createAnnouncement, toggleAnnouncementPin } from "./actions";
 
 const rank: Record<string, number> = { urgent: 0, alert: 1, info: 2 };
 const LEVELS: Record<string, { label: string; color: string; icon: IconName }> = {
-  urgent: { label: "Urgent", color: "#f04438", icon: "shield" },
-  alert: { label: "Alerte", color: "#f79009", icon: "bell" },
-  info: { label: "Information", color: "#2453d6", icon: "info" },
+  urgent: { label: "Urgent", color: "var(--coral)", icon: "shield" },
+  alert: { label: "Alerte", color: "var(--orange)", icon: "bell" },
+  info: { label: "Information", color: "var(--accent)", icon: "info" },
 };
 
 export default async function AnnouncementsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
@@ -35,7 +35,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   return (
     <section className="page hm-ann-page">
       <header className="page-header hm-page-head">
-        <span className="icon-tile solid lg" style={{ "--tile": "#f79009" } as React.CSSProperties}><UiIcon name="bell"/></span>
+        <span className="icon-tile solid lg" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="bell"/></span>
         <div><h1>Annonces</h1><p>Informations officielles du Bureau. {pinnedCount} épinglée{pinnedCount>1?"s":""}.</p></div>
         {staff && <div className="header-actions"><Sheet label="Diffuser une annonce" title="Diffuser une annonce" description="Les membres reçoivent une notification." icon="send" defaultOpen={params.new === "1"} successMessage="Annonce diffusée">
           <form action={createAnnouncement} className="form-stack">
@@ -74,7 +74,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             {staff && <form action={toggleAnnouncementPin} className="hm-ann-action"><input type="hidden" name="id" value={item.id}/><input type="hidden" name="next" value={String(!item.pinned)}/><button className="button secondary"><UiIcon name="pin"/>{item.pinned?"Désépingler":"Épingler"}</button></form>}
           </article>;
         })}
-        {!announcements.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "#f79009" } as React.CSSProperties}><UiIcon name="bell"/></span><div><b>Aucune annonce publiée</b><small>Les communications officielles du Bureau apparaîtront ici.</small></div></div>}
+        {!announcements.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="bell"/></span><div><b>Aucune annonce publiée</b><small>Les communications officielles du Bureau apparaîtront ici.</small></div></div>}
       </div>
     </section>
   );

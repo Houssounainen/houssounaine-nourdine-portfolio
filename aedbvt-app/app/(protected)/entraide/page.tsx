@@ -13,12 +13,12 @@ import { startConversation } from "../messages/actions";
 import { createAidPost, removeAidPost, setAidStatus } from "./actions";
 
 const KIND_INFO: Record<string, { label: string; icon: IconName; color: string; hint: string }> = {
-  tutorat: { label: "Tutorat", icon: "cap", color: "#2453d6", hint: "Cours, révisions, aide aux devoirs" },
-  logement: { label: "Logement", icon: "home", color: "#15b79e", hint: "Colocation, chambre à Tuléar" },
-  stage: { label: "Stage", icon: "document", color: "#7a5af8", hint: "Stages et mémoires" },
-  emploi: { label: "Emploi", icon: "wallet", color: "#f79009", hint: "Petits boulots, offres" },
-  objet: { label: "Prêt d’objet", icon: "tag", color: "#ee46bc", hint: "Livres, matériel, transport" },
-  autre: { label: "Autre", icon: "heart", color: "#f04438", hint: "Tout coup de main" },
+  tutorat: { label: "Tutorat", icon: "cap", color: "var(--accent)", hint: "Cours, révisions, aide aux devoirs" },
+  logement: { label: "Logement", icon: "home", color: "var(--teal)", hint: "Colocation, chambre à Tuléar" },
+  stage: { label: "Stage", icon: "document", color: "var(--violet)", hint: "Stages et mémoires" },
+  emploi: { label: "Emploi", icon: "wallet", color: "var(--orange)", hint: "Petits boulots, offres" },
+  objet: { label: "Prêt d’objet", icon: "tag", color: "var(--pink)", hint: "Livres, matériel, transport" },
+  autre: { label: "Autre", icon: "heart", color: "var(--coral)", hint: "Tout coup de main" },
 };
 
 type Post = { id: string; author_id: string; kind: string; intent: string; title: string; body: string | null; location: string | null; status: string; expires_at: string; created_at: string };
@@ -61,7 +61,7 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
 
   return <section className="page aid-page">
     <header className="page-header hm-page-head">
-      <span className="icon-tile solid lg" style={{ "--tile": "#ee46bc" } as React.CSSProperties}><UiIcon name="heart"/></span>
+      <span className="icon-tile solid lg" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="heart"/></span>
       <div><h1>Entraide</h1><p>Tutorat, logement à Tuléar, stages et coups de main entre membres.</p></div>
       {ready && <div className="header-actions"><Sheet label="Publier une annonce" title="Nouvelle annonce d’entraide" defaultOpen={params.new === "1"} successMessage="">{form}</Sheet></div>}
     </header>
@@ -70,7 +70,7 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
 
     {ready && <>
       <nav className="aid-kinds" aria-label="Types d’entraide">
-        <Link href={href("", sens)} className={"aid-kind" + (!type ? " is-active" : "")} aria-current={!type ? "page" : undefined} style={{ "--tile": "#344054" } as React.CSSProperties}><span className="icon-tile"><UiIcon name="grid"/></span><b>Tout</b><small>{all.filter(p => p.status === "ouvert").length}</small></Link>
+        <Link href={href("", sens)} className={"aid-kind" + (!type ? " is-active" : "")} aria-current={!type ? "page" : undefined} style={{ "--tile": "var(--text-2)" } as React.CSSProperties}><span className="icon-tile"><UiIcon name="grid"/></span><b>Tout</b><small>{all.filter(p => p.status === "ouvert").length}</small></Link>
         {Object.entries(KIND_INFO).map(([value, info]) => <Link key={value} href={href(value, sens)} className={"aid-kind" + (type === value ? " is-active" : "")} aria-current={type === value ? "page" : undefined} style={{ "--tile": info.color } as React.CSSProperties}>
           <span className="icon-tile"><UiIcon name={info.icon}/></span><b>{info.label}</b><small>{counts.get(value) || 0}</small>
         </Link>)}
@@ -109,7 +109,7 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
           </article>;
         })}
       </div>
-      {!posts.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "#ee46bc" } as React.CSSProperties}><UiIcon name="heart"/></span><div><b>Aucune annonce {type ? "de ce type " : ""}pour l’instant</b><small>Un cours à donner, une chambre à partager, un stage à signaler ? Lancez-vous.</small></div><Link className="button primary" href={"/entraide?new=1" + (type ? "&type=" + type : "")}>Publier</Link></div>}
+      {!posts.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="heart"/></span><div><b>Aucune annonce {type ? "de ce type " : ""}pour l’instant</b><small>Un cours à donner, une chambre à partager, un stage à signaler ? Lancez-vous.</small></div><Link className="button primary" href={"/entraide?new=1" + (type ? "&type=" + type : "")}>Publier</Link></div>}
     </>}
   </section>;
 }

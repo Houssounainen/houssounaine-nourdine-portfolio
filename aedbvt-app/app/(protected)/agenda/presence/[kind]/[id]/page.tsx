@@ -35,7 +35,7 @@ export default async function PresencePage({ params }: { params: Promise<{ kind:
 
   return <section className="page presence-page">
     <header className="page-header hm-page-head">
-      <span className="icon-tile solid lg" style={{ "--tile": "#12b76a" } as React.CSSProperties}><UiIcon name="check"/></span>
+      <span className="icon-tile solid lg" style={{ "--tile": "var(--ok)" } as React.CSSProperties}><UiIcon name="check"/></span>
       <div><h1>Présences · {target.title}</h1><p>{kind === "event" ? "Événement" : "Réunion"} · {when}{target.location ? " · " + target.location : ""}</p></div>
       <div className="header-actions"><Link className="button secondary" href="/agenda">← Agenda</Link></div>
     </header>

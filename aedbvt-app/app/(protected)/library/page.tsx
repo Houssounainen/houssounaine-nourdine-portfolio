@@ -84,7 +84,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     {params.erreur && <p className="notice">La ressource n’a pas pu être partagée. Indiquez un titre et un fichier ou un lien valide.</p>}
 
     <nav className="shop-cats" aria-label="Catégories">
-      <Link href={hrefWith(params, { cat: undefined })} className={`shop-cat${!cat ? " active" : ""}`} aria-current={!cat ? "page" : undefined} style={{ "--tile": "#7a5af8" } as React.CSSProperties}>
+      <Link href={hrefWith(params, { cat: undefined })} className={`shop-cat${!cat ? " active" : ""}`} aria-current={!cat ? "page" : undefined} style={{ "--tile": "var(--violet)" } as React.CSSProperties}>
         <span className="icon-tile"><UiIcon name="grid"/></span>Tout
       </Link>
       {LIBRARY_CATEGORIES.map(item => <Link key={item.id} href={hrefWith(params, { cat: item.id })} className={`shop-cat${cat === item.id ? " active" : ""}`} aria-current={cat === item.id ? "page" : undefined} style={{ "--tile": item.color } as React.CSSProperties}>
@@ -137,7 +137,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </article>;
       })}
     </div> : <div className="panel shop-empty">
-      <span className="icon-tile solid lg" style={{ "--tile": "#7a5af8" } as React.CSSProperties}><UiIcon name={filtered ? "search" : "book"}/></span>
+      <span className="icon-tile solid lg" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name={filtered ? "search" : "book"}/></span>
       <h2>{filtered ? "Aucune ressource trouvée" : "La bibliothèque est vide"}</h2>
       <p>{filtered ? "Essayez une autre catégorie ou un autre mot-clé." : "Partagez un cours, un sujet d’examen ou un modèle utile aux autres membres."}</p>
       {filtered ? <Link href="/library" className="button secondary">Voir toutes les ressources</Link> : <Link href="/library?new=1" className="button primary"><UiIcon name="plus"/>Partager un document</Link>}

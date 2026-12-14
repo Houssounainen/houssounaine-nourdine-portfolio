@@ -45,7 +45,7 @@ export default async function ContentPage({
   },{});
 
   return <section className="page hm-content">
-    <header className="page-header hm-page-head"><span className="icon-tile solid lg" style={{"--tile":"#ee46bc"} as React.CSSProperties}><UiIcon name="document"/></span><div><h1>Contenu</h1><p>Rédigez, programmez et publiez les actualités de l’association.</p></div><Link className="button secondary" href="/news">Voir les actualités<UiIcon name="arrow"/></Link></header>
+    <header className="page-header hm-page-head"><span className="icon-tile solid lg" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="document"/></span><div><h1>Contenu</h1><p>Rédigez, programmez et publiez les actualités de l’association.</p></div><Link className="button secondary" href="/news">Voir les actualités<UiIcon name="arrow"/></Link></header>
 
     <div className="stat-grid">
       <article><small>Brouillons</small><strong>{counts.draft||0}</strong><span>à préparer</span></article>
@@ -78,7 +78,7 @@ export default async function ContentPage({
     <div className="editorial-list">
       {articles.map((article)=><details className="panel editorial-item" key={article.id}>
         <summary>
-          <span className="hm-content-thumb" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}{article.cover_url?<img src={article.cover_url} alt="" loading="lazy"/>:<UiIcon name="document"/>}</span>
+          <span className="hm-content-thumb" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}{article.cover_url?<img src={article.cover_url} alt="" loading="lazy"/>:<img className="cover-logo" src="/aedbvt-logo.webp" alt="" loading="lazy"/>}</span>
           <span><small>{article.category||"Actualité"} · {new Date(article.updated_at||article.created_at).toLocaleString("fr-FR")}</small><b>{article.title}</b>{article.excerpt&&<em>{article.excerpt}</em>}</span>
           <span><span className={"badge article-"+article.status}>{articleStatusLabel(article.status)}</span>{article.featured&&<span className="badge featured">À la une</span>}</span>
         </summary>
@@ -94,7 +94,7 @@ export default async function ContentPage({
         </form>
         {article.status!=="archived"&&<form action={archiveEditorialArticle} className="editorial-archive"><input type="hidden" name="article_id" value={article.id}/><button className="button danger">Archiver</button></form>}
       </details>)}
-      {!articles.length&&<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"#ee46bc"} as React.CSSProperties}><UiIcon name="document"/></span><div><b>Aucun contenu</b><small>{rows?.length?"Aucun article ne correspond aux filtres.":"Rédigez votre premier article avec « Nouvel article »."}</small></div></div>}
+      {!articles.length&&<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="document"/></span><div><b>Aucun contenu</b><small>{rows?.length?"Aucun article ne correspond aux filtres.":"Rédigez votre premier article avec « Nouvel article »."}</small></div></div>}
     </div>
   </section>;
 }

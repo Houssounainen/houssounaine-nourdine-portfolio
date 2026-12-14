@@ -64,9 +64,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           {item.description ? <p>{item.description}</p> : <p className="muted">Le vendeur n’a pas ajouté de description. Contactez-le pour en savoir plus.</p>}
           <dl className="shop-facts">
             <div><dt><span className="icon-tile" style={{ "--tile": category.color } as React.CSSProperties}><UiIcon name={category.icon}/></span>Catégorie</dt><dd>{category.label}</dd></div>
-            <div><dt><span className="icon-tile" style={{ "--tile": "#15b79e" } as React.CSSProperties}><UiIcon name="sparkle"/></span>État</dt><dd>{condition || "Non précisé"}</dd></div>
-            <div><dt><span className="icon-tile" style={{ "--tile": "#0ba5ec" } as React.CSSProperties}><UiIcon name="clock"/></span>Publiée</dt><dd><time dateTime={item.created_at} title={date}>{relativeTime(item.created_at)}</time></dd></div>
-            {item.contact && <div><dt><span className="icon-tile" style={{ "--tile": "#f79009" } as React.CSSProperties}><UiIcon name="phone"/></span>Contact</dt><dd className="mono">{item.contact}</dd></div>}
+            <div><dt><span className="icon-tile" style={{ "--tile": "var(--teal)" } as React.CSSProperties}><UiIcon name="sparkle"/></span>État</dt><dd>{condition || "Non précisé"}</dd></div>
+            <div><dt><span className="icon-tile" style={{ "--tile": "var(--sky)" } as React.CSSProperties}><UiIcon name="clock"/></span>Publiée</dt><dd><time dateTime={item.created_at} title={date}>{relativeTime(item.created_at)}</time></dd></div>
+            {item.contact && <div><dt><span className="icon-tile" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="phone"/></span>Contact</dt><dd className="mono">{item.contact}</dd></div>}
           </dl>
         </article>
       </div>
@@ -101,7 +101,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </article>
 
         {canManage && <article className="panel shop-manage">
-          <h2><span className="icon-tile" style={{ "--tile": "#7a5af8" } as React.CSSProperties}><UiIcon name="filter"/></span>Gérer l’annonce</h2>
+          <h2><span className="icon-tile" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name="filter"/></span>Gérer l’annonce</h2>
           <form action={updateListingStatus} className="shop-status-form">
             <input type="hidden" name="id" value={item.id}/>
             <div className="shop-segment" role="group" aria-label="Statut">

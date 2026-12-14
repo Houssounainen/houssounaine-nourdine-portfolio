@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { UiIcon } from "@/components/ui-icon";
 import {
   INSTALLED_KEY, OPEN_GUIDE_EVENT, SNOOZE_KEY, detectPlatform, getPwaState, installedOnDevice, isStandalone, setPwaState,
@@ -13,6 +14,13 @@ interface BeforeInstallPromptEvent extends Event{
 }
 
 const SNOOZE_DAYS=14;
+
+/** Pages publiques : le bandeau d’installation ne s’y affiche pas tout seul, pour ne pas couvrir l’accueil ni les formulaires. */
+const PUBLIC_PREFIXES=["/access-denied","/application-status","/association","/auth","/events","/forgot-password","/join","/login","/news","/offline","/privacy","/soutiens","/support","/terms","/update-password","/verify"];
+export function isPublicPath(pathname:string|null){
+  if(!pathname||pathname==="/") return true;
+  return PUBLIC_PREFIXES.some(prefix=>pathname===prefix||pathname.startsWith(prefix+"/"));
+}
 
 /** Étapes d’installation selon l’appareil, quand le navigateur ne propose pas sa propre fenêtre d’installation. */
 function guideFor(platform:InstallPlatform):{intro:string;steps:string[];copy?:boolean}{
@@ -27,6 +35,8 @@ function guideFor(platform:InstallPlatform):{intro:string;steps:string[];copy?:b
 }
 
 export function PwaBootstrap(){
+  const pathname=usePathname();
+  const publicPage=isPublicPath(pathname);
   const promptRef=useRef<BeforeInstallPromptEvent|null>(null);
   const [offline,setOffline]=useState(false);
   const [platform,setPlatform]=useState<InstallPlatform>("other");
@@ -136,7 +146,7 @@ export function PwaBootstrap(){
 
   return <>
     {offline&&<div className="network-banner" role="status">Hors ligne · les données privées ne sont pas mises en cache.</div>}
-    {visible&&<aside className={"pwa-install-card"+(guide?" is-guide":"")} aria-label="Installer l’application AEDBVT">
+    {visible&&(guide||!publicPage)&&<aside className={"pwa-install-card"+(guide?" is-guide":"")} aria-label="Installer l’application AEDBVT">
       <div className="pwa-install-main">
         <img src="/icons/icon-96.png" alt="" width={44} height={44} className="pwa-install-icon"/>
         <div><b>Installer l’app AEDBVT</b><small>{guide?steps.intro:"Ouvrez l’association en un geste depuis l’écran d’accueil, comme une vraie application."}</small></div>

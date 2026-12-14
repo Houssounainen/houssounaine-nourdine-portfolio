@@ -21,14 +21,14 @@ export function normalizeSearch(value: string) {
 
 /** Couleur de la pastille d’icône de chaque rubrique (navigation façon application mobile). */
 const ROUTE_COLORS: Record<string, string> = {
-  dashboard: "#2453d6", me: "#7a5af8", pay: "#12b76a", notifications: "#f04438", agenda: "#f79009",
-  community: "#ee46bc", polls: "#7a5af8", entraide: "#ee46bc", messages: "#12b76a", chat: "#0ba5ec", news: "#2453d6", announcements: "#f79009", market: "#15b79e",
-  library: "#7a5af8", games: "#ee46bc", organization: "#0ba5ec", governance: "#344054", cases: "#f04438",
-  people: "#2453d6", search: "#344054", operations: "#7a5af8", members: "#2453d6", applications: "#12b76a",
-  requests: "#f79009", administration: "#0ba5ec", documents: "#344054", finance: "#12b76a", analytics: "#7a5af8",
-  communication: "#f04438", content: "#ee46bc", exports: "#344054", assets: "#f79009", partners: "#ee46bc", admin: "#344054",
+  dashboard: "var(--accent)", me: "var(--violet)", pay: "var(--ok)", notifications: "var(--coral)", agenda: "var(--orange)",
+  community: "var(--pink)", polls: "var(--violet)", entraide: "var(--pink)", messages: "var(--ok)", chat: "var(--sky)", news: "var(--accent)", announcements: "var(--orange)", market: "var(--teal)",
+  library: "var(--violet)", games: "var(--pink)", organization: "var(--sky)", governance: "var(--text-2)", cases: "var(--coral)",
+  people: "var(--accent)", search: "var(--text-2)", operations: "var(--violet)", members: "var(--accent)", applications: "var(--ok)",
+  requests: "var(--orange)", administration: "var(--sky)", documents: "var(--text-2)", finance: "var(--ok)", analytics: "var(--violet)",
+  communication: "var(--coral)", content: "var(--pink)", exports: "var(--text-2)", assets: "var(--orange)", partners: "var(--pink)", admin: "var(--text-2)",
 };
 
 export function routeColor(href: string) {
-  return ROUTE_COLORS[href.split("/")[1]] || "#2453d6";
+  return ROUTE_COLORS[href.split("/")[1]] || "var(--accent)";
 }

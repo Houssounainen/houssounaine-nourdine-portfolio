@@ -14,6 +14,7 @@ import { UiIcon } from "@/components/ui-icon";
 import { normalizeRole, ROLE_LABELS } from "@/lib/access";
 import { createMyRequest, updateMyBio, updateMyBirthday, updateMyProfile } from "./actions";
 import { DataSaverToggle } from "@/components/data-saver";
+import { ThemePicker } from "@/components/theme-picker";
 
 const requestLabels: Record<string,string> = {
   attestation:"Attestation", information:"Information", correction:"Correction", aide:"Demande d’aide", document:"Document", autre:"Autre"
@@ -66,6 +67,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
       <section className="page">
         {erreur && <p className="error-box no-print" role="alert">{erreur.slice(0, 200)}</p>}
         {hero([{ label: "Publications", value: postCount || 0, href: `/people/${user.id}` }])}
+        <ThemePicker/>
         <article className="panel warning"><h2>Compte non lié à une fiche membre</h2><p>Ton compte existe, mais aucune fiche membre AEDBVT n’est encore liée. L’administration doit effectuer le rattachement avant d’activer la carte et l’historique personnel.</p></article>
       </section>
     );
@@ -182,6 +184,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
       </article>
 
       <DataSaverToggle/>
+      <ThemePicker/>
 
       <article className="panel no-print member-documents">
         <div className="panel-head"><div><span className="eyebrow">Secrétariat</span><h2>Mes documents administratifs</h2></div><span>{issuedDocs?.length||0}</span></div>
