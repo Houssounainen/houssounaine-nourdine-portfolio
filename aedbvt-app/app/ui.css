@@ -960,7 +960,7 @@ button.avatar-editor { padding: 0; border: 0; background: none; cursor: pointer;
 
 /* ———— Installer l’app ———— */
 .pwa-install-card { display: grid !important; gap: 10px; align-items: stretch !important; width: min(400px, calc(100vw - 24px)); padding: 14px; }
-.pwa-install-card .pwa-install-main { display: flex; align-items: flex-start; gap: 12px; }
+.pwa-install-card > .pwa-install-main:first-child { display: flex; align-items: flex-start; gap: 12px; }
 .pwa-install-card .pwa-install-main > div { display: grid; flex: 1; gap: 3px; min-width: 0; }
 .pwa-install-card .pwa-install-main small { color: var(--muted); font-size: 13px; line-height: 1.45; }
 .pwa-install-icon { flex: 0 0 auto; border-radius: 12px; box-shadow: 0 4px 12px #07162f26; }
