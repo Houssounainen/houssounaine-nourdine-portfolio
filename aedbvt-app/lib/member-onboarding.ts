@@ -43,8 +43,12 @@ async function generateAccessLink(email:string,type:"invite"|"recovery",data?:Re
   const {data:result,error}=type==="invite"
     ? await admin.auth.admin.generateLink({type:"invite",email,options:{redirectTo,data}})
     : await admin.auth.admin.generateLink({type:"recovery",email,options:{redirectTo}});
-  const link=result?.properties?.action_link;
-  if(error||!link) return {ok:false as const,error:error?.message||"Le lien n’a pas pu être créé."};
+  const tokenHash=result?.properties?.hashed_token;
+  if(error||!tokenHash) return {ok:false as const,error:error?.message||"Le lien n’a pas pu être créé."};
+  // Lien direct vers l’application : il ne dépend pas de l’adresse du site configurée dans Supabase
+  // (qui renvoyait vers une ancienne adresse de l’application).
+  const next=encodeURIComponent("/update-password?mode=invite");
+  const link=appOrigin()+"/auth/complete?token_hash="+encodeURIComponent(tokenHash)+"&type="+type+"&next="+next;
   return {ok:true as const,link,user:result.user};
 }
 

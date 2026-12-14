@@ -5,7 +5,8 @@ import { can, normalizeRole, ROLE_LABELS, type AppRole } from "@/lib/access";
 import { MemberPhoto } from "@/components/member-photo";
 import { UiIcon } from "@/components/ui-icon";
 import { formatAriary, formatDate } from "@/lib/official-documents";
-import { setMemberPhoto, updateMember, updateMemberAccount } from "./actions";
+import { deleteMember, setMemberAccess, setMemberPhoto, setMemberStatus, updateMember, updateMemberAccount } from "./actions";
+import { MemberActionsMenu } from "@/components/member-actions-menu";
 import { createMemberAccessLink, inviteMember } from "../actions";
 import { AccessLinkButton } from "@/components/access-link-button";
 import { startConversation } from "@/app/(protected)/messages/actions";
@@ -55,10 +56,10 @@ export default async function MemberDetailPage({ params, searchParams }: { param
   return <section className="page member-file">
     <header className="page-header">
       <div><Link className="back-link" href="/members">← Membres</Link><h1>{member.full_name}</h1><p>{member.member_number || "Sans numéro"} · {member.village || "Village non renseigné"}</p></div>
-      <div className="header-actions">{canMessage && <form action={startConversation}><input type="hidden" name="profile_id" value={member.profile_id!}/><button className="button primary"><UiIcon name="mail"/>Envoyer un message</button></form>}{whatsapp && <a className="button secondary whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer" title="Ouvre WhatsApp avec un message déjà écrit, que vous envoyez vous-même"><UiIcon name="whatsapp"/>WhatsApp</a>}<Link className="button secondary" href={"/members/" + member.id + "/card"}><UiIcon name="shield"/>Carte de membre</Link><span className={"badge mg-status mg-status-" + member.status + (member.status === "active" ? " ok" : "")}>{STATUS_LABELS[member.status] || member.status}</span></div>
+      <div className="header-actions">{canMessage && <form action={startConversation}><input type="hidden" name="profile_id" value={member.profile_id!}/><button className="button primary"><UiIcon name="mail"/>Envoyer un message</button></form>}{whatsapp && <a className="button secondary whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer" title="Ouvre WhatsApp avec un message déjà écrit, que vous envoyez vous-même"><UiIcon name="whatsapp"/>WhatsApp</a>}<Link className="button secondary" href={"/members/" + member.id + "/card"}><UiIcon name="shield"/>Carte de membre</Link><span className={"badge mg-status mg-status-" + member.status + (member.status === "active" ? " ok" : "")}>{STATUS_LABELS[member.status] || member.status}</span><MemberActionsMenu member={member} returnTo="record" showEdit={false} accountActive={account ? account.active !== false : null} actions={{ statusAction: setMemberStatus, linkAction: createMemberAccessLink, inviteAction: inviteMember, accessAction: isAdmin && !isSelf ? setMemberAccess : undefined, deleteAction: isAdmin && !isSelf ? deleteMember : undefined }}/></div>
     </header>
 
-    {query.saved && <article className="panel"><span className="badge ok">{query.saved === "nouveau" ? "Membre ajouté" : "Enregistré"}</span><p>{query.saved === "nouveau" ? "La fiche est créée. Crée maintenant son lien d’invitation dans « Accès à l’application » et envoie-le-lui." : query.saved === "compte" ? "Le compte de connexion a été mis à jour." : "La fiche du membre a été mise à jour."}</p></article>}
+    {query.saved && <article className="panel"><span className="badge ok">{query.saved === "nouveau" ? "Membre ajouté" : "Enregistré"}</span><p>{query.saved === "nouveau" ? "La fiche est créée. Crée maintenant son lien d’invitation dans « Accès à l’application » et envoie-le-lui." : query.saved === "compte" ? "Le compte de connexion a été mis à jour." : query.saved === "statut" ? "Le statut d’adhésion a été changé." : "La fiche du membre a été mise à jour."}</p></article>}
     {query.invite === "invited" && <article className="panel"><span className="badge ok">Invitation envoyée</span><p>Le membre a reçu un email pour créer son mot de passe.</p></article>}
     {query.invite === "error" && <div className="error-box">L’email n’a pas pu être envoyé. Utilise plutôt « Copier le lien d’invitation » et envoie-le par WhatsApp ou SMS.</div>}
     {query.error && <div className="error-box">{query.error}</div>}
@@ -79,7 +80,7 @@ export default async function MemberDetailPage({ params, searchParams }: { param
     </div>
 
     <div className="content-grid">
-      <form action={updateMember} className="panel form-stack">
+      <form action={updateMember} className="panel form-stack" id="fiche">
         <input type="hidden" name="member_id" value={member.id}/>
         <div><span className="eyebrow">Fiche</span><h2>Modifier les informations</h2></div>
         <label>Nom complet<input name="full_name" defaultValue={member.full_name} required/></label>

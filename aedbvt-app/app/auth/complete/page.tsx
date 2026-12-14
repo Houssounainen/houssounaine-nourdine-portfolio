@@ -24,6 +24,18 @@ export default function AuthCompletePage(){
         return;
       }
 
+      const tokenHash=url.searchParams.get("token_hash");
+      const otpType=url.searchParams.get("type");
+      if(tokenHash&&(otpType==="invite"||otpType==="recovery"||otpType==="magiclink"||otpType==="signup"||otpType==="email")){
+        const {error}=await supabase.auth.verifyOtp({token_hash:tokenHash,type:otpType});
+        if(error){
+          if(active) setMessage("Ce lien a déjà été utilisé ou a expiré. Demandez un nouveau lien à l’administration.");
+          return;
+        }
+        window.location.replace(next);
+        return;
+      }
+
       const code=url.searchParams.get("code");
       if(code){
         const {error}=await supabase.auth.exchangeCodeForSession(code);
