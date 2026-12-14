@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { UiIcon } from "@/components/ui-icon";
 import { AccessLinkButton } from "@/components/access-link-button";
+import { MemberActionsMenu, MEMBER_STATUS_LABELS } from "@/components/member-actions-menu";
 
 export type MemberDirectoryRow={
   id:string;
@@ -26,12 +27,23 @@ export function MemberDirectory({
   avatars={},
   inviteAction,
   linkAction,
+  statusAction,
+  accessAction,
+  deleteAction,
+  accountStates={},
 }:{
   members:MemberDirectoryRow[];
   /** Photo de profil par profile_id (facultatif). */
   avatars?:Record<string,string|null>;
   inviteAction:(formData:FormData)=>Promise<void>;
   linkAction:(memberId:string)=>Promise<{link?:string;error?:string}>;
+  statusAction:(formData:FormData)=>Promise<void>;
+  /** Réservé à l’administrateur. */
+  accessAction?:(formData:FormData)=>Promise<void>;
+  /** Réservé à l’administrateur. */
+  deleteAction?:(formData:FormData)=>Promise<void>;
+  /** Compte de connexion actif ou coupé, par profile_id. */
+  accountStates?:Record<string,boolean>;
 }){
   const [query,setQuery]=useState("");
   const [village,setVillage]=useState("all");
@@ -74,14 +86,15 @@ export function MemberDirectory({
         <input value={query} onChange={(event)=>setQuery(event.target.value)} placeholder="Nom, numéro, filière, téléphone…"/>
       </label>
       <label><span className="sr-only">Filtrer par village</span><select value={village} onChange={(event)=>setVillage(event.target.value)}><option value="all">Tous les villages</option>{villages.map((value)=><option value={value} key={value}>{value}</option>)}</select></label>
-      <label><span className="sr-only">Filtrer par statut</span><select value={status} onChange={(event)=>setStatus(event.target.value)}><option value="all">Tous les statuts</option>{statuses.map((value)=><option value={value} key={value}>{value}</option>)}</select></label>
+      <label><span className="sr-only">Filtrer par statut</span><select value={status} onChange={(event)=>setStatus(event.target.value)}><option value="all">Tous les statuts</option>{statuses.map((value)=><option value={value} key={value}>{MEMBER_STATUS_LABELS[value]||value}</option>)}</select></label>
       <span className="directory-count">{filtered.length} / {members.length}</span>
     </div>
 
     <div className="table-wrap">
-      <table><thead><tr><th>Membre</th><th>N°</th><th>Village</th><th>Études</th><th>Contact</th><th>Compte</th><th>Statut</th><th>Accès</th></tr></thead>
+      <table><thead><tr><th>Membre</th><th>N°</th><th>Village</th><th>Études</th><th>Contact</th><th>Compte</th><th>Statut</th><th>Accès</th><th><span className="sr-only">Actions</span></th></tr></thead>
       <tbody>{filtered.map((member)=>{
-        const onboarding=member.account_activated_at?"Activé":member.profile_id?"Invité":"À inviter";
+        const accountOff=member.profile_id?accountStates[member.profile_id]===false:false;
+        const onboarding=accountOff?"Désactivé":member.account_activated_at?"Activé":member.profile_id?"Invité":"À inviter";
         const canInvite=member.status==="active"&&Boolean(member.email)&&!member.account_activated_at;
         return <tr key={member.id}>
           <td><span className="mg-person"><Avatar name={member.full_name} url={member.profile_id?avatars[member.profile_id]:null} size={36}/><span><Link className="mg-person-link" href={"/members/"+member.id}><b>{member.full_name||"Sans nom"}</b></Link>{member.email&&<small className="member-email">{member.email}</small>}</span></span></td>
@@ -89,8 +102,8 @@ export function MemberDirectory({
           <td>{member.village||"—"}</td>
           <td>{[member.program,member.study_level].filter(Boolean).join(" · ")||"—"}</td>
           <td>{member.phone||"—"}</td>
-          <td><span className={"badge onboarding-"+(member.account_activated_at?"active":member.profile_id?"invited":"pending")}>{onboarding}</span></td>
-          <td><span className={"badge mg-status mg-status-"+member.status+(member.status==="active"?" ok":"")}>{member.status}</span></td>
+          <td><span className={"badge onboarding-"+(accountOff?"pending":member.account_activated_at?"active":member.profile_id?"invited":"pending")}>{onboarding}</span></td>
+          <td><span className={"badge mg-status mg-status-"+member.status+(member.status==="active"?" ok":"")}>{MEMBER_STATUS_LABELS[member.status]||member.status}</span></td>
           <td>
             {canInvite?<div className="mg-access-actions">
               <AccessLinkButton memberId={member.id} action={linkAction} label={member.profile_id?"Nouveau lien":"Copier le lien"} compact/>
@@ -99,6 +112,10 @@ export function MemberDirectory({
                 <button className="button ghost-link" type="submit" title="Envoyer l’invitation par email"><UiIcon name="send"/>{member.profile_id?"Renvoyer":"Par"} email</button>
               </form>
             </div>:member.account_activated_at?<small className="muted">Compte actif</small>:<Link className="mg-access-fix" href={"/members/"+member.id}>{member.email?"Activer le membre →":"Ajouter un email →"}</Link>}
+          </td>
+          <td className="mg-row-actions">
+            <MemberActionsMenu member={member} returnTo="/members" accountActive={member.profile_id?accountStates[member.profile_id]??null:null}
+              actions={{statusAction,accessAction,deleteAction,inviteAction,linkAction}}/>
           </td>
         </tr>;
       })}</tbody></table>
