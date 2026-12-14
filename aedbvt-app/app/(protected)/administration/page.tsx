@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { Sheet, Tabs } from "@/components/sheet";
@@ -29,6 +29,7 @@ function DateChip({value}:{value?:string|null}){
 export default async function AdministrationPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -40,7 +41,7 @@ export default async function AdministrationPage(){
     {data:requests},
     {data:decisions},
   ]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("correspondence_register").select("id,number,direction,category,subject,correspondent_name,status,received_on,sent_on,assigned_to,created_at").order("created_at",{ascending:false}),
     supabase.from("administrative_issuances").select("id,number,document_type,member_id,subject,status,issued_at,created_at,members(full_name,member_number)").order("created_at",{ascending:false}),
     supabase.from("administrative_templates").select("id,code,title,document_type,subject_template,body_template,variables,active").eq("active",true).order("title"),

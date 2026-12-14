@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { uploadFinancialAttachment } from "@/lib/financial-files";
@@ -15,8 +15,9 @@ export default async function QuoteDetailPage({params,searchParams}:{params:Prom
   const {erreur}=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:quote},{data:items}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("quotes").select("id,number,recipient_name,recipient_email,recipient_phone,recipient_address,subject,total,status,issued_at,valid_until,notes,currency").eq("id",id).maybeSingle(),
     supabase.from("quote_items").select("id,position,description,quantity,unit_price").eq("quote_id",id).order("position"),
   ]);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import {
@@ -11,6 +11,7 @@ export default async function ElectionDetailPage({params}:{params:Promise<{id:st
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -20,12 +21,12 @@ export default async function ElectionDetailPage({params}:{params:Promise<{id:st
     {data:receipts},
     {data:myMember}
   ]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("elections").select("id,title,description,starts_at,ends_at,status,rules,published_at").eq("id",id).maybeSingle(),
     supabase.from("election_positions").select("id,title,seats,sort_order").eq("election_id",id).order("sort_order"),
     supabase.rpc("list_election_candidates",{p_election_id:id}),
-    supabase.from("election_vote_receipts").select("position_id").eq("user_id",user!.id),
-    supabase.from("members").select("id,full_name,member_number,status").eq("profile_id",user!.id).maybeSingle(),
+    supabase.from("election_vote_receipts").select("position_id").eq("user_id",user.id),
+    supabase.from("members").select("id,full_name,member_number,status").eq("profile_id",user.id).maybeSingle(),
   ]);
   if(!election) notFound();
 

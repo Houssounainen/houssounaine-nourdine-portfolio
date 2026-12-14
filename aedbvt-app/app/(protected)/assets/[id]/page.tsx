@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { recordAssetMaintenance, updateAsset } from "../actions";
@@ -13,6 +13,7 @@ export default async function AssetDetailPage({
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -23,7 +24,7 @@ export default async function AssetDetailPage({
     {data:events},
     {data:maintenance},
   ]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("assets").select("*").eq("id",id).maybeSingle(),
     supabase.from("asset_categories").select("id,code,name").eq("active",true).order("name"),
     supabase.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),

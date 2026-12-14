@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
@@ -6,8 +7,9 @@ import { createGovernanceDocument } from "./actions";
 export default async function GovernanceDocumentsPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:docs}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("governance_documents").select("id,title,category,version,published,updated_at,current_version_id").order("category").order("title")
   ]);
   const staff=isStaff(profile?.role);

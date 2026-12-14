@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { Sheet, Tabs } from "@/components/sheet";
@@ -25,7 +25,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   const { erreur } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id",user!.id).single();
+  if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id",user.id).single();
   if (!can(profile?.role,"finance_manage")) notFound();
   const isAdmin = can(profile?.role,"admin_manage");
 

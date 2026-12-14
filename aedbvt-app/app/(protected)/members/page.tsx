@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { addMember, createMemberAccessLink, inviteMember } from "./actions";
@@ -16,8 +16,9 @@ export default async function MembersPage({
   const params=await searchParams;
   const supabase=await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{ data: profile }, { data: members }] = await Promise.all([
-    supabase.from("profiles").select("role").eq("id", user!.id).single(),
+    supabase.from("profiles").select("role").eq("id", user.id).single(),
     supabase.from("members").select("id,member_number,full_name,village,program,study_level,phone,email,status,profile_id,invitation_sent_at,account_activated_at").order("full_name"),
   ]);
   if (!can(profile?.role,"members_manage")) notFound();

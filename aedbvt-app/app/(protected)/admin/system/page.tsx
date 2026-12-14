@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,8 +14,9 @@ function Check({ok,label,detail}:{ok:boolean;label:string;detail?:string}){
 export default async function SystemPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{count:profileCount},{data:settings},publicSettingsCheck]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("profiles").select("*",{count:"exact",head:true}),
     supabase.from("app_settings").select("key,value").in("key",["association_name","support_email","contact_email"]),
     supabase.rpc("get_public_app_settings"),

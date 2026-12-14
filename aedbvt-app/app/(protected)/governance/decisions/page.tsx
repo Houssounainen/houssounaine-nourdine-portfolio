@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
@@ -5,8 +6,9 @@ import { isStaff } from "@/lib/auth";
 export default async function DecisionRegisterPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:decisions}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("decision_register").select("id,number,decision_type,title,summary,outcome,decision_date,assembly_id,motion_id,election_id,document_id,document_version_id,published").order("decision_date",{ascending:false}).order("created_at",{ascending:false}),
   ]);
   const staff=isStaff(profile?.role);

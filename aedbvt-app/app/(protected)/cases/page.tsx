@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
@@ -30,8 +31,9 @@ const statusLabels:Record<string,string>={
 export default async function CasesPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:cases}]=await Promise.all([
-    supabase.from("profiles").select("role,full_name").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role,full_name").eq("id",user.id).single(),
     supabase.from("confidential_cases")
       .select("id,case_number,submitted_by,category,subject,priority,status,assigned_to,created_at,updated_at")
       .order("created_at",{ascending:false}),
@@ -44,7 +46,7 @@ export default async function CasesPage(){
 
   const openCount=(cases||[]).filter((item)=>!["closed","dismissed"].includes(item.status)).length;
   const urgent=(cases||[]).filter((item)=>item.priority==="urgent"&&!["closed","dismissed"].includes(item.status)).length;
-  const assignedToMe=(cases||[]).filter((item)=>item.assigned_to===user!.id&&!["closed","dismissed"].includes(item.status)).length;
+  const assignedToMe=(cases||[]).filter((item)=>item.assigned_to===user.id&&!["closed","dismissed"].includes(item.status)).length;
 
   return <section className="page hm-cases">
     <header className="page-header hm-page-head">

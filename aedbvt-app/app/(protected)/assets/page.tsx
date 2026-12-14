@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { Sheet, Tabs } from "@/components/sheet";
@@ -35,6 +35,7 @@ export default async function AssetsPage({
   const filters=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:profile},
@@ -45,7 +46,7 @@ export default async function AssetsPage({
     {data:stockItems},
     {data:movements},
   ]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("assets").select("*").order("created_at",{ascending:false}),
     supabase.from("asset_categories").select("id,code,name,active").eq("active",true).order("name"),
     supabase.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"),

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { updateInstitutionalSettings } from "./actions";
@@ -16,8 +16,9 @@ const keys=[
 export default async function InstitutionalSettingsPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:rows}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("app_settings").select("key,value").in("key",keys),
   ]);
   if(!can(profile?.role,"admin_manage")) notFound();

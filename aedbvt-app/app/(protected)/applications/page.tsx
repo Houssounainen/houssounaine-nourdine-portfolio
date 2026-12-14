@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { reviewMembershipApplication } from "./actions";
@@ -20,8 +20,9 @@ export default async function ApplicationsPage({
   const filters=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{data:profile},{data:applications}]=await Promise.all([
-    supabase.from("profiles").select("role").eq("id",user!.id).single(),
+    supabase.from("profiles").select("role").eq("id",user.id).single(),
     supabase.from("membership_applications")
       .select("id,reference,full_name,village,program,study_level,phone,email,motivation,status,decision_note,member_id,submitted_at,reviewed_at")
       .order("submitted_at",{ascending:false}),

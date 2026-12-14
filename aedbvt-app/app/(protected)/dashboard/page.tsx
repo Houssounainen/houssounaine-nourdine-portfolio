@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { publishDueArticles } from "@/lib/article-publishing";
@@ -29,7 +30,8 @@ export default async function DashboardPage() {
   const now = new Date().toISOString();
   const today = now.slice(0,10);
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from("profiles").select("role,full_name,avatar_url").eq("id",user!.id).single();
+  if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("role,full_name,avatar_url").eq("id",user.id).single();
   const role=profile?.role||"membre";
   const staff=["admin","bureau","tresorier","secretaire"].includes(role);
   const finance=["admin","bureau","tresorier"].includes(role);
@@ -37,7 +39,7 @@ export default async function DashboardPage() {
 
   const memberQuery=staff
     ? supabase.from("members").select("*",{count:"exact",head:true}).eq("status","active")
-    : supabase.from("members").select("*",{count:"exact",head:true}).eq("profile_id",user!.id).eq("status","active");
+    : supabase.from("members").select("*",{count:"exact",head:true}).eq("profile_id",user.id).eq("status","active");
 
   const [
     members,payments,events,meetings,docs,articles,announcements,ownMember,
@@ -50,7 +52,7 @@ export default async function DashboardPage() {
     supabase.from("governance_documents").select("*",{count:"exact",head:true}).eq("published",true),
     supabase.from("articles").select("id,slug,title,excerpt,category,cover_url,published_at,created_at").eq("published",true).order("published_at",{ascending:false}).limit(3),
     supabase.from("announcements").select("id,title,message,level,pinned,published_at,created_at").not("published_at","is",null).order("created_at",{ascending:false}).limit(8),
-    supabase.from("members").select("id,status,member_number").eq("profile_id",user!.id).maybeSingle(),
+    supabase.from("members").select("id,status,member_number").eq("profile_id",user.id).maybeSingle(),
     staff
       ? supabase.from("operational_tasks").select("id,title,status,priority,progress,due_on,assignee_id").not("status","in","(done,cancelled)").order("updated_at",{ascending:false}).limit(4)
       : Promise.resolve({data:[]}),

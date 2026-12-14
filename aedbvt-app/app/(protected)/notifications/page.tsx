@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isPushConfigured } from "@/lib/push";
@@ -28,6 +29,7 @@ function dayGroup(date:string){
 export default async function NotificationsPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const [
     {data:notifications},
@@ -35,10 +37,10 @@ export default async function NotificationsPage(){
     {data:preferences},
     {data:subscriptions},
   ]=await Promise.all([
-    supabase.from("internal_notifications").select("id,kind,title,message,href,read_at,created_at").eq("recipient_id",user!.id).order("created_at",{ascending:false}).limit(60),
+    supabase.from("internal_notifications").select("id,kind,title,message,href,read_at,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(60),
     supabase.from("announcements").select("id,title,message,level,pinned,published_at,created_at").not("published_at","is",null).order("created_at",{ascending:false}).limit(20),
-    supabase.from("notification_preferences").select("*").eq("profile_id",user!.id).maybeSingle(),
-    supabase.from("push_subscriptions").select("id").eq("profile_id",user!.id).eq("enabled",true),
+    supabase.from("notification_preferences").select("*").eq("profile_id",user.id).maybeSingle(),
+    supabase.from("push_subscriptions").select("id").eq("profile_id",user.id).eq("enabled",true),
   ]);
 
   const prefs={announcements:true,agenda:true,operations:true,administration:true,cases:true,messages:true,community:true,email:true,...(preferences||{})} as Record<string,boolean>;

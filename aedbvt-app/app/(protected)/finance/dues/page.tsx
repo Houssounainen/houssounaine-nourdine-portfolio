@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { can } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { Sheet, Tabs } from "@/components/sheet";
@@ -22,7 +22,8 @@ export default async function DuesPage({
   const filters=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
-  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user!.id).single();
+  if (!user) redirect("/login");
+  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();
   if(!can(profile?.role,"finance_manage")) notFound();
 
   const [{data:cycles},{data:duesSetting}]=await Promise.all([

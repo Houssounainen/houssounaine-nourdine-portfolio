@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
@@ -21,7 +21,8 @@ function pct(value:number,total:number){
 export default async function AnalyticsPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
-  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user!.id).single();
+  if (!user) redirect("/login");
+  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();
   if(!can(profile?.role,"analytics_view")) notFound();
 
   const finance=can(profile?.role,"finance_manage");
