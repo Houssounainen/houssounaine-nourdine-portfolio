@@ -113,7 +113,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               </div>
             </div>;
           };
-          return <article className={`soc-post panel reveal${post.pinned ? " is-pinned" : ""}`} key={post.id} id={`post-${post.id}`}>
+          return <article className={`soc-post panel${post.pinned ? " is-pinned" : ""}`} key={post.id} id={`post-${post.id}`}>
             {post.pinned && <p className="soc-pinned"><UiIcon name="pin"/>Publication épinglée</p>}
             <header className="soc-post-head">
               <Avatar name={authorName} url={author?.avatar_url || null} size={44} href={`/people/${post.author_id}`} ring/>

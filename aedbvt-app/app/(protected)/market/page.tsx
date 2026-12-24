@@ -106,7 +106,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
         const category = marketCategory(item.category);
         const seller = people.get(item.author_id);
         const sellerName = seller?.full_name || item.author_name || "Membre";
-        return <article key={item.id} className={`shop-card reveal is-${item.status}`}>
+        return <article key={item.id} className={`shop-card is-${item.status}`}>
           <Link href={`/market/${item.id}`} className="shop-card-link">
             <div className="shop-cover" style={{ "--tile": category.color } as React.CSSProperties}>
               {cover

@@ -102,7 +102,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         const author = people.get(item.author_id);
         const authorName = author?.full_name || item.author_name || "Membre";
         const source = isLink ? host(item.url!) : item.file_name;
-        return <article className="lib-card reveal" key={item.id} style={{ "--tile": type.color } as React.CSSProperties}>
+        return <article className="lib-card" key={item.id} style={{ "--tile": type.color } as React.CSSProperties}>
           <div className="lib-card-top">
             <span className="lib-file" aria-hidden="true">
               <UiIcon name={type.icon}/>

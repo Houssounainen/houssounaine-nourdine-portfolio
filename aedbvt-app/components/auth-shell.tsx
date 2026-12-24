@@ -9,7 +9,7 @@ export function AuthShell({ eyebrow, title, intro, children, foot }: {
     <aside className="auth-x-visual">
       <Link href="/" className="auth-x-id" aria-label="Retour à l’accueil">
         <Image src="/aedbvt-logo.webp" alt="" width={132} height={132} priority/>
-        <span>Association des Étudiants de Darsalama et Bandrani-Vouani à Tuléar</span>
+        <span>Association des Étudiants de Darsalama et Bandrani‑Vouani à Tuléar</span>
       </Link>
       <p>Tuléar, Madagascar</p>
     </aside>
