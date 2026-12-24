@@ -220,7 +220,6 @@ main:has(> .public-nav) { background: var(--bg); }
 .mg-stats :is(article, a.stat-link) > small { order: 3; color: var(--text-2); font-size: 13px; font-weight: 600; }
 .mg-stats :is(article, a.stat-link) > span:not(.icon-tile) { order: 4; color: var(--muted); font-size: 12px; }
 .mg-stats a.stat-link { border-radius: var(--radius); }
-.mg-stats .attention-stat { box-shadow: var(--shadow-sm), inset 0 0 0 2px #f2545b55; }
 
 /* Personnes */
 .mg-person { display: flex; align-items: center; gap: 11px; min-width: 0; }

@@ -12,7 +12,7 @@
 .soc-empty, .shop-empty { justify-items: start; padding: 24px 0; background: none; box-shadow: none; text-align: left; }
 .shop-hero p b { color: var(--text); }
 .shop-hero-stats { gap: 4px 18px; }
-.shop-hero-stats span { height: auto; padding: 0; background: none; color: var(--text-2); font-weight: 400; font-size: 14px; }
+.shop-hero-stats > span { height: auto; padding: 0; background: none; color: var(--text-2); font-weight: 400; font-size: 14px; }
 .button.shop-hero-cta { min-height: 40px; padding: 0 16px; background: var(--brand-navy); color: #fff; font-size: 14px; font-weight: 600; }
 .button.shop-hero-cta:hover { background: var(--brand-royal); }
 .button.shop-hero-cta svg { color: inherit; }
@@ -60,6 +60,7 @@
 .pay-stepper li > span { background: var(--card); border: 1px solid var(--line-strong); }
 .pay-stepper li.is-current > span { background: var(--brand-navy); border-color: var(--brand-navy); box-shadow: 0 0 0 4px var(--card); }
 
+@media (max-width: 760px) { .shop-hero { align-items: stretch; } .shop-hero-cta, .shop-hero-side .button { width: 100%; justify-content: center; } }
 @media (max-width: 980px) { .shop-hero h1, .soc-people-hero h1 { font-size: 23px; } }
 
 /* Rebords blancs autour des photos : suivent la couleur des cartes en thème sombre. */
@@ -67,3 +68,5 @@
   [data-theme="dark"] :is(.soc-story-ring, .soc-person-card, .soc-profile-avatar) .ui-avatar { box-shadow: 0 0 0 3px var(--card); }
   [data-theme="dark"] .oc-photo .ui-avatar { border-color: var(--card); }
 }
+
+[data-theme="dark"] :is(.shop-cat.active, .soc-cat-chip.is-active, .shop-chip.active, .shop-tab.active, .gm-play, .gm-board-tabs button.active, .button.shop-hero-cta) { background: #2c56a8; }
