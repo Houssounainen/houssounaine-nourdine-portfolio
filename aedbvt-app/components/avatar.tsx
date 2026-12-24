@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const PALETTE = ["#1d4fd7", "#0b7a5c", "#c2410c", "#b3246b", "#0b72a8", "#8a5a00", "#4a5a78"];
+const PALETTE = ["#1d4fd7", "#0b7a5c", "#c2410c", "#b3246b", "#0b72a8", "#b45309", "#4a5a78"];
 
 export function colorOf(name: string) {
   let hash = 0;

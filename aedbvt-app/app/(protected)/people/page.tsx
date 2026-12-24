@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
 import { normalizeRole, ROLE_LABELS } from "@/lib/access";
-import { Avatar, AvatarStack } from "@/components/avatar";
+import { Avatar } from "@/components/avatar";
 import { UiIcon } from "@/components/ui-icon";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +34,11 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     (!params.village || person.village === params.village)
     && (!params.program || person.program === params.program)
     && (!needle || [person.full_name, person.program, person.village, person.study_level].some(value => value?.toLocaleLowerCase("fr").includes(needle))));
+  // Peu de membres : une seule liste. Au-delà, un groupe par lettre.
+  const lettered = people.length > 30;
   const byLetter = new Map<string, PersonRow[]>();
   for (const person of [...people].sort((a, b) => a.full_name.localeCompare(b.full_name, "fr"))) {
-    const letter = (person.full_name.trim()[0] || "#").normalize("NFD")[0].toLocaleUpperCase("fr");
+    const letter = !lettered ? "" : (person.full_name.trim()[0] || "#").normalize("NFD")[0].toLocaleUpperCase("fr");
     byLetter.set(letter, [...(byLetter.get(letter) || []), person]);
   }
   const groups = [...byLetter];
@@ -49,10 +51,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         <h1>Annuaire des membres</h1>
         <p>Retrouvez un membre, son village et sa filière, puis consultez son profil.</p>
       </div>
-      {everyone.length > 0 && <div className="soc-people-hero-stack">
-        <AvatarStack people={everyone.map(person => ({ name: person.full_name, url: person.avatar_url }))} max={7} size={40}/>
-        <small><b>{everyone.length}</b> membre{everyone.length > 1 ? "s" : ""} actif{everyone.length > 1 ? "s" : ""}</small>
-      </div>}
     </header>
 
     <form className="soc-people-search" action="/people" role="search">
@@ -74,13 +72,13 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     </nav>}
 
     {error && <p className="notice">L’annuaire n’a pas pu être chargé. Actualisez la page.</p>}
-    {filtered && <p className="soc-people-count">{people.length} résultat{people.length > 1 ? "s" : ""} · <Link href="/people">Effacer les filtres</Link></p>}
+    {filtered && <p className="soc-people-count"><Link href="/people">Effacer les filtres</Link></p>}
     {!filtered && <nav className="soc-contacts-quick" aria-label="Raccourcis">
       <Link href="/messages"><span><UiIcon name="mail"/></span><b>Messages privés</b><small>Écrire à un membre</small></Link>
       <Link href="/chat"><span><UiIcon name="chat"/></span><b>Discussion générale</b><small>Parler à toute l’association</small></Link>
     </nav>}
-    {groups.map(([letter, group]) => <section className="soc-contacts" key={letter} aria-label={`Membres, lettre ${letter}`}>
-      <h2>{letter}</h2>
+    {groups.map(([letter, group]) => <section className="soc-contacts" key={letter} aria-label={letter ? `Membres, lettre ${letter}` : "Membres"}>
+      <h2>{letter || `${people.length} membre${people.length > 1 ? "s" : ""}`}</h2>
       <div>
         {group.map(person => {
           const role = normalizeRole(person.role);
