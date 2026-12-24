@@ -66,8 +66,15 @@ export function DirectThread({ conversationId, viewerId, otherName, initialMessa
     if (!text || sending) return;
     setSending(true);
     setError(null);
-    const result = await sendDirectMessage(conversationId, text);
-    setSending(false);
+    let result: Awaited<ReturnType<typeof sendDirectMessage>>;
+    try {
+      result = await sendDirectMessage(conversationId, text);
+    } catch {
+      setError("Le message n’a pas pu partir. Vérifiez votre connexion puis réessayez.");
+      return;
+    } finally {
+      setSending(false);
+    }
     if (!result.ok) { setError(result.error); return; }
     setDraft("");
     setMessages(current => merge(current, [result.message]));

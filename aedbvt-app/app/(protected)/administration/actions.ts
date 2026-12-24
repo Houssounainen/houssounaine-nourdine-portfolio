@@ -291,7 +291,11 @@ export async function issueDocument(formData:FormData){
   const {supabase}=await ctx();
   const id=String(formData.get("issuance_id")||"");
   if(!id) return;
-  await supabase.rpc("issue_administrative_document",{p_issuance_id:id});
+  const {error:issueError}=await supabase.rpc("issue_administrative_document",{p_issuance_id:id});
+  if(issueError){
+    revalidatePath("/administration/issuances/"+id);
+    redirect("/administration/issuances/"+id+"?error="+encodeURIComponent("Le document n’a pas pu être délivré : "+(issueError.message||"vérifiez les validations.")));
+  }
 
   const {data:issuance}=await supabase.from("administrative_issuances")
     .select("service_request_id,subject,members(profile_id)").eq("id",id).maybeSingle();

@@ -4,14 +4,46 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BREACHED_PASSWORD_MESSAGE, isPasswordBreached } from "@/lib/password-breach";
 
+export type ApplicationFormValues={
+  full_name:string;
+  village:string;
+  phone:string;
+  email:string;
+  program:string;
+  study_level:string;
+  motivation:string;
+  consent:boolean;
+};
+
 export type MembershipApplicationState={
   ok:boolean;
   error?:string;
   reference?:string;
   token?:string;
+  /** Saisie renvoyée en cas d’erreur, pour que le candidat n’ait pas à tout retaper (jamais le mot de passe). */
+  values?:ApplicationFormValues;
 };
 
 export async function submitMembershipApplication(
+  previousState:MembershipApplicationState,
+  formData:FormData
+):Promise<MembershipApplicationState>{
+  const result=await submitApplication(previousState,formData);
+  if(result.ok) return result;
+  const field=(name:string,max:number)=>String(formData.get(name)||"").slice(0,max);
+  return {...result,values:{
+    full_name:field("full_name",120),
+    village:field("village",60),
+    phone:field("phone",40),
+    email:field("email",180),
+    program:field("program",120),
+    study_level:field("study_level",80),
+    motivation:field("motivation",1200),
+    consent:formData.get("consent")==="on",
+  }};
+}
+
+async function submitApplication(
   _previousState:MembershipApplicationState,
   formData:FormData
 ):Promise<MembershipApplicationState>{
@@ -20,7 +52,9 @@ export async function submitMembershipApplication(
 
   const startedAt=Number(formData.get("started_at")||0);
   const elapsed=Date.now()-startedAt;
-  if(!startedAt||elapsed<1500||elapsed>2*60*60*1000){
+  // L’heure vient du téléphone : on ne bloque que les envois quasi immédiats (robots), sans exiger
+  // que l’horloge du téléphone soit juste.
+  if(!startedAt||(elapsed>=0&&elapsed<1500)){
     return {ok:false,error:"Le formulaire a expiré. Rechargez la page puis réessayez."};
   }
 
