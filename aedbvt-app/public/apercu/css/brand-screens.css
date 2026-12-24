@@ -1,0 +1,37 @@
+/* AEDBVT — identité visuelle des écrans membres (communauté, marché, bibliothèque, jeux, paiement, discussion).
+   Chargé après s-social, s-shop et s-documents dans la mise en page des pages connectées. */
+
+/* ———— En-têtes : les mêmes que sur les pages de gestion ———— */
+.shop-hero, .soc-people-hero {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px;
+  margin: 0 0 22px; padding: 0 0 16px; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; color: var(--text); overflow: visible; box-shadow: none;
+}
+.shop-hero h1, .soc-people-hero h1 { margin: 0; color: var(--text); font-size: 26px; font-weight: 700; line-height: 1.2; }
+.shop-hero p, .soc-people-hero p { max-width: 68ch; margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.soc-role-badge { height: auto; padding: 2px 7px; border-radius: 3px; font-weight: 600; }
+.soc-empty, .shop-empty { justify-items: start; padding: 24px 0; background: none; box-shadow: none; text-align: left; }
+.shop-hero p b { color: var(--text); }
+.shop-hero-stats { gap: 4px 18px; }
+.shop-hero-stats span { height: auto; padding: 0; background: none; color: var(--text-2); font-weight: 400; font-size: 14px; }
+.button.shop-hero-cta { min-height: 40px; padding: 0 16px; background: var(--brand-navy); color: #fff; font-size: 14px; font-weight: 600; }
+.button.shop-hero-cta:hover { background: var(--brand-royal); }
+.button.shop-hero-cta svg { color: inherit; }
+.soc-people-hero-stack .avatar-stack > * { box-shadow: 0 0 0 2px var(--card); }
+.soc-people-hero-stack :is(small, b) { color: var(--text-2); }
+.soc-profile-banner { height: 72px; background: var(--brand-navy); }
+.soc-profile-top { margin-top: -36px; }
+.soc-profile-avatar { padding: 0; background: none; box-shadow: none; }
+.soc-story.is-active .soc-story-ring { background: var(--brand-gold); }
+.soc-count-likes i { background: var(--brand-red); }
+.soc-chat-group-icon { background: var(--brand-navy); }
+.soc-person-card { justify-items: start; padding: 16px; text-align: left; }
+.soc-person-cover { display: none; }
+.soc-person-meta span { justify-content: flex-start; }
+.pay-summary, .pay-summary.is-clear { background: var(--brand-navy); }
+@media (max-width: 980px) { .shop-hero h1, .soc-people-hero h1 { font-size: 23px; } }
+
+/* Rebords blancs autour des photos : suivent la couleur des cartes en thème sombre. */
+@media screen {
+  [data-theme="dark"] :is(.soc-story-ring, .soc-person-card, .soc-profile-avatar) .ui-avatar { box-shadow: 0 0 0 3px var(--card); }
+  [data-theme="dark"] .oc-photo .ui-avatar { border-color: var(--card); }
+}
