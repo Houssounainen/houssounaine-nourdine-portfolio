@@ -51,7 +51,7 @@ export function AdminSearchBar() {
     <div className="admin-search-field">
       <UiIcon name="search" />
       <input
-        type="search" value={query} placeholder="Rechercher dans l’appli…" title="Un membre, un réglage, une facture, un reçu, une publication…"
+        type="search" value={query} placeholder="Un membre, un reçu, une facture…" title="Un membre, un réglage, une facture, un reçu, une publication…"
         aria-label="Rechercher dans l’application" aria-expanded={showPanel} aria-controls="admin-search-results" role="combobox" aria-autocomplete="list"
         onChange={event => { setQuery(event.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKeyDown}
       />

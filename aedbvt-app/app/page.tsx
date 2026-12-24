@@ -44,7 +44,7 @@ export default async function Home() {
 
     <section className="site pub-intro" aria-labelledby="pub-hero-title">
       <div>
-        <h1 id="pub-hero-title">{settings.association_name}</h1>
+        <h1 id="pub-hero-title">{settings.association_name.replace(/-/g,"\u2011")}</h1>
         <p>{settings.homepage_message}</p>
         <div className="pub-intro-actions">
           <Link className="button primary" href="/join">Demander l’adhésion</Link>

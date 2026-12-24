@@ -103,9 +103,8 @@
 .id-card {
   --c-navy: #07162f; --c-blue: #2a5bd7; --c-gold: #f8b900;
   position: relative; display: grid; overflow: hidden; width: 100%; max-width: 520px; aspect-ratio: 85.6 / 54;
-  container-type: inline-size; border-radius: 3.6cqw; color: #fff; font-family: var(--font);
-  background: radial-gradient(120% 90% at 100% 0%, rgba(42, 91, 215, .55), transparent 55%), radial-gradient(80% 70% at 0% 100%, rgba(248, 185, 0, .18), transparent 60%), linear-gradient(140deg, #0a2a6b 0%, var(--c-navy) 62%);
-  box-shadow: 0 18px 44px rgba(7, 22, 47, .28), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  container-type: inline-size; border-radius: 3.7% / 5.9%; color: #fff; font-family: var(--font);
+  background: #0a2559;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .id-card > * { position: relative; z-index: 1; }

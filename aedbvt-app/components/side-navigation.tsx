@@ -52,7 +52,7 @@ export function WorkspaceTopbar({ links, unreadCount, account }: { links: NavLin
     <div className="workspace-breadcrumb">
       {nested ? <><Link href={current[0]}>{current[1]}</Link><span aria-hidden="true">/</span><span>{subPageLabel(pathname)}</span></> : <span>{current?.[1] || "Mon espace"}</span>}
     </div>
-    <button type="button" className="topbar-searchbar" onClick={openCommandPalette}><UiIcon name="search"/><span>Rechercher</span><kbd>Ctrl K</kbd></button>
+    <button type="button" className="topbar-searchbar" onClick={openCommandPalette}><UiIcon name="search"/><span>Aller à une rubrique</span><kbd>Ctrl K</kbd></button>
     <div className="workspace-topbar-actions">
       <button type="button" className="topbar-search" onClick={openCommandPalette} aria-label="Rechercher"><UiIcon name="search"/></button>
       <CreateMenu staff={account.staff} contentManager={account.contentManager}/>

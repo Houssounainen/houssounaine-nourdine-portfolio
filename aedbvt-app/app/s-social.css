@@ -168,8 +168,8 @@
 
 /* ———————————————————— Annuaire ———————————————————— */
 .soc-people-hero { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 18px; padding: 28px 30px; border-radius: var(--radius); background: var(--accent); color: #fff; box-shadow: var(--shadow-md); overflow: hidden; }
-.soc-people-hero::before { content: ""; position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: #ffffff14; }
-.soc-people-hero::after { content: ""; position: absolute; right: 120px; bottom: -110px; width: 200px; height: 200px; border-radius: 50%; background: #f7b50033; }
+
+
 .soc-people-hero > * { position: relative; z-index: 1; }
 .soc-people-hero h1 { margin: 12px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: -.012em; }
 .soc-people-hero p { margin: 0; color: #ffffffd9; }
