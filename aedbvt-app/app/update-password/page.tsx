@@ -6,6 +6,7 @@ import { AuthShell } from "@/components/auth-shell";
 const errors:Record<string,string>={
   length:"Le mot de passe doit contenir au moins 10 caractères.",
   match:"Les deux mots de passe ne correspondent pas.",
+  breached:"Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre, que vous n’utilisez nulle part ailleurs.",
   update:"Le mot de passe n’a pas pu être modifié. Le lien peut avoir expiré.",
 };
 
