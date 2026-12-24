@@ -1,3 +1,4 @@
+import { PendingFieldset } from "@/components/pending-fieldset";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -9,7 +10,17 @@ import {
 
 const choiceLabel:Record<string,string>={yes:"Pour",no:"Contre",abstain:"Abstention"};
 
-export default async function AssemblyDetailPage({params}:{params:Promise<{id:string}>}){
+const VOTE_MESSAGES:Record<string,string>={
+  ok:"Votre vote est enregistré.",
+  deja:"Vous avez déjà voté : votre premier choix est celui qui compte.",
+  ferme:"Le vote n’est pas ouvert en ce moment.",
+  droit:"Seuls les membres actifs peuvent voter.",
+  invalide:"Le vote n’a pas pu être lu. Réessayez.",
+  erreur:"Le vote n’a pas pu être enregistré. Vérifiez votre connexion puis réessayez.",
+};
+
+export default async function AssemblyDetailPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{vote?:string}>}){
+  const {vote:voteResult}=await searchParams;
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
@@ -63,6 +74,7 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
 
   return <section className="page">
     <header className="page-header"><div><Link className="back-link" href="/governance">← Gouvernance</Link><span className="eyebrow">{assembly.assembly_type==="extraordinary"?"Assemblée extraordinaire":"Assemblée ordinaire"}</span><h1>{assembly.title}</h1></div><div className="header-actions"><a className="button secondary" href={"/api/governance/assemblies/"+assembly.id+"/minutes"}>PV PDF</a><span className={"status-pill status-"+assembly.status}>{assembly.status}</span></div></header>
+    {voteResult&&VOTE_MESSAGES[voteResult]&&<p className={voteResult==="ok"?"notice":"error-box"} role="status">{VOTE_MESSAGES[voteResult]}</p>}
 
     <div className="assembly-summary-grid">
       <article className="panel"><small>Date & heure</small><strong>{new Date(assembly.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short",timeZone:"Indian/Antananarivo"})}</strong><span>{assembly.location||assembly.mode}</span></article>
@@ -150,7 +162,7 @@ export default async function AssemblyDetailPage({params}:{params:Promise<{id:st
             {motion.body&&<p>{motion.body}</p>}
             <div className="motion-meta"><span>{motion.majority_rule==="two_thirds"?"Majorité des 2/3":"Majorité simple"}</span><span>{meta?.turnout||0} {Number(meta?.turnout||0)>1?"votants":"votant"}</span></div>
 
-            {motion.status==="open"&&!voted.has(motion.id)&&<div className="vote-actions">{["yes","no","abstain"].map(choice=><form action={castMotionVote} key={choice}><input type="hidden" name="assembly_id" value={assembly.id}/><input type="hidden" name="motion_id" value={motion.id}/><input type="hidden" name="choice" value={choice}/><button className={"button vote-"+choice}>{choiceLabel[choice]}</button></form>)}</div>}
+            {motion.status==="open"&&!voted.has(motion.id)&&<form action={castMotionVote}><input type="hidden" name="assembly_id" value={assembly.id}/><input type="hidden" name="motion_id" value={motion.id}/><PendingFieldset className="vote-actions">{["yes","no","abstain"].map(choice=><button key={choice} type="submit" name="choice" value={choice} className={"button vote-"+choice}>{choiceLabel[choice]}</button>)}</PendingFieldset></form>}
             {motion.status==="open"&&voted.has(motion.id)&&<div className="vote-confirmed">✓ Vote enregistré. {motion.vote_method==="secret"?"Le bulletin est séparé de votre identité.":""}</div>}
 
             {motion.status==="closed"&&<div className="vote-results"><div><span>Pour</span><strong>{yes}</strong></div><div><span>Contre</span><strong>{no}</strong></div><div><span>Abstention</span><strong>{abstain}</strong></div><div className={adopted?"result-ok":"result-no"}><span>Résultat</span><strong>{adopted?"Adoptée":"Non adoptée"}</strong></div></div>}

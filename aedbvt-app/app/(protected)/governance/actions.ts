@@ -162,9 +162,20 @@ export async function castMotionVote(formData:FormData){
   const motionId=String(formData.get("motion_id")||"");
   const choice=String(formData.get("choice")||"");
   const assemblyId=String(formData.get("assembly_id")||"");
-  if(!motionId||!["yes","no","abstain"].includes(choice)) return;
-  await supabase.rpc("cast_motion_vote",{p_motion_id:motionId,p_choice:choice});
+  const back="/governance/assemblies/"+encodeURIComponent(assemblyId);
+  if(!motionId||!["yes","no","abstain"].includes(choice)) redirect(back+"?vote=invalide");
+  const {error}=await supabase.rpc("cast_motion_vote",{p_motion_id:motionId,p_choice:choice});
   revalidatePath("/governance/assemblies/"+assemblyId);
+  redirect(back+"?vote="+(error?voteErrorCode(error.message):"ok"));
+}
+
+/** Traduit le refus de la base en un code court affiché au membre. */
+function voteErrorCode(message?:string){
+  const text=(message||"").toLowerCase();
+  if(text.includes("déjà")||text.includes("duplicate")||text.includes("unique")) return "deja";
+  if(text.includes("ouvert")||text.includes("terminé")||text.includes("commencé")||text.includes("clos")) return "ferme";
+  if(text.includes("adhésion")||text.includes("membre")) return "droit";
+  return "erreur";
 }
 
 export async function createElection(formData:FormData){
@@ -250,7 +261,9 @@ export async function castElectionVote(formData:FormData){
   const positionId=String(formData.get("position_id")||"");
   const candidateId=String(formData.get("candidate_id")||"");
   const electionId=String(formData.get("election_id")||"");
-  if(!positionId||!candidateId) return;
-  await supabase.rpc("cast_election_vote",{p_position_id:positionId,p_candidate_id:candidateId});
+  const back="/governance/elections/"+encodeURIComponent(electionId);
+  if(!positionId||!candidateId) redirect(back+"?vote=invalide");
+  const {error}=await supabase.rpc("cast_election_vote",{p_position_id:positionId,p_candidate_id:candidateId});
   revalidatePath("/governance/elections/"+electionId);
+  redirect(back+"?vote="+(error?voteErrorCode(error.message):"ok"));
 }

@@ -31,8 +31,8 @@
   --navy: #18181b; --navy2: #27272a; --blue: var(--accent); --gold: #c99a06; --red: var(--danger); --green: var(--ok);
   --shadow: none;
 
-  --radius: 4px;
-  --radius-sm: 3px;
+  --radius: 12px;
+  --radius-sm: 8px;
   --ring: 0 0 0 3px #2550c826;
   --sidebar: 236px;
   --topbar: 52px;

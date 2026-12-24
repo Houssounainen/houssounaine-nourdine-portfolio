@@ -2,11 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { safeInternalPath } from "@/lib/safe-path";
 
 /** Retour après connexion : uniquement un chemin interne de l’application (jamais un autre site). */
 function safeNext(value: FormDataEntryValue | null) {
-  const next = String(value || "");
-  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || next.length > 300) return "/dashboard";
+  const next = safeInternalPath(value, "/dashboard");
   if (/^\/(login|auth|access-denied)(\/|\?|$)/.test(next)) return "/dashboard";
   return next;
 }

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { groupNavigation, isActiveLink, type NavLink } from "@/lib/navigation";
 import { UiIcon, routeIcon } from "@/components/ui-icon";
 import { openCommandPalette } from "@/components/command-palette";
-import { CreateMenu } from "@/components/create-menu";
 import { UserMenu } from "@/components/user-menu";
 
 export type ShellAccount = { id: string; name: string; role: string; avatarUrl: string | null; staff: boolean; contentManager: boolean; admin: boolean };
@@ -49,13 +48,12 @@ export function WorkspaceTopbar({ links, unreadCount, account }: { links: NavLin
   const current = [...links].sort((a,b) => b[0].length-a[0].length).find(([href]) => isActiveLink(pathname, href));
   const nested = current && pathname !== current[0];
   return <header className="workspace-topbar">
-    <div className="workspace-breadcrumb">
+    <div className={"workspace-breadcrumb"+(nested?" is-nested":"")}>
       {nested ? <><Link href={current[0]}>{current[1]}</Link><span aria-hidden="true">/</span><span>{subPageLabel(pathname)}</span></> : <span>{current?.[1] || "Mon espace"}</span>}
     </div>
-    <button type="button" className="topbar-searchbar" onClick={openCommandPalette}><UiIcon name="search"/><span>Aller à une rubrique</span><kbd>Ctrl K</kbd></button>
+    <button type="button" className="topbar-searchbar" onClick={openCommandPalette}><UiIcon name="search"/><span>Rechercher une rubrique</span><kbd>Ctrl K</kbd></button>
     <div className="workspace-topbar-actions">
       <button type="button" className="topbar-search" onClick={openCommandPalette} aria-label="Rechercher"><UiIcon name="search"/></button>
-      <CreateMenu staff={account.staff} contentManager={account.contentManager}/>
       <Link className="notification-button" href="/notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} non lues` : "Notifications"}><UiIcon name="bell"/>{unreadCount > 0 && <i aria-hidden="true">{unreadCount > 9 ? "9+" : unreadCount}</i>}</Link>
       <UserMenu name={account.name} role={account.role} avatarUrl={account.avatarUrl} userId={account.id} admin={account.admin}/>
     </div>

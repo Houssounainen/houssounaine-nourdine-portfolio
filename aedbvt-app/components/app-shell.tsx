@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { SideNavigation, WorkspaceTopbar } from "@/components/side-navigation";
 import { CommandPalette } from "@/components/command-palette";
+import { CreateMenu } from "@/components/create-menu";
 import { Avatar } from "@/components/avatar";
 import { Toaster } from "@/components/toaster";
 import { can, navigationForRole, normalizeRole, ROLE_LABELS } from "@/lib/access";
@@ -18,7 +19,8 @@ export function AppShell({ children, profile, unreadNotifications=0 }: { childre
   return (
     <div className="app-frame">
       <aside className="sidebar">
-        <Link href="/dashboard" className="side-brand"><Image src="/aedbvt-logo.webp" alt="" width={34} height={34} /><span><b>AEDBVT</b><small>Communauté · Tuléar</small></span></Link>
+        <Link href="/dashboard" className="side-brand"><Image src="/aedbvt-logo.webp" alt="" width={40} height={40} /><span><b>AEDBVT</b><small>Étudiants à Tuléar</small></span></Link>
+        <CreateMenu staff={account.staff} contentManager={account.contentManager}/>
         <SideNavigation links={links} unreadCount={unreadNotifications}/>
         <Link href={account.id ? `/people/${account.id}` : "/me"} className="side-user">
           <Avatar name={profileName} url={account.avatarUrl} size={36} ring/>

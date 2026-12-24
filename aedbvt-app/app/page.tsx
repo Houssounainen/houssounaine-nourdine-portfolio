@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Avatar } from "@/components/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { getPublicSettings } from "@/lib/public-settings";
 import { PublicNav } from "@/components/public-nav";
@@ -42,16 +43,24 @@ export default async function Home() {
   return <main id="contenu" className="public-shell pub-home">
     <PublicNav/>
 
-    <section className="site pub-intro" aria-labelledby="pub-hero-title">
-      <div>
+    <section className="pub-hero" aria-labelledby="pub-hero-title">
+      <div className="pub-hero-text">
         <h1 id="pub-hero-title">{settings.association_name.replace(/-/g,"\u2011")}</h1>
         <p>{settings.homepage_message}</p>
-        <div className="pub-intro-actions">
-          <Link className="button primary" href="/join">Demander l’adhésion</Link>
-          <Link href="/application-status">Suivre une demande</Link>
+        <div className="pub-hero-actions">
+          <Link className="button" href="/join">Demander l’adhésion</Link>
+          <Link className="pub-hero-link" href="/application-status">Suivre une demande</Link>
         </div>
       </div>
-      <Image src="/aedbvt-logo.webp" alt="" width={260} height={260} priority/>
+      <div className="pub-hero-seal">
+        <Image src="/aedbvt-logo.webp" alt="" width={460} height={460} priority/>
+        {upcoming[0] && <Link href="/events" className="pub-sticker">
+          <small>{day(upcoming[0].starts_at, { weekday: "long" })}</small>
+          <b>{day(upcoming[0].starts_at, { day: "numeric" })}</b>
+          <small>{day(upcoming[0].starts_at, { month: "long" })}</small>
+          <span>{upcoming[0].title}</span>
+        </Link>}
+      </div>
     </section>
 
     <div className="site">
@@ -93,9 +102,10 @@ export default async function Home() {
 
       <section className="pub-row" aria-labelledby="board-title">
         <header><h2 id="board-title">Le Bureau</h2><Link href="/association">L’association et ses textes</Link></header>
-        {positions.length ? <dl className="pub-roll">{positions.map(position => <div key={position.slug}>
-          <dt>{position.title}</dt><dd>{position.holder_name || <span>Poste vacant</span>}</dd>
-        </div>)}</dl> : <p className="pub-none">La composition du Bureau sera publiée prochainement.</p>}
+        {positions.length ? <ul className="pub-people">{positions.map(position => <li key={position.slug} className={position.holder_name ? "" : "is-vacant"}>
+          {position.holder_name ? <Avatar name={position.holder_name} size={52}/> : <i aria-hidden="true"/>}
+          <span><b>{position.holder_name || "Poste vacant"}</b><small>{position.title}</small></span>
+        </li>)}</ul> : <p className="pub-none">La composition du Bureau sera publiée prochainement.</p>}
       </section>
 
       {partners.length > 0 && <section className="pub-row" aria-labelledby="partners-title">
@@ -103,7 +113,7 @@ export default async function Home() {
         <ul className="pub-names">{partners.map(partner => <li key={partner.id || partner.name}>{partner.name}</li>)}</ul>
       </section>}
 
-      <section className="pub-row" aria-labelledby="join-title">
+      <section className="pub-row pub-adhere" aria-labelledby="join-title">
         <header><h2 id="join-title">Adhérer</h2></header>
         <div className="pub-adhesion">
           <ol>
@@ -111,7 +121,7 @@ export default async function Home() {
             <li>Le Bureau examine la demande. Vous suivez son avancement avec votre référence.</li>
             <li>Une fois la demande acceptée, votre accès à l’espace membre est ouvert.</li>
           </ol>
-          <p><Link className="button primary" href="/join">Remplir le formulaire</Link></p>
+          <p><Link className="button" href="/join">Remplir le formulaire</Link></p>
         </div>
       </section>
       <p className="site-note">{settings.legal_status_note}</p>

@@ -29,8 +29,8 @@
   --warn: #b54708; --warn-soft: #fff6e6;
   --danger: #d92d20; --danger-soft: #fef0ef;
 
-  --radius: 4px;
-  --radius-sm: 3px;
+  --radius: 12px;
+  --radius-sm: 8px;
   --ring: 0 0 0 4px #2453d626;
   /* Un filet autour des blocs ; l’ombre est réservée à ce qui passe vraiment par-dessus la page. */
   --shadow-xs: 0 0 0 1px var(--line);

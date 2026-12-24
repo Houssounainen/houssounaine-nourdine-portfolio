@@ -9,6 +9,7 @@ const initialState:MembershipApplicationState={ok:false};
 export function MembershipApplicationForm(){
   const [state,action,pending]=useActionState(submitMembershipApplication,initialState);
   const [startedAt]=useState(()=>Date.now());
+  const v=state.values;
   const trackingHref=useMemo(()=>{
     if(!state.reference||!state.token) return "";
     return "/application-status?reference="+encodeURIComponent(state.reference)+"&token="+encodeURIComponent(state.token);
@@ -36,20 +37,20 @@ export function MembershipApplicationForm(){
     <div className="form-section">
       <span className="eyebrow">Identité</span>
       <div className="form-two">
-        <label>Nom complet<input name="full_name" maxLength={120} required autoComplete="name"/></label>
-        <label>Village<select name="village" required defaultValue=""><option value="" disabled>Choisir…</option><option>Darsalama</option><option>Bandrani-Vouani</option></select></label>
+        <label>Nom complet<input name="full_name" maxLength={120} required autoComplete="name" defaultValue={v?.full_name}/></label>
+        <label>Village<select name="village" required defaultValue={v?.village||""} key={"village-"+(v?.village||"")}><option value="" disabled>Choisir…</option><option>Darsalama</option><option>Bandrani-Vouani</option></select></label>
       </div>
       <div className="form-two">
-        <label>Téléphone<input name="phone" maxLength={40} required autoComplete="tel"/></label>
-        <label>Email<input name="email" type="email" maxLength={180} required autoComplete="email"/></label>
+        <label>Téléphone<input name="phone" maxLength={40} required autoComplete="tel" inputMode="tel" defaultValue={v?.phone}/></label>
+        <label>Email<input name="email" type="email" maxLength={180} required autoComplete="email" defaultValue={v?.email}/></label>
       </div>
     </div>
 
     <div className="form-section">
       <span className="eyebrow">Études à Tuléar</span>
       <div className="form-two">
-        <label>Filière / formation<input name="program" maxLength={120}/></label>
-        <label>Niveau<input name="study_level" maxLength={80} placeholder="Licence 2, Master 1…"/></label>
+        <label>Filière / formation<input name="program" maxLength={120} defaultValue={v?.program}/></label>
+        <label>Niveau<input name="study_level" maxLength={80} placeholder="Licence 2, Master 1…" defaultValue={v?.study_level}/></label>
       </div>
     </div>
 
@@ -65,8 +66,8 @@ export function MembershipApplicationForm(){
 
     <div className="form-section">
       <span className="eyebrow">Candidature</span>
-      <label>Pourquoi souhaitez-vous rejoindre l’AEDBVT ?<textarea name="motivation" rows={5} maxLength={1200}/></label>
-      <label className="application-consent"><input type="checkbox" name="consent" required/><span>J’autorise l’AEDBVT à utiliser les informations fournies pour l’étude de ma demande et, si elle est acceptée, pour créer ma fiche membre et activer mon compte sécurisé.</span></label>
+      <label>Pourquoi souhaitez-vous rejoindre l’AEDBVT ?<textarea name="motivation" rows={5} maxLength={1200} defaultValue={v?.motivation}/></label>
+      <label className="application-consent"><input type="checkbox" name="consent" required defaultChecked={v?.consent}/><span>J’autorise l’AEDBVT à utiliser les informations fournies pour l’étude de ma demande et, si elle est acceptée, pour créer ma fiche membre et activer mon compte sécurisé.</span></label>
     </div>
 
     {state.error&&<div className="error-box" role="alert">{state.error}</div>}
