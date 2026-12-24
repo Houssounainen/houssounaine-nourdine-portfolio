@@ -269,7 +269,7 @@ p { text-wrap: pretty; }
   .mobile-bottom-nav > :is(a, button) .mobile-nav-icon { display: grid; place-items: center; width: 60px; height: 32px; border-radius: var(--pill); transition: background .18s; }
   .mobile-bottom-nav .mobile-nav-icon svg { width: 23px; height: 23px; }
   .mobile-bottom-nav > :is(a, button).active { color: var(--on-soft); box-shadow: none; }
-  .mobile-bottom-nav > :is(a, button).active .mobile-nav-icon { background: var(--accent-soft); }
+  .mobile-bottom-nav > :is(a, button).active .mobile-nav-icon { background: var(--accent-soft) !important; }
   .mobile-bottom-nav > .active svg { fill: #1d4fd74d; }
   .mobile-bottom-nav small { font-size: 12px; font-weight: 600; }
   .mobile-bottom-nav .mobile-nav-icon i { top: -3px; right: 6px; display: block; height: 18px; font-size: 11px; line-height: 18px; border-radius: var(--pill); background: var(--brand-red); box-shadow: 0 0 0 2px var(--bg); }
