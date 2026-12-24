@@ -40,7 +40,7 @@ const SUB_PAGES: [string, string][] = [
   ["/admin/audit", "Journal"], ["/admin/system", "Système"], ["/admin/identite", "Identité"],
 ];
 function subPageLabel(pathname: string) {
-  return SUB_PAGES.find(([href]) => pathname === href || pathname.startsWith(href + "/"))?.[1] || "Détail";
+  return SUB_PAGES.find(([href]) => pathname === href || pathname.startsWith(href + "/"))?.[1] || (pathname.startsWith("/people/") ? "Profil" : "Détail");
 }
 
 export function WorkspaceTopbar({ links, unreadCount, account }: { links: NavLink[]; unreadCount: number; account: ShellAccount }) {

@@ -16,8 +16,6 @@
 .button.shop-hero-cta { min-height: 46px; padding: 0 22px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; }
 .button.shop-hero-cta:hover { background: var(--accent-hover); }
 .button.shop-hero-cta svg { color: inherit; }
-.soc-people-hero-stack .avatar-stack > * { box-shadow: 0 0 0 2px var(--card); }
-.soc-people-hero-stack :is(small, b) { color: var(--text-2); }
 
 /* ———— Le fil : une colonne continue, le texte aligné sous le nom ———— */
 .soc-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; }
@@ -97,7 +95,7 @@
 .soc-side-shortcuts a { background: none; font-size: 14.5px; }
 
 /* ———— Profils : couverture, photo au centre, tout le reste dessous ———— */
-.soc-profile .soc-profile-card { padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+.soc-profile .soc-profile-card { padding: 0; border: 0 !important; border-radius: 0; background: none; overflow: visible; }
 .soc-profile-banner { position: relative; height: 220px; overflow: hidden; border-radius: 28px; background: var(--brand-royal); }
 .soc-profile-banner::before { content: ""; position: absolute; left: -70px; bottom: -150px; width: 300px; height: 300px; border-radius: 50%; background: var(--brand-gold); }
 .soc-profile-banner::after { content: ""; position: absolute; top: -70px; right: -50px; width: 300px; height: 300px; border-radius: 50%; background: #fff url(/aedbvt-logo.webp) center / 100% no-repeat; transform: rotate(-10deg); }
@@ -127,8 +125,8 @@
 .soc-contacts-quick, .soc-contacts > div { border-radius: 26px; background: var(--bg-subtle); overflow: hidden; }
 .soc-contacts-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 18px; }
 .soc-contacts-quick a { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 14px 18px; color: var(--text); }
-.soc-contacts-quick a > span { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--accent); color: #fff; }
-.soc-contacts-quick a + a > span { background: var(--ok); }
+.soc-contacts-quick a > span { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #1d4fd7; color: #fff; }
+.soc-contacts-quick a + a > span { background: #0b7443; }
 .soc-contacts-quick svg { width: 22px; height: 22px; }
 .soc-contacts-quick b { align-self: end; font-size: 16px; font-weight: 600; }
 .soc-contacts-quick small { align-self: start; color: var(--muted); font-size: 14px; }
@@ -184,6 +182,8 @@
 @media (max-width: 600px) {
   .soc-feed > :is(.soc-composer, .soc-post, .soc-filters) { margin: 0 -16px; }
   .soc-composer { padding: 4px 16px 12px; }
+  .soc-stories { margin: 0 -16px; padding: 6px 16px 18px; }
+  .soc-story-text { -webkit-line-clamp: 3; }
   .soc-story { flex-basis: 112px; width: 112px; height: 190px; border-radius: 20px; }
   .soc-composer-quick { display: none; }
   .soc-composer-photo { display: grid; justify-items: center; gap: 1px; flex: none; min-width: 48px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ok); font: 600 12px var(--font); }
