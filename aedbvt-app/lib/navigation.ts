@@ -2,7 +2,7 @@ export type NavLink = [string, string];
 
 const groups = [
   { label: "Mon quotidien", paths: ["/dashboard", "/me", "/pay", "/notifications", "/agenda"] },
-  { label: "Vie associative", paths: ["/community", "/polls", "/entraide", "/messages", "/chat", "/people", "/news", "/announcements", "/market", "/library", "/games", "/organization", "/governance", "/cases"] },
+  { label: "Vie associative", paths: ["/community", "/polls", "/entraide", "/messages", "/chat", "/people", "/news", "/announcements", "/market", "/library", "/games", "/organization", "/bilan", "/governance", "/cases"] },
   { label: "Gestion & pilotage", paths: ["/operations", "/members", "/applications", "/requests", "/administration", "/finance", "/analytics", "/assets", "/partners"] },
   { label: "Outils", paths: ["/search", "/documents", "/communication", "/content", "/exports", "/admin"] },
 ];
@@ -25,7 +25,7 @@ const ROUTE_COLORS: Record<string, string> = {
   community: "var(--pink)", polls: "var(--violet)", entraide: "var(--pink)", messages: "var(--ok)", chat: "var(--sky)", news: "var(--accent)", announcements: "var(--orange)", market: "var(--teal)",
   library: "var(--violet)", games: "var(--pink)", organization: "var(--sky)", governance: "var(--text-2)", cases: "var(--coral)",
   people: "var(--accent)", search: "var(--text-2)", operations: "var(--violet)", members: "var(--accent)", applications: "var(--ok)",
-  requests: "var(--orange)", administration: "var(--sky)", documents: "var(--text-2)", finance: "var(--ok)", analytics: "var(--violet)",
+  requests: "var(--orange)", administration: "var(--sky)", documents: "var(--text-2)", finance: "var(--ok)", bilan: "var(--ok)", analytics: "var(--violet)",
   communication: "var(--coral)", content: "var(--pink)", exports: "var(--text-2)", assets: "var(--orange)", partners: "var(--pink)", admin: "var(--text-2)",
 };
 
