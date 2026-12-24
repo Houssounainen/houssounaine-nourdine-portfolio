@@ -393,8 +393,8 @@ main:has(> .public-nav) > .article-page { width: min(680px, calc(100% - 32px)); 
 .verification-state.valid { background: var(--ok-soft); color: var(--ok); }
 .verification-state.invalid { background: var(--danger-soft); color: var(--danger); }
 
-.panel a:not(.button):not(.list-row), .gov-card a:not(.button) { color: var(--accent); font-weight: 500; }
-.panel a:not(.button):not(.list-row):hover { color: var(--accent-hover); }
+.panel a:not(.button, .list-row, .ui-avatar), .gov-card a:not(.button) { color: var(--accent); font-weight: 500; }
+.panel a:not(.button, .list-row, .ui-avatar):hover { color: var(--accent-hover); }
 .panel b, .panel strong { font-weight: 600; }
 .progress-track i, .budget-progress i, .task-progress i, .analytics-bars i { background: var(--text); }
 .analytics-bars > div > span, .analytics-bars span:has(> i) { background: var(--bg-muted); }
@@ -466,12 +466,7 @@ main:has(> .public-nav) > .article-page { width: min(680px, calc(100% - 32px)); 
 .like-button.is-compact { height: 24px; padding: 0 7px; border-radius: var(--radius); font-size: 12px; }
 .like-button.is-compact svg { width: 13px; height: 13px; }
 
-/* Apparition douce des cartes au défilement (sans JS). */
-@supports (animation-timeline: view()) {
-  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
-  @keyframes reveal { from { opacity: 0; transform: translateY(12px); } }
-}
-@media (prefers-reduced-motion: reduce) { .reveal, .sheet[open], .tab-panel, .like-button.is-pop svg { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sheet[open], .tab-panel, .like-button.is-pop svg { animation: none !important; } }
 
 /* ———— Communauté ———— */
 .community-layout { display: grid; grid-template-columns: minmax(0, 620px) 280px; gap: 24px; align-items: start; justify-content: center; }
