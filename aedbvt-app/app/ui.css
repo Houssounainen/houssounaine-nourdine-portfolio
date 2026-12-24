@@ -396,7 +396,7 @@ main:has(> .public-nav) > .article-page { width: min(680px, calc(100% - 32px)); 
 .panel a:not(.button, .list-row, .ui-avatar), .gov-card a:not(.button) { color: var(--accent); font-weight: 500; }
 .panel a:not(.button, .list-row, .ui-avatar):hover { color: var(--accent-hover); }
 .panel b, .panel strong { font-weight: 600; }
-.progress-track i, .budget-progress i, .task-progress i, .analytics-bars i { background: var(--text); }
+.progress-track i, .budget-progress i, .task-progress i, .analytics-bars i { background: var(--accent); }
 .analytics-bars span:has(> i) { background: var(--bg-muted); }
 @media (max-width: 760px) {
   .public-nav { flex-direction: row; align-items: center; flex-wrap: nowrap; padding: 0 16px; }
