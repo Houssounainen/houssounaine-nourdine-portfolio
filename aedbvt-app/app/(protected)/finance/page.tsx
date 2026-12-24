@@ -8,7 +8,6 @@ import { FilterList } from "@/components/manage/filter-list";
 import { addExpense, addPayment, approveBudget, createBudget, saveBudgetLine } from "./actions";
 import { uploadFinancialAttachment } from "@/lib/financial-files";
 import "@/app/manage.css";
-import { PageIcon } from "@/components/manage/page-icon";
 import { ConfirmButton } from "@/components/confirm-button";
 import { cancelPayment, deleteBudgetLine, deleteExpense, deletePayment, reopenBudget, updateExpense, updatePayment } from "./edit-actions";
 
@@ -305,17 +304,16 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   return (
     <section className="page manage-page">
       <header className="page-header">
-        <div><PageIcon href="/finance"/><h1>Finances</h1><p>Solde {fmt(balance)} sur {totals.length} écriture{totals.length>1?"s":""}, {accountBalances.length} compte{accountBalances.length>1?"s actifs":" actif"}.</p></div>
+        <div><h1>Finances</h1><p>Solde {fmt(balance)} sur {totals.length} écriture{totals.length>1?"s":""}, {accountBalances.length} compte{accountBalances.length>1?"s actifs":" actif"}.</p></div>
         <div className="header-actions"><Link className="button secondary" href="/finance/rapport-ag"><UiIcon name="document"/>Rapport d’AG</Link><Link className="button secondary" href="/finance/mobile"><UiIcon name="phone"/>Paiements mobiles</Link><Link className="button secondary" href="/finance/dues"><UiIcon name="users"/>Cotisations</Link>{expenseSheet()}{paymentSheet()}</div>
       </header>
 
       {erreur&&<p className="form-error" role="alert">{erreur}</p>}
-
       <div className="mg-stats stat-grid manage-stats">
-        <article><a className="stat-link" href="#journal"><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="arrowUp"/></span><small>Recettes enregistrées</small><strong>{fmt(totalIncome)}</strong><span>cotisations et factures</span></a></article>
-        <article><a className="stat-link" href="#depenses"><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="arrow"/></span><small>Dépenses enregistrées</small><strong>{fmt(totalExpense)}</strong><span>sorties de trésorerie</span></a></article>
-        <article><a className="stat-link" href="#journal"><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="wallet"/></span><small>Solde global</small><strong>{fmt(balance)}</strong><span>tous comptes confondus</span></a></article>
-        <article><a className="stat-link" href="#budget"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="chart"/></span><small>Budget courant</small><strong>{activeBudget?.label || "—"}</strong><span>{activeBudget?(budgetStatus[activeBudget.status]||activeBudget.status):"à créer"}</span></a></article>
+        <article><a className="stat-link" href="#journal"><small>Recettes enregistrées</small><strong>{fmt(totalIncome)}</strong><span>cotisations et factures</span></a></article>
+        <article><a className="stat-link" href="#depenses"><small>Dépenses enregistrées</small><strong>{fmt(totalExpense)}</strong><span>sorties de trésorerie</span></a></article>
+        <article><a className="stat-link" href="#journal"><small>Solde global</small><strong>{fmt(balance)}</strong><span>tous comptes confondus</span></a></article>
+        <article><a className="stat-link" href="#budget"><small>Budget courant</small><strong>{activeBudget?.label || "—"}</strong><span>{activeBudget?(budgetStatus[activeBudget.status]||activeBudget.status):"à créer"}</span></a></article>
       </div>
 
       {accountBalances.length>0&&<div className="account-strip">

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
-import { PageIcon } from "@/components/manage/page-icon";
 import { Avatar } from "@/components/avatar";
 import { getPeople } from "@/lib/people";
 
@@ -51,7 +50,7 @@ export default async function AuditPage({
   const actorOptions=(actors||[]).sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||"","fr"));
 
   return <section className="page">
-    <header className="page-header"><div><PageIcon href="/admin"/><h1>Journal d’audit</h1></div><Link className="button secondary" href="/admin">← Paramètres</Link></header>
+    <header className="page-header"><div><h1>Journal d’audit</h1></div><Link className="button secondary" href="/admin">← Paramètres</Link></header>
 
     <form className="panel audit-filter-bar" method="get">
       <label className="audit-search"><span className="sr-only">Recherche</span><input name="q" defaultValue={filters.q||""} placeholder="Table, action, identifiant, champ…"/></label>
@@ -64,7 +63,6 @@ export default async function AuditPage({
       <Link className="button secondary" href="/admin/audit">Réinitialiser</Link>
       <span className="directory-count">{logs.length} {Number(logs.length)>1?"résultats":"résultat"}</span>
     </form>
-
     <div className="audit-timeline">
       {logs.map((log)=>{
         const actor=log.actor_id?actorMap.get(log.actor_id):null;

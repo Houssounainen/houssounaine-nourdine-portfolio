@@ -8,7 +8,6 @@ import { MemberDirectory } from "@/components/member-directory";
 import { Sheet } from "@/components/sheet";
 import { UiIcon, type IconName } from "@/components/ui-icon";
 import { getPeople } from "@/lib/people";
-import { PageIcon } from "@/components/manage/page-icon";
 
 export default async function MembersPage({
   searchParams,
@@ -39,7 +38,7 @@ export default async function MembersPage({
   return (
     <section className="page">
       <header className="page-header">
-        <div><PageIcon href="/members"/><h1>Membres</h1><p>{members?.length || 0} fiches au registre · {(members||[]).filter((m)=>m.status==="active").length} actives</p></div>
+        <div><h1>Membres</h1><p>{members?.length || 0} fiches au registre · {(members||[]).filter((m)=>m.status==="active").length} actives</p></div>
         <div className="header-actions">
           <details className="menu-button">
             <summary className="button secondary"><UiIcon name="download"/>Exporter</summary>
@@ -72,8 +71,7 @@ export default async function MembersPage({
       {params.saved==="compte"&&<article className="panel"><span className="badge ok">Accès au compte mis à jour</span></article>}
       {params.deleted&&<article className="panel"><span className="badge ok">Membre supprimé</span><p>La fiche de {params.deleted} a été mise dans la corbeille et son compte de connexion désactivé. <a href="/admin/roles#corbeille">Restaurer</a></p></article>}
 
-
-      <div className="stat-grid mg-stats">{stats.map(stat=><article key={stat.label} style={{"--stat-color":stat.tone} as React.CSSProperties}><span className="icon-tile" style={{"--tile":stat.tone} as React.CSSProperties}><UiIcon name={stat.icon}/></span><strong>{stat.value}</strong><small>{stat.label}</small></article>)}</div>
+      <div className="stat-grid mg-stats">{stats.map(stat=><article key={stat.label} style={{"--stat-color":stat.tone} as React.CSSProperties}><strong>{stat.value}</strong><small>{stat.label}</small></article>)}</div>
 
       <MemberDirectory members={list} avatars={avatars} inviteAction={inviteMember} linkAction={createMemberAccessLink}
         statusAction={setMemberStatus} accessAction={isAdmin?setMemberAccess:undefined} deleteAction={isAdmin?deleteMember:undefined} accountStates={accountStates}/>

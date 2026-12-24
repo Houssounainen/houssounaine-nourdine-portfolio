@@ -55,7 +55,6 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   return (
     <section className="page agenda-page">
       <header className="page-header hm-page-head">
-        <span className="icon-tile solid lg" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="calendar"/></span>
         <div><h1>Agenda</h1><p>{upcomingCount} rendez-vous à venir · événements et réunions de l’association.</p></div>
         <div className="header-actions"><a className="button secondary" href="/api/agenda/ics"><UiIcon name="calendar"/>Exporter (.ics)</a>{staff && <AgendaCreateActions defaultOpen={params.new === "1"}/>}</div>
       </header>

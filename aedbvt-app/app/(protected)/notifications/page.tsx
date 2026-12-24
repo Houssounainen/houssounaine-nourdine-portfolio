@@ -49,7 +49,6 @@ export default async function NotificationsPage(){
 
   return <section className="page soc-notifs">
     <header className="page-header"><div><h1>Notifications</h1><p>Vos alertes personnelles et la vie de l’association.</p></div></header>
-
     <div className="soc-notif-layout">
       <article className="panel soc-notif-panel">
         <div className="soc-notif-head">
@@ -71,7 +70,7 @@ export default async function NotificationsPage(){
               </div>
             </div>;
           })}
-          {!notifications?.length&&<div className="soc-empty"><span className="icon-tile lg solid" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="bell"/></span><h3>Aucune notification</h3><p>Les tâches, échéances et décisions vous concernant apparaîtront ici.</p></div>}
+          {!notifications?.length&&<div className="soc-empty"><h3>Aucune notification</h3><p>Les tâches, échéances et décisions vous concernant apparaîtront ici.</p></div>}
         </div>
       </article>
 
@@ -86,7 +85,6 @@ export default async function NotificationsPage(){
         </article>
       </aside>
     </div>
-
     <h2 className="soc-notif-settings-title"><UiIcon name="filter"/>Réglages</h2>
     <div className="content-grid notification-settings-grid">
       <PushControls publicKey={publicKey} configured={isPushConfigured()} deviceCount={subscriptions?.length||0}/>

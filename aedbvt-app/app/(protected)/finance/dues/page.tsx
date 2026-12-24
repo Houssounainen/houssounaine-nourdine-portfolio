@@ -7,7 +7,6 @@ import { UiIcon } from "@/components/ui-icon";
 import { FilterList } from "@/components/manage/filter-list";
 import { closeDuesCycle, createDuesCycle, openDuesCycle, sendAllDuesReminders, sendDuesReminder, setAutoReminders, updateMemberDue } from "./actions";
 import "@/app/manage.css";
-import { PageIcon } from "@/components/manage/page-icon";
 import { Avatar } from "@/components/avatar";
 import { getPeople } from "@/lib/people";
 
@@ -137,20 +136,19 @@ export default async function DuesPage({
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/finance"/><h1>Cotisations annuelles</h1><p>{selected?`${selected.label} : ${paidCount} ${paidCount>1?"membres à jour":"membre à jour"} sur ${rows.length}, ${overdue} en retard.`:"Aucun exercice de cotisation."}</p></div>
+      <div><h1>Cotisations annuelles</h1><p>{selected?`${selected.label} : ${paidCount} ${paidCount>1?"membres à jour":"membre à jour"} sur ${rows.length}, ${overdue} en retard.`:"Aucun exercice de cotisation."}</p></div>
       <div className="header-actions"><Link className="button secondary" href="/finance">← Finances</Link>{cycleSheet()}</div>
     </header>
 
     {(cycles||[]).length>1&&<nav className="dues-cycles" aria-label="Exercices">
       {(cycles||[]).map((cycle)=><Link key={cycle.id} className={"chip"+(cycle.id===selectedId?" active":"")} aria-current={cycle.id===selectedId?"page":undefined} href={"/finance/dues?cycle="+cycle.id}>{cycle.label} <small>{cycleLabels[cycle.status]||cycle.status}</small></Link>)}
     </nav>}
-
     <div className="mg-stats stat-grid manage-stats">
-      <article><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="users"/></span><small>Membres concernés</small><strong>{rows.length}</strong><span>{selected?.label||"aucun exercice"}</span></article>
-      <article><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="receipt"/></span><small>Montant attendu</small><strong>{fmt(totalDue)}</strong><span>après exonérations</span></article>
-      <article><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="wallet"/></span><small>Encaissé</small><strong>{fmt(totalPaid)}</strong><span>{totalDue?Math.round(totalPaid/totalDue*100):0} %</span></article>
-      <article className={overdue?"attention-stat":""}><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="clock"/></span><small>En retard</small><strong>{overdue}</strong><span>{Number(overdue)>1?"membres":"membre"}</span></article>
-      <article><span className="icon-tile" style={{"--tile":"var(--teal)"} as React.CSSProperties}><UiIcon name="check"/></span><small>À jour</small><strong>{paidCount}</strong><span>payé ou exonéré</span></article>
+      <article><small>Membres concernés</small><strong>{rows.length}</strong><span>{selected?.label||"aucun exercice"}</span></article>
+      <article><small>Montant attendu</small><strong>{fmt(totalDue)}</strong><span>après exonérations</span></article>
+      <article><small>Encaissé</small><strong>{fmt(totalPaid)}</strong><span>{totalDue?Math.round(totalPaid/totalDue*100):0} %</span></article>
+      <article className={overdue?"attention-stat":""}><small>En retard</small><strong>{overdue}</strong><span>{Number(overdue)>1?"membres":"membre"}</span></article>
+      <article><small>À jour</small><strong>{paidCount}</strong><span>payé ou exonéré</span></article>
     </div>
 
     <Tabs tabs={[

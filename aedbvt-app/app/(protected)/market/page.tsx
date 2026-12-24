@@ -55,9 +55,8 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
 
   const hero = (count?: number) => <header className="shop-hero shop-hero-market">
     <div className="shop-hero-text">
-      <span className="shop-hero-kicker"><UiIcon name="tag"/>Marché des membres</span>
-      <h1>Achetez, vendez, donnez entre étudiants</h1>
-      <p>Livres, électronique, services… {count !== undefined ? <><b>{count}</b> annonce{count > 1 ? "s" : ""} en ligne.</> : "Annonces entre membres."}</p>
+      <h1>Marché</h1>
+      <p>Annonces entre membres. {count !== undefined ? <><b>{count}</b> annonce{count > 1 ? "s" : ""} en ligne.</> : null}</p>
       {!error && <form action="/market" className="shop-search" role="search">
         {cat && <input type="hidden" name="cat" value={cat}/>}
         {onlyAvailable && <input type="hidden" name="dispo" value="1"/>}
@@ -67,7 +66,6 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       </form>}
     </div>
     {!error && <div className="shop-hero-side">{createSheet}</div>}
-    <span className="shop-hero-deco" aria-hidden="true"><UiIcon name="tag"/></span>
   </header>;
 
   if (error) {
@@ -90,7 +88,6 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
         <span className="icon-tile"><UiIcon name={item.icon}/></span>{item.label}
       </Link>)}
     </nav>
-
     <div className="shop-filterbar">
       <p className="shop-result-count">{q ? <>Résultats pour « <b>{q}</b> » · </> : null}<b>{listings.length}</b> annonce{listings.length > 1 ? "s" : ""}</p>
       <div className="shop-filterbar-end">
@@ -136,9 +133,8 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
           </footer>
         </article>;
       })}
-      <div className="shop-fav-empty panel"><span className="icon-tile lg" style={{ "--tile": "var(--coral)" } as React.CSSProperties}><UiIcon name="heart"/></span><b>Aucun favori ici</b><small>Touchez le cœur d’une annonce pour la retrouver plus tard.</small></div>
+      <div className="shop-fav-empty panel"><b>Aucun favori ici</b><small>Touchez le cœur d’une annonce pour la retrouver plus tard.</small></div>
     </div> : <div className="panel shop-empty">
-      <span className="icon-tile solid lg" style={{ "--tile": "var(--teal)" } as React.CSSProperties}><UiIcon name={filtered ? "search" : "tag"}/></span>
       <h2>{filtered ? "Aucune annonce trouvée" : "Le marché est encore vide"}</h2>
       <p>{filtered ? "Essayez une autre catégorie ou un autre mot-clé." : "Un livre, une calculatrice, un service ? Publiez la première annonce."}</p>
       {filtered ? <Link href="/market" className="button secondary">Voir toutes les annonces</Link> : <Link href="/market?new=1" className="button primary"><UiIcon name="plus"/>Publier une annonce</Link>}

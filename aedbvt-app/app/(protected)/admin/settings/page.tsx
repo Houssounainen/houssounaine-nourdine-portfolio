@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { updateInstitutionalSettings } from "./actions";
-import { PageIcon } from "@/components/manage/page-icon";
 import { isEmailConfigured } from "@/lib/email-notifications";
 
 const keys=[
@@ -27,7 +26,7 @@ export default async function InstitutionalSettingsPage(){
   const value=(key:string,fallback="")=>map.get(key)||fallback;
 
   return <section className="page">
-    <header className="page-header"><div><PageIcon href="/admin"/><h1>Paramètres</h1></div><Link className="button secondary" href="/admin">← Administration</Link></header>
+    <header className="page-header"><div><h1>Paramètres</h1></div><Link className="button secondary" href="/admin">← Administration</Link></header>
 
     <form action={updateInstitutionalSettings} className="settings-form">
       <article className="panel form-stack" id="identite">
@@ -67,7 +66,6 @@ export default async function InstitutionalSettingsPage(){
         <label className="settings-check"><input type="checkbox" name="email_notifications_enabled" defaultChecked={value("email_notifications_enabled")==="true"} disabled={!isEmailConfigured()}/> Envoyer aussi par e-mail</label>
         {!isEmailConfigured()&&<p className="muted" style={{margin:0}}>Indisponible tant que les variables RESEND_API_KEY et AEDBVT_EMAIL_FROM ne sont pas ajoutées dans Vercel. Aucun e-mail ne part pour l’instant.</p>}
       </article>
-
       <div className="settings-save-bar"><p>Les informations publiques sont réutilisées par l’accueil, le support et les pages institutionnelles.</p><button className="button primary">Enregistrer les paramètres</button></div>
     </form>
   </section>;

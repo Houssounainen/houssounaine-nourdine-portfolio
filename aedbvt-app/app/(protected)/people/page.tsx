@@ -41,8 +41,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   return <section className="page soc-people">
     <header className="soc-people-hero">
       <div>
-        <span className="soc-hero-kicker"><UiIcon name="users"/>Annuaire des membres</span>
-        <h1>Les étudiants de Bandrélé à Tuléar</h1>
+        <h1>Annuaire des membres</h1>
         <p>Retrouvez un membre, son village et sa filière, puis consultez son profil.</p>
       </div>
       {everyone.length > 0 && <div className="soc-people-hero-stack">
@@ -71,7 +70,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
     {error && <p className="notice">L’annuaire n’a pas pu être chargé. Actualisez la page.</p>}
     {filtered && <p className="soc-people-count">{people.length} résultat{people.length > 1 ? "s" : ""} · <Link href="/people">Effacer les filtres</Link></p>}
-
     <div className="soc-people-grid">
       {people.map(person => {
         const role = normalizeRole(person.role);
@@ -90,7 +88,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       })}
     </div>
     {!people.length && !error && <div className="panel soc-empty">
-      <span className="icon-tile lg solid" style={{ "--tile": "var(--accent)" } as React.CSSProperties}><UiIcon name="users"/></span>
       <h2>Aucun membre trouvé</h2>
       <p>{filtered ? "Essayez un autre nom, une autre filière ou un autre village." : "Les membres actifs apparaîtront ici."}</p>
       {filtered && <Link className="button secondary" href="/people">Voir tout l’annuaire</Link>}

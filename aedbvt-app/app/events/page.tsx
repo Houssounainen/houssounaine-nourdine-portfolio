@@ -17,11 +17,9 @@ export default async function PublicEventsPage(){
   const fmt=(date:string,options:Intl.DateTimeFormatOptions)=>new Date(date).toLocaleDateString("fr-FR",{...options,timeZone:TZ});
   return <main id="contenu">
     <PublicNav/>
-    <header className="pub-banner tone-coral">
-      <span className="pub-chip"><UiIcon name="calendar"/>Agenda public</span>
+    <header className="pub-banner">
       <h1>Événements</h1>
-      <p>Rendez-vous publics organisés par l’AEDBVT.</p>
-      <span className="pub-count">{events.length} à venir</span>
+      <p>Rendez-vous publics organisés par l’AEDBVT{events.length?` · ${events.length} à venir`:""}</p>
     </header>
     <section className="pub-page">
       {events.length?<ul className="pub-timeline">
@@ -35,7 +33,7 @@ export default async function PublicEventsPage(){
             <ShareButton title={event.title} text={`Événement AEDBVT : ${event.title}\n${fmt(event.starts_at,{weekday:"long",day:"numeric",month:"long"})}${event.location?" · "+event.location:""}`} url={"/events#evt-"+event.id} className="button secondary pub-share"/>
           </div>
         </li>)}
-      </ul>:<div className="pub-empty"><span className="icon-tile lg" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="calendar"/></span><p>Aucun événement public n’est programmé pour l’instant.</p></div>}
+      </ul>:<div className="pub-empty"><p>Aucun événement public n’est programmé pour l’instant.</p></div>}
     </section>
     <PublicFooter/>
   </main>;

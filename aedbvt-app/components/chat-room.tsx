@@ -320,7 +320,7 @@ export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMor
             if (nearBottom.current) setNewMessages(false);
           }}>
             {hasMore && <div className="chat-history-control"><button className="chat-text-button" type="button" disabled={loadingHistory || !online} onClick={() => void loadHistory()}>{loadingHistory ? "Chargement…" : "Voir les messages précédents"}</button></div>}
-            {!messages.length && !unavailable && <div className="chat-empty"><span className="icon-tile lg solid" style={{ "--tile": "var(--sky)" } as React.CSSProperties}><UiIcon name="chat"/></span><h3>Aucun message</h3><p>Les messages envoyés ici sont visibles par tous les membres actifs.</p><button className="chat-text-button" type="button" onClick={() => composer.current?.focus()}>Écrire le premier message <UiIcon name="arrow"/></button></div>}
+            {!messages.length && !unavailable && <div className="chat-empty"><h3>Aucun message</h3><p>Les messages envoyés ici sont visibles par tous les membres actifs.</p><button className="chat-text-button" type="button" onClick={() => composer.current?.focus()}>Écrire le premier message <UiIcon name="arrow"/></button></div>}
             <ol className="chat-messages" aria-label="Messages">
               {messages.map((message, index) => {
                 const own = message.author_id === viewerId;

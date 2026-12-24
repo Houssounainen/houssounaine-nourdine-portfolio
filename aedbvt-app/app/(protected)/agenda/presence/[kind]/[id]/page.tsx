@@ -35,11 +35,9 @@ export default async function PresencePage({ params }: { params: Promise<{ kind:
 
   return <section className="page presence-page">
     <header className="page-header hm-page-head">
-      <span className="icon-tile solid lg" style={{ "--tile": "var(--ok)" } as React.CSSProperties}><UiIcon name="check"/></span>
       <div><h1>Présences · {target.title}</h1><p>{kind === "event" ? "Événement" : "Réunion"} · {when}{target.location ? " · " + target.location : ""}</p></div>
       <div className="header-actions"><Link className="button secondary" href="/agenda">← Agenda</Link></div>
     </header>
-
     <div className="mg-stats stat-grid">
       <article><small>Présents pointés</small><strong>{list.length}</strong><span>{list.filter(r => r.method === "qr").length} par QR</span></article>
       <article><small>{kind === "event" ? "Inscrits" : "Ont confirmé"}</small><strong>{registrations.count ?? 0}</strong><span>avant le rendez-vous</span></article>
@@ -47,7 +45,6 @@ export default async function PresencePage({ params }: { params: Promise<{ kind:
     </div>
 
     {!ready && <article className="panel warning"><p>La présence par QR sera disponible dès la mise à jour de la base de données.</p></article>}
-
     <div className="content-grid">
       <article className="panel">
         <span className="eyebrow">Scanner</span><h2>Pointer les arrivées</h2>

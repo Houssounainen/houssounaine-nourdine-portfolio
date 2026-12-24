@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
 import { getSignatories } from "@/lib/official-documents";
 import { SIGNATURE_POSTS, getBrandAssets } from "@/lib/brand-assets";
-import { PageIcon } from "@/components/manage/page-icon";
 import { BrandAssetUploader } from "@/components/brand-asset-uploader";
 import { ConfirmButton } from "@/components/confirm-button";
 import { removeBrandAsset } from "./actions";
@@ -22,9 +21,8 @@ export default async function IdentityPage() {
   const previewSignature = brand.signatureUrls.president;
 
   return <section className="page identity-page">
-    <header className="page-header"><div><PageIcon href="/admin"/><h1>Identité de l’association</h1></div><Link className="button secondary" href="/admin/settings">← Paramètres</Link></header>
+    <header className="page-header"><div><h1>Identité de l’association</h1></div><Link className="button secondary" href="/admin/settings">← Paramètres</Link></header>
     <p className="muted identity-intro">Enregistrés une seule fois ici, le logo, les signatures et le cachet sont repris sur les reçus, factures, devis, cartes de membre et le rapport d’AG. Les fichiers restent privés : seuls les comptes connectés les voient, et uniquement sur ces documents.</p>
-
     <div className="identity-grid">
       <article className="panel identity-card">
         <div><span className="eyebrow">Logo</span><h2>Sceau officiel</h2></div>
@@ -45,7 +43,6 @@ export default async function IdentityPage() {
         </div>
       </article>
     </div>
-
     <h2 className="identity-section">Signatures du Bureau</h2>
     <div className="identity-grid">
       {holders.map(person => {
@@ -64,7 +61,6 @@ export default async function IdentityPage() {
       })}
     </div>
     <p className="muted identity-note">Signez au stylo noir ou bleu sur une feuille blanche, puis photographiez ou scannez. Le fond blanc est retiré automatiquement. Le reçu porte la signature du Trésorier ; tant que ce poste est vacant, c’est le Président qui signe.</p>
-
     <h2 className="identity-section">Aperçu sur un document</h2>
     <div className="identity-sample official-sheet">
       <footer className="official-sign">

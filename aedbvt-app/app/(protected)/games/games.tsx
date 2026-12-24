@@ -168,18 +168,15 @@ export function GamesHub({ today: serverToday, userId, userName, entries: initia
     <>
       <header className="shop-hero shop-hero-games gm-hero">
         <div className="shop-hero-text">
-          <span className="shop-hero-kicker"><UiIcon name="game" />Salle de jeux · {dateLabel}</span>
-          <h1>Jouez, progressez, grimpez au classement</h1>
-          <p>Quatre jeux courts. Le quiz et le mot changent chaque jour à minuit (heure de Tuléar).</p>
+          <h1>Jeux</h1>
+          <p>{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}. Quatre jeux courts : le quiz et le mot changent chaque jour à minuit (heure de Tuléar).</p>
           <div className="shop-hero-stats">
             <span className={streak > 0 ? "gm-streak is-on" : "gm-streak"}><UiIcon name="flame" />{streak > 0 ? `Série de ${streak} jour${streak > 1 ? "s" : ""}` : "Lancez votre série"}</span>
             <span><UiIcon name="star" />{pointsToday} pts aujourd’hui</span>
             <span><UiIcon name="check" />{playedCount}/{GAMES.length} jeux joués</span>
           </div>
         </div>
-        <span className="shop-hero-deco" aria-hidden="true"><UiIcon name="trophy" /></span>
       </header>
-
       <div className="gm-picker" role="list">
         {GAMES.map((game) => {
           const best = bestFor[game.id];
@@ -187,7 +184,6 @@ export function GamesHub({ today: serverToday, userId, userName, entries: initia
           return (
             <article key={game.id} role="listitem" className={`gm-card${isActive ? " active" : ""}`} style={look(game.id)}>
               <div className="gm-card-top">
-                <span className="gm-card-icon" aria-hidden="true"><UiIcon name={LOOK[game.id].icon} /></span>
                 {best !== undefined ? <span className="gm-badge"><UiIcon name="check" />Joué</span> : <span className="gm-badge is-new">{LOOK[game.id].tag}</span>}
               </div>
               <div>
@@ -201,12 +197,10 @@ export function GamesHub({ today: serverToday, userId, userName, entries: initia
                   <UiIcon name="arrow" />
                 </button>
               </footer>
-              <span className="gm-card-deco" aria-hidden="true"><UiIcon name={LOOK[game.id].icon} /></span>
             </article>
           );
         })}
       </div>
-
       <div className="games-layout">
         <div className="panel games-stage gm-stage" ref={stageRef} style={activeGame ? look(activeGame.id) : undefined}>
           {activeGame ? (
@@ -225,11 +219,10 @@ export function GamesHub({ today: serverToday, userId, userName, entries: initia
             </>
           ) : (
             <div className="games-empty gm-empty">
-              <span className="gm-empty-icon" aria-hidden="true"><UiIcon name="game" /></span>
               <h2>Prêt à jouer ?</h2>
               <p>Choisissez un jeu ci-dessus. Chaque partie compte pour le classement du jour.</p>
               <button type="button" className="button primary" onClick={() => open(GAMES.find((g) => bestFor[g.id] === undefined)?.id ?? "quiz")}>
-                <UiIcon name="sparkle" />Partie rapide
+                Partie rapide
               </button>
             </div>
           )}
@@ -251,7 +244,6 @@ export function GamesHub({ today: serverToday, userId, userName, entries: initia
             <p className="notice games-board-notice">Le classement sera disponible après l’activation du module.</p>
           ) : ranking.length === 0 ? (
             <div className="gm-board-empty">
-              <span className="icon-tile lg" style={{ "--tile": "var(--gold)" } as React.CSSProperties}><UiIcon name="trophy" /></span>
               <p>Aucun score aujourd’hui. Soyez le premier sur le podium !</p>
             </div>
           ) : (

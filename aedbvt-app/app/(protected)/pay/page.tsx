@@ -23,13 +23,11 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const { data: member } = await supabase.from("members").select("id,phone,full_name").eq("profile_id", userId).maybeSingle();
   const header = <header className="shop-hero shop-hero-pay pay-hero">
     <div className="shop-hero-text">
-      <span className="shop-hero-kicker"><UiIcon name="lock"/>Paiement mobile sécurisé</span>
       <h1>Paiements</h1>
       <p>Réglez votre cotisation par MVola, Orange Money ou Airtel Money. Le reçu est généré dès la validation.</p>
       <div className="pay-hero-ops" aria-hidden="true">{(Object.keys(OPERATORS) as Operator[]).map(key => <span key={key} className={`pay-op-mark op-${key}`}>{OPERATORS[key].short}</span>)}</div>
     </div>
     <div className="shop-hero-side"><Link className="button shop-hero-cta" href="/me#carte"><UiIcon name="user"/>Mon espace</Link></div>
-    <span className="shop-hero-deco" aria-hidden="true"><UiIcon name="wallet"/></span>
   </header>;
   if (!member) return <section className="page">{header}<p className="notice">Votre compte n’est pas encore lié à une fiche membre. Contactez le secrétariat.</p></section>;
 

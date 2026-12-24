@@ -40,7 +40,6 @@ export default async function NewsPage({
     <PublicNav/>
     <section className="page hm-news-page">
       <header className="page-header hm-page-head">
-        <span className="icon-tile solid lg" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="document"/></span>
         <div><h1>Actualités</h1><p>Communiqués et informations officielles de l’AEDBVT.</p></div>
         <span className="status-pill">{articles.length} publication{articles.length>1?"s":""}</span>
       </header>
@@ -64,7 +63,7 @@ export default async function NewsPage({
           </span>
           <span className="hm-news-body"><b>{article.title}</b>{article.excerpt&&<small>{article.excerpt}</small>}{article.published_at&&<time dateTime={article.published_at}>{day(article.published_at)}</time>}</span>
         </Link>)}
-      </div>:<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="document"/></span><div><b>{q||cat!=="Toutes"?"Aucun résultat":"Aucune publication"}</b><small>{q||cat!=="Toutes"?"Aucune publication ne correspond à ces critères.":"Aucune publication pour le moment."}</small></div>{(q||cat!=="Toutes")&&<Link className="button secondary" href="/news">Tout afficher</Link>}</div>}
+      </div>:<div className="hm-empty is-column"><div><b>{q||cat!=="Toutes"?"Aucun résultat":"Aucune publication"}</b><small>{q||cat!=="Toutes"?"Aucune publication ne correspond à ces critères.":"Aucune publication pour le moment."}</small></div>{(q||cat!=="Toutes")&&<Link className="button secondary" href="/news">Tout afficher</Link>}</div>}
     </section>
     <PublicFooter/>
   </main>;

@@ -35,7 +35,6 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   return (
     <section className="page hm-ann-page">
       <header className="page-header hm-page-head">
-        <span className="icon-tile solid lg" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="bell"/></span>
         <div><h1>Annonces</h1><p>Informations officielles du Bureau. {pinnedCount} épinglée{pinnedCount>1?"s":""}.</p></div>
         {staff && <div className="header-actions"><Sheet label="Diffuser une annonce" title="Diffuser une annonce" description="Les membres reçoivent une notification." icon="send" defaultOpen={params.new === "1"} successMessage="Annonce diffusée">
           <form action={createAnnouncement} className="form-stack">
@@ -57,7 +56,6 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
       {announcements.length > 0 && <div className="hm-ann-summary">
         {Object.entries(LEVELS).map(([value, level]) => <span key={value} style={{ "--lvl": level.color } as React.CSSProperties}><i/>{level.label}<b>{counts[value] || 0}</b></span>)}
       </div>}
-
       <div className="hm-ann-list">
         {announcements.map((item) => {
           const level = LEVELS[item.level] || LEVELS.info;
@@ -74,7 +72,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             {staff && <form action={toggleAnnouncementPin} className="hm-ann-action"><input type="hidden" name="id" value={item.id}/><input type="hidden" name="next" value={String(!item.pinned)}/><button className="button secondary"><UiIcon name="pin"/>{item.pinned?"Désépingler":"Épingler"}</button></form>}
           </article>;
         })}
-        {!announcements.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="bell"/></span><div><b>Aucune annonce publiée</b><small>Les communications officielles du Bureau apparaîtront ici.</small></div></div>}
+        {!announcements.length && <div className="hm-empty is-column"><div><b>Aucune annonce publiée</b><small>Les communications officielles du Bureau apparaîtront ici.</small></div></div>}
       </div>
     </section>
   );

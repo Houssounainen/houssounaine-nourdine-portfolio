@@ -151,7 +151,6 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           </article>;
         })}
         {!posts.length && <div className="panel soc-empty">
-          <span className="icon-tile lg solid" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="image"/></span>
           <h2>{cat ? "Rien dans cette catégorie" : "Le fil est encore vide"}</h2>
           <p>{cat ? "Aucune publication ne correspond à ce filtre pour l’instant." : "Partagez la première nouvelle, photo ou idée avec les membres."}</p>
           <Link className="button primary" href="/community?new=1#composer"><UiIcon name="plus"/>Publier</Link>

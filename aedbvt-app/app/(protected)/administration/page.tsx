@@ -8,7 +8,6 @@ import { UiIcon } from "@/components/ui-icon";
 import { FilterList } from "@/components/manage/filter-list";
 import { createCorrespondence, createIssuance, createTemplate } from "./actions";
 import "@/app/manage.css";
-import { PageIcon } from "@/components/manage/page-icon";
 
 const correspondenceStatus:Record<string,string>={
   draft:"Brouillon",registered:"Enregistré",review:"En traitement / validation",approved:"Approuvé",
@@ -186,15 +185,14 @@ export default async function AdministrationPage(){
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/administration"/><h1>Secrétariat</h1><p>{rows.length} {Number(rows.length)>1?"courriers au registre":"courrier au registre"}, {docs.length} {Number(docs.length)>1?"documents administratifs":"document administratif"}, {pendingReview} en validation.</p></div>
+      <div><h1>Secrétariat</h1><p>{rows.length} {Number(rows.length)>1?"courriers au registre":"courrier au registre"}, {docs.length} {Number(docs.length)>1?"documents administratifs":"document administratif"}, {pendingReview} en validation.</p></div>
       <div className="header-actions">{templateSheet()}{issuanceSheet()}{correspondenceSheet()}</div>
     </header>
-
     <div className="mg-stats stat-grid manage-stats">
-      <article><a className="stat-link" href="#courriers"><span className="icon-tile" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="send"/></span><small>Courriers entrants</small><strong>{incoming}</strong><span>registre administratif</span></a></article>
-      <article><a className="stat-link" href="#courriers"><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="send"/></span><small>Courriers sortants</small><strong>{outgoing}</strong><span>brouillons et envoyés</span></a></article>
-      <article><a className="stat-link" href="#documents"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="document"/></span><small>Documents délivrés</small><strong>{issued}</strong><span>attestations et lettres</span></a></article>
-      <article className={pendingReview?"attention-stat":""}><a className="stat-link" href="#a-valider"><span className="icon-tile" style={{"--tile":"var(--orange)"} as React.CSSProperties}><UiIcon name="clock"/></span><small>En validation</small><strong>{pendingReview}</strong><span>secrétariat / présidence</span></a></article>
+      <article><a className="stat-link" href="#courriers"><small>Courriers entrants</small><strong>{incoming}</strong><span>registre administratif</span></a></article>
+      <article><a className="stat-link" href="#courriers"><small>Courriers sortants</small><strong>{outgoing}</strong><span>brouillons et envoyés</span></a></article>
+      <article><a className="stat-link" href="#documents"><small>Documents délivrés</small><strong>{issued}</strong><span>attestations et lettres</span></a></article>
+      <article className={pendingReview?"attention-stat":""}><a className="stat-link" href="#a-valider"><small>En validation</small><strong>{pendingReview}</strong><span>secrétariat / présidence</span></a></article>
     </div>
 
     <Tabs tabs={[

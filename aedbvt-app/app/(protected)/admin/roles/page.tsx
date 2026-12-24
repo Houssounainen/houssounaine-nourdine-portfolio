@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
 import { ROLE_LABELS, normalizeRole, type AppRole } from "@/lib/access";
 import { ROLE_MISSIONS, WORK_ROLES, toolsForRole, roleForPost } from "@/lib/role-catalog";
-import { PageIcon } from "@/components/manage/page-icon";
 import { UiIcon } from "@/components/ui-icon";
 import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -60,13 +59,12 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
 
   return <section className="page roles-page">
     <header className="page-header">
-      <div><PageIcon href="/admin"/><h1>Rôles et accès</h1><p>Qui fait quoi dans l’application, passations, comptes désactivés et corbeille.</p></div>
+      <div><h1>Rôles et accès</h1><p>Qui fait quoi dans l’application, passations, comptes désactivés et corbeille.</p></div>
       <Link className="button secondary" href="/admin">← Paramètres</Link>
     </header>
 
     {query.saved && <article className="panel"><span className="badge ok">Fait</span><p>{query.saved}</p></article>}
     {query.error && <div className="error-box">{query.error}</div>}
-
     <div className="roles-grid">
       {WORK_ROLES.map(role => {
         const holders = active.filter(p => normalizeRole(p.role) === role);
@@ -94,7 +92,6 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
         </article>;
       })}
     </div>
-
     <div className="content-grid">
       <article className="panel form-stack">
         <div><span className="eyebrow">Fin de mandat</span><h2>Passation</h2><p className="muted">Le rôle passe d’une personne à l’autre en une étape. L’ancien titulaire redevient membre et garde son compte.</p></div>

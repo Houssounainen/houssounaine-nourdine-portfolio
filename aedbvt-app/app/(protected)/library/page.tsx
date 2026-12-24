@@ -52,8 +52,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
   const hero = <header className="shop-hero shop-hero-library">
     <div className="shop-hero-text">
-      <span className="shop-hero-kicker"><UiIcon name="book"/>Bibliothèque partagée</span>
-      <h1>Cours, mémoires et sujets, partagés entre membres</h1>
+      <h1>Bibliothèque</h1>
       {!error && <div className="shop-hero-stats">
         <span><UiIcon name="document"/>{items.length} ressource{items.length > 1 ? "s" : ""}{cat || q ? " trouvée" + (items.length > 1 ? "s" : "") : ""}</span>
         {contributors.length > 0 && <span className="lib-hero-people"><AvatarStack people={contributors} max={4} size={22}/>{contributors.length} contributeur{contributors.length > 1 ? "s" : ""}</span>}
@@ -70,7 +69,6 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <LibraryForm action={createLibraryItem}/>
       </Sheet>
     </div>}
-    <span className="shop-hero-deco" aria-hidden="true"><UiIcon name="book"/></span>
   </header>;
 
   if (error) {
@@ -91,7 +89,6 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <span className="icon-tile"><UiIcon name={item.icon}/></span>{item.label}
       </Link>)}
     </nav>
-
     <div className="shop-filterbar">
       <p className="shop-result-count">{q ? <>Résultats pour « <b>{q}</b> » · </> : null}<b>{items.length}</b> ressource{items.length > 1 ? "s" : ""}{cat ? <> dans <b>{libraryCategory(cat).label}</b></> : null}</p>
       {filtered && <Link href="/library" className="shop-chip ghost"><UiIcon name="close"/>Effacer les filtres</Link>}
@@ -137,7 +134,6 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </article>;
       })}
     </div> : <div className="panel shop-empty">
-      <span className="icon-tile solid lg" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name={filtered ? "search" : "book"}/></span>
       <h2>{filtered ? "Aucune ressource trouvée" : "La bibliothèque est vide"}</h2>
       <p>{filtered ? "Essayez une autre catégorie ou un autre mot-clé." : "Partagez un cours, un sujet d’examen ou un modèle utile aux autres membres."}</p>
       {filtered ? <Link href="/library" className="button secondary">Voir toutes les ressources</Link> : <Link href="/library?new=1" className="button primary"><UiIcon name="plus"/>Partager un document</Link>}

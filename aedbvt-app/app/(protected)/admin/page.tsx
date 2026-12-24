@@ -4,7 +4,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { inviteMemberAccount, inviteUser, updateUserAccess } from "./actions";
 import { can, ROLE_LABELS } from "@/lib/access";
-import { PageIcon } from "@/components/manage/page-icon";
 import { Avatar } from "@/components/avatar";
 import { getPeople } from "@/lib/people";
 
@@ -31,8 +30,7 @@ export default async function AdminPage() {
 
   return (
     <section className="page">
-      <header className="page-header"><div><PageIcon href="/admin"/><h1>Administration</h1></div><span className="status-pill">{me?.full_name||"Administrateur"} · administrateur</span></header>
-
+      <header className="page-header"><div><h1>Administration</h1></div><span className="status-pill">{me?.full_name||"Administrateur"} · administrateur</span></header>
       <div className="admin-tools-grid">
         <Link href="/admin/settings" className="panel admin-tool-card"><span className="eyebrow">Institutionnel</span><h2>Paramètres</h2><p>Nom, contacts, support, textes publics et cotisation par défaut.</p><b>Configurer →</b></Link>
         <Link href="/admin/identite" className="panel admin-tool-card"><span className="eyebrow">Documents</span><h2>Identité</h2><p>Logo, signatures du Bureau et cachet repris sur reçus, factures et cartes.</p><b>Gérer →</b></Link>
@@ -42,7 +40,6 @@ export default async function AdminPage() {
       </div>
 
       {!admin && <div className="panel warning"><h2>Service role non configuré</h2><p>Ajoute SUPABASE_SERVICE_ROLE_KEY au serveur pour activer les invitations et la gestion Auth.</p></div>}
-
       <div className="content-grid">
         <form action={inviteUser} className="panel form-stack">
           <div><span className="eyebrow">Comptes</span><h2>Inviter un utilisateur</h2></div>
@@ -55,7 +52,6 @@ export default async function AdminPage() {
 
         <article className="panel accent-panel"><span className="eyebrow">Principe</span><h2>Le moindre privilège</h2><p>Chaque utilisateur reçoit uniquement les droits nécessaires à son rôle. Les changements de rôle et opérations métier restent tracés par le journal d’audit.</p></article>
       </div>
-
       <h2 className="section-title">Activation des membres</h2>
       <article className="panel onboarding-admin-list">
         {(members||[]).map((member)=>{
@@ -64,13 +60,11 @@ export default async function AdminPage() {
         })}
         {!members?.length&&<div className="empty-state mg-empty-auto">Aucun membre actif.</div>}
       </article>
-
       <h2 className="section-title">Comptes & rôles</h2>
       <div className="table-wrap panel">
         <table><thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>État</th><th>Action</th></tr></thead>
         <tbody>{(profiles||[]).map((profile)=><tr key={profile.id}><td><span className="mg-person"><Avatar name={profile.full_name || "Utilisateur"} url={people.get(profile.id)?.avatar_url} size={34}/><b>{profile.full_name || "Utilisateur"}</b></span></td><td>{emails.get(profile.id) || "—"}</td><td>{ROLE_LABELS[profile.role as keyof typeof ROLE_LABELS] || profile.role}</td><td><span className={"badge "+(profile.active?"ok":"")}>{profile.active?"Actif":"Suspendu"}</span></td><td>{profile.id===user.id?<span className="muted">Compte administrateur principal</span>:<form action={updateUserAccess} className="table-action"><input type="hidden" name="profile_id" value={profile.id}/><select name="role" defaultValue={profile.role}><option value="membre">Membre</option><option value="secretaire">Secrétaire</option><option value="tresorier">Trésorier</option><option value="bureau">Bureau</option><option value="admin">Administrateur</option></select><select name="active" defaultValue={String(profile.active)}><option value="true">Actif</option><option value="false">Suspendu</option></select><button className="button secondary">Mettre à jour</button></form>}</td></tr>)}</tbody></table>
       </div>
-
       <div className="section-heading-row"><h2 className="section-title">Journal d’audit</h2><Link className="button secondary" href="/admin/audit">Ouvrir le journal complet →</Link></div>
       <article className="panel audit-list">
         {(logs||[]).map((log)=><div key={log.id}><time>{new Date(log.created_at).toLocaleString("fr-FR")}</time><b>{log.action}</b><span>{log.table_name}</span><small>{log.record_id || "—"}</small></div>)}

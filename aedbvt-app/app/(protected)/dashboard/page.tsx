@@ -3,12 +3,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { publishDueArticles } from "@/lib/article-publishing";
-import { UiIcon, type IconName } from "@/components/ui-icon";
 import { Avatar } from "@/components/avatar";
-import { EventTicket } from "@/components/agenda/event-ticket";
 import { relativeTime, isMissingTable } from "@/lib/format";
 import { getPeople } from "@/lib/people";
-import { routeColor } from "@/lib/navigation";
 import { ROLE_LABELS, normalizeRole, can } from "@/lib/access";
 import { AdminSearchBar } from "@/components/admin-search-bar";
 import { ROLE_MISSIONS, toolsForRole } from "@/lib/role-catalog";
@@ -91,15 +88,11 @@ export default async function DashboardPage() {
   const person=(id:string|null,fallback:string)=>{const found=id?people.get(id):undefined;return {name:found?.full_name||fallback,url:found?.avatar_url||null};};
 
   const listingCount=listings.count||0;
-  const tiles:[string,string,string,IconName][]=[
-    ["/community","Communauté",posts.error?"Photos et nouvelles":feed.length?"Publié "+relativeTime(feed[0].created_at):"Partager une nouvelle","image"],
-    ["/market","Marché",listings.error?"Acheter et vendre":listingCount+" annonce"+(listingCount>1?"s":""),"tag"],
-    ["/library","Bibliothèque",library.error?"Cours et documents":(library.count||0)+" ressource"+((library.count||0)>1?"s":""),"book"],
-    ["/agenda","Agenda","Événements, réunions","calendar"],
-    ["/chat","Discussion","Groupes et messages","chat"],
-    ["/games","Jeux","Quiz et mot du jour","game"],
-    ["/polls","Sondages",pollResult.error?"Donner son avis":openPolls.length?openPolls.length+" ouvert"+(openPolls.length>1?"s":""):"Donner son avis","chart"],
-    ["/entraide","Entraide",aidResult.error?"Tutorat, logement, stages":(aidResult.count||0)+" annonce"+((aidResult.count||0)>1?"s":"")+" ouverte"+((aidResult.count||0)>1?"s":""),"heart"],
+  const shortcuts:[string,string,string][]=[
+    ["/library","Bibliothèque",library.error?"":(library.count||0)+" ressource"+((library.count||0)>1?"s":"")],
+    ["/entraide","Entraide",aidResult.error?"":(aidResult.count||0)+" annonce"+((aidResult.count||0)>1?"s":"")],
+    ["/chat","Discussion",""],
+    ["/games","Jeux",""],
   ];
 
   const collected=(payments.data||[]).reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -133,168 +126,136 @@ export default async function DashboardPage() {
   const dash=(value:unknown,error:unknown)=>error?"—":String(value);
   const memberNumber=(ownMember.data as {member_number?:string}|null)?.member_number;
 
+  const taskPriority:Record<string,string>={urgent:"Urgent",critical:"Critique",high:"Haute"};
+  const longDay=(date:string)=>new Date(date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:TZ});
+
   return (
-    <section className="page hm-dash">
-      <header className="hm-hero">
-        <svg className="hm-hero-art" viewBox="0 0 400 220" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
-          <circle cx="330" cy="40" r="110" fill="#fff" opacity=".08"/>
-          <circle cx="250" cy="210" r="70" fill="#f0a800" opacity=".22"/>
-          <circle cx="390" cy="180" r="40" fill="#2b6ad6" opacity=".35"/>
-          <path d="M0 190 C80 150 140 230 230 180 S360 140 400 160 V220 H0Z" fill="#fff" opacity=".07"/>
-        </svg>
-        <div className="hm-hero-top">
-          <Avatar name={profile?.full_name} url={profile?.avatar_url} size={64} href="/me" className="hm-hero-avatar"/>
-          <div className="hm-hero-hello">
-            <small>{todayLabel.charAt(0).toUpperCase()+todayLabel.slice(1)}</small>
-            <h1>{greeting}{firstName?", "+firstName:""}</h1>
-            <p>{ROLE_LABELS[normalizeRole(role)]}{memberNumber?" · N° "+memberNumber:""}</p>
-          </div>
-          <div className="hm-hero-actions">
-            <Link className="hm-glass-btn" href="/me#carte"><UiIcon name="user"/>Ma carte</Link>
-            <InstallAppButton className="hm-glass-btn"/>
-            {contentManager&&<Link className="hm-glass-btn is-solid" href="/content?new=1"><UiIcon name="plus"/>Publier</Link>}
-          </div>
+    <section className="page dash">
+      <header className="page-header">
+        <div>
+          <h1>{greeting}{firstName?" "+firstName:""}</h1>
+          <p>{todayLabel.charAt(0).toUpperCase()+todayLabel.slice(1)}. {ROLE_LABELS[normalizeRole(role)]}{memberNumber?", membre n° "+memberNumber:""}</p>
         </div>
-        {can(role,"staff")&&<AdminSearchBar/>}
-        <div className={"hm-due"+(nextDue?" is-due":"")}>
-          {nextDue?<>
-            <span className="icon-tile solid lg" style={{"--tile":"var(--gold)"} as React.CSSProperties}><UiIcon name="wallet"/></span>
-            <div><small>Prochaine échéance · Cotisation {nextDue.cycle_label}</small><b>{ariary(Number(nextDue.balance))}</b><span>{nextDue.due_on?"à régler avant le "+new Date(nextDue.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"Indian/Antananarivo"}):"à régler"}</span></div>
-            <Link className="hm-pay-btn" href="/pay">Payer<UiIcon name="arrow"/></Link>
-          </>:memberId&&duesKnown&&memberActive?<>
-            <span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span>
-            <div><small>Cotisation</small><b>Vous êtes à jour</b><span>Merci pour votre soutien à l’association.</span></div>
-            <Link className="hm-glass-btn" href="/pay">Mes reçus</Link>
-          </>:<>
-            <span className="icon-tile solid lg" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="info"/></span>
-            <div><small>Adhésion</small><b>{memberId?"Adhésion à vérifier":"Compte non lié"}</b><span>{memberId?"Consultez votre espace membre.":"Le secrétariat doit relier votre compte à votre fiche."}</span></div>
-            <Link className="hm-glass-btn" href="/me">Mon espace</Link>
-          </>}
+        <div className="header-actions">
+          <InstallAppButton/>
+          <Link className="button secondary" href="/me#carte">Ma carte</Link>
+          {contentManager&&<Link className="button primary" href="/content?new=1">Publier</Link>}
         </div>
       </header>
 
-      {announcement&&<Link href="/announcements" className={"hm-flash level-"+announcement.level}>
-        <span className="icon-tile solid" style={{"--tile":announcement.level==="urgent"?"var(--coral)":announcement.level==="alert"?"var(--orange)":"var(--accent)"} as React.CSSProperties}><UiIcon name="bell"/></span>
-        <p><b>{announcement.title}</b><span>{announcement.message}</span></p>
-        <UiIcon name="chevron" className="hm-flash-go"/>
-      </Link>}
+      {can(role,"staff")&&<AdminSearchBar/>}
+
+      {announcement&&<Link href="/announcements" className={"dash-notice level-"+announcement.level}><b>{announcement.title}</b><span>{announcement.message}</span></Link>}
       {statsUnavailable&&<p className="notice" role="status">Certains chiffres n’ont pas pu être chargés. Actualisez la page.</p>}
 
-      <nav className="hm-shortcuts" aria-label="Accès rapides">
-        {tiles.map(([href,label,meta,icon])=><Link key={href} href={href} className="hm-shortcut" style={{"--tile":routeColor(href)} as React.CSSProperties}>
-          <span className="icon-tile solid lg" style={{"--tile":routeColor(href)} as React.CSSProperties}><UiIcon name={icon}/></span>
-          <b>{label}</b><small>{meta}</small>
-        </Link>)}
-      </nav>
+      <div className={"dash-dues"+(nextDue?" is-due":"")}>
+        {nextDue?<>
+          <p>Cotisation {nextDue.cycle_label} : <b>{ariary(Number(nextDue.balance))}</b> à régler{nextDue.due_on?" avant le "+longDay(nextDue.due_on):""}</p>
+          <Link className="button primary" href="/pay">Payer</Link>
+        </>:memberId&&duesKnown&&memberActive?<>
+          <p>Cotisation : <b>vous êtes à jour.</b></p>
+          <Link href="/pay">Mes reçus</Link>
+        </>:<>
+          <p>{memberId?<><b>Adhésion à vérifier.</b> Consultez votre espace membre.</>:<><b>Compte non lié.</b> Le secrétariat doit relier votre compte à votre fiche.</>}</p>
+          <Link href="/me">Mon espace</Link>
+        </>}
+      </div>
 
-      {(birthdays.length>0||openPolls.length>0)&&<section className="hm-section hm-week" aria-labelledby="hm-week-title">
-        <header className="hm-section-head"><h2 id="hm-week-title"><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="sparkle"/></span>Cette semaine</h2></header>
-        <div className="hm-week-grid">
-          {birthdays.length>0&&<article className="hm-week-card is-birthday">
-            <b className="hm-week-title"><UiIcon name="cup"/>Anniversaires</b>
-            <ul>{birthdays.slice(0,5).map(b=>{const p=b.profile_id?birthdayPeople.get(b.profile_id):undefined;const self=b.profile_id===user.id;return <li key={b.member_id}>
-              <Avatar name={b.full_name} url={p?.avatar_url||null} size={36} href={b.profile_id?`/people/${b.profile_id}`:undefined}/>
-              <span><b>{self?"Vous":b.full_name}</b><small>{b.in_days===0?"Aujourd’hui":b.in_days===1?"Demain":new Date(Date.UTC(2000,b.month-1,b.day)).toLocaleDateString("fr-FR",{weekday:undefined,day:"numeric",month:"long",timeZone:"UTC"})}</small></span>
-              {b.in_days===0&&!self&&b.profile_id&&<form action={startConversation}><input type="hidden" name="profile_id" value={b.profile_id}/><button className="button secondary">Souhaiter</button></form>}
-              {b.in_days===0&&self&&<span className="badge ok">Joyeux anniversaire !</span>}
-            </li>;})}</ul>
-          </article>}
-          {openPolls.length>0&&<article className="hm-week-card is-polls">
-            <b className="hm-week-title"><UiIcon name="chart"/>Sondages ouverts</b>
-            <ul>{openPolls.slice(0,3).map(p=><li key={p.id}><span><b>{p.question}</b><small>{voted.has(p.id)?"Vous avez voté":"Votre avis compte"}</small></span><Link className={"button "+(voted.has(p.id)?"secondary":"primary")} href={`/polls#poll-${p.id}`}>{voted.has(p.id)?"Résultats":"Voter"}</Link></li>)}</ul>
-          </article>}
-        </div>
-      </section>}
-
-      {staff&&<section className="hm-section hm-workspace" aria-labelledby="hm-workspace-title">
-        <header className="hm-section-head"><h2 id="hm-workspace-title"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="lock"/></span>Mon espace de travail · {ROLE_MISSIONS[normalizeRole(role)].title}</h2></header>
-        <p className="hm-workspace-mission">{ROLE_MISSIONS[normalizeRole(role)].mission}</p>
-        <div className="hm-workspace-tools">
-          {toolsForRole(role).slice(0,8).map(tool=><Link key={tool.href} href={tool.href} className="hm-workspace-tool" style={{"--tile":routeColor(tool.href)} as React.CSSProperties}>
-            <span className="icon-tile" style={{"--tile":routeColor(tool.href)} as React.CSSProperties}><UiIcon name={tool.icon}/></span>
-            <span><b>{tool.label}</b><small>{tool.desc}</small></span>
-          </Link>)}
-        </div>
-      </section>}
-
-      <div className="stat-grid hm-stats">
-        {staff?<article><small>Membres actifs</small><strong>{dash(members.count||0,members.error)}</strong></article>:<article><small>Adhésion</small><strong>{memberActive?"Active":"À vérifier"}</strong><span>{memberNumber||"Compte non lié"}</span></article>}
-        <article><small>{finance?"Cotisations encaissées":"Mes paiements"}</small><strong>{payments.error?"—":collected.toLocaleString("fr-FR")+" Ar"}</strong></article>
+      <div className="stat-grid">
+        {staff?<article><small>Membres actifs</small><strong>{dash(members.count||0,members.error)}</strong></article>:<article><small>Adhésion</small><strong>{memberActive?"Active":"À vérifier"}</strong></article>}
+        <article><small>{finance?"Cotisations encaissées":"Mes paiements"}</small><strong>{payments.error?"—":ariary(collected)}</strong></article>
         <article><small>Rendez-vous à venir</small><strong>{events.error||meetings.error?"—":agendaCount}</strong></article>
-        {staff?<article className={overdue||blocked?"attention-stat":""}><small>Actions ouvertes</small><strong>{dash(openCount,openTaskCount.error)}</strong><span>{overdue} en retard · {blocked} bloquée{blocked>1?"s":""}</span></article>:<article><small>Documents publiés</small><strong>{dash(docs.count||0,docs.error)}</strong></article>}
+        {staff?<article className={overdue||blocked?"attention-stat":""}><small>Actions ouvertes</small><strong>{dash(openCount,openTaskCount.error)}</strong>{(overdue>0||blocked>0)&&<span>{overdue} en retard, {blocked} bloquée{blocked>1?"s":""}</span>}</article>:<article><small>Documents publiés</small><strong>{dash(docs.count||0,docs.error)}</strong></article>}
       </div>
 
-      <section className="hm-section" aria-labelledby="hm-feed-title">
-        <header className="hm-section-head"><h2 id="hm-feed-title"><span className="icon-tile" style={{"--tile":routeColor("/community")} as React.CSSProperties}><UiIcon name="image"/></span>Dernières publications</h2><Link href="/community">Ouvrir le fil<UiIcon name="chevron"/></Link></header>
-        {feed.length>0?<div className="hm-carousel">
-          {feed.map((post,index)=>{const author=person(post.author_id,post.author_name);const cover=post.images?.[0];return <Link key={post.id} href={"/community#post-"+post.id} className={"hm-post"+(cover?"":" is-text")} style={{"--hue":["var(--accent)","var(--pink)","var(--violet)","var(--teal)","var(--orange)"][index%5]} as React.CSSProperties}>
-            <span className="hm-post-media">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {cover?<img src={cover} alt="" loading="lazy"/>:<span className="hm-post-quote">{post.body.slice(0,140)}</span>}
-              {(post.images?.length||0)>1&&<span className="hm-post-count"><UiIcon name="image"/>{post.images!.length}</span>}
-              <span className="hm-post-cat">{POST_CATEGORIES[post.category]||"Publication"}</span>
-            </span>
-            <span className="hm-post-info">
-              <Avatar name={author.name} url={author.url} size={32}/>
-              <span><b>{author.name}</b><small>{relativeTime(post.created_at)}</small></span>
-            </span>
-            {cover&&post.body&&<span className="hm-post-text">{post.body}</span>}
-          </Link>;})}
-          <Link href="/community?new=1" className="hm-post hm-post-new"><span className="icon-tile solid lg" style={{"--tile":routeColor("/community")} as React.CSSProperties}><UiIcon name="plus"/></span><b>Partager</b><small>Une photo, une nouvelle</small></Link>
-        </div>:<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":routeColor("/community")} as React.CSSProperties}><UiIcon name="image"/></span><div><b>Le fil est encore calme</b><small>Soyez le premier à partager une photo ou une nouvelle.</small></div><Link className="button primary" href="/community?new=1">Publier</Link></div>}
-      </section>
-
-      <div className="hm-columns">
-        <section className="hm-section" aria-labelledby="hm-agenda-title">
-          <header className="hm-section-head"><h2 id="hm-agenda-title"><span className="icon-tile" style={{"--tile":routeColor("/agenda")} as React.CSSProperties}><UiIcon name="calendar"/></span>Prochains rendez-vous</h2><Link href="/agenda">Agenda<UiIcon name="chevron"/></Link></header>
-          <div className="hm-ticket-list">
-            {agenda.map(item=><EventTicket key={item.kind+"-"+item.id} title={item.title} startsAt={item.starts_at} endsAt={item.ends_at} location={item.location} label={item.label} href="/agenda"/>)}
-          </div>
-          {!agenda.length&&<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":routeColor("/agenda")} as React.CSSProperties}><UiIcon name="calendar"/></span><div><b>Rien de prévu pour l’instant</b><small>Les prochains événements apparaîtront ici.</small></div></div>}
-        </section>
-
-        <section className="hm-section" aria-labelledby="hm-market-title">
-          <header className="hm-section-head"><h2 id="hm-market-title"><span className="icon-tile" style={{"--tile":routeColor("/market")} as React.CSSProperties}><UiIcon name="tag"/></span>Nouveautés du marché</h2><Link href="/market">Marché<UiIcon name="chevron"/></Link></header>
-          {products.length>0?<div className="hm-products">
-            {products.map(item=>{const seller=person(item.author_id,item.author_name);return <Link key={item.id} href={"/market/"+item.id} className="hm-product">
-              <span className="hm-product-media">
+      <div className="dash-columns">
+        <div>
+          <section aria-labelledby="dash-feed">
+            <header className="dash-head"><h2 id="dash-feed">Dans la communauté</h2><Link href="/community">Ouvrir le fil</Link></header>
+            {feed.length>0?<ul className="dash-feed">
+              {feed.slice(0,4).map(post=>{const author=person(post.author_id,post.author_name);const photo=post.images?.[0];return <li key={post.id}><Link href={"/community#post-"+post.id}>
+                <Avatar name={author.name} url={author.url} size={36}/>
+                <span>
+                  <small><b>{author.name}</b> {relativeTime(post.created_at)}, {(POST_CATEGORIES[post.category]||"Publication").toLowerCase()}</small>
+                  <span className="dash-feed-text">{post.body}</span>
+                </span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {item.images?.[0]?<img src={item.images[0]} alt="" loading="lazy"/>:<span className="hm-product-ph"><UiIcon name="tag"/></span>}
-                {item.status==="reserved"&&<span className="hm-product-flag">Réservé</span>}
-              </span>
-              <strong>{item.price==null?"Prix à discuter":ariary(Number(item.price))}</strong>
-              <span className="hm-product-title">{item.title}</span>
-              <span className="hm-product-seller"><Avatar name={seller.name} url={seller.url} size={20}/><small>{seller.name}</small></span>
-            </Link>;})}
-          </div>:<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":routeColor("/market")} as React.CSSProperties}><UiIcon name="tag"/></span><div><b>Aucune annonce pour le moment</b><small>Vendez un livre, proposez un service…</small></div><Link className="button secondary" href="/market?new=1">Déposer</Link></div>}
-        </section>
+                {photo&&<img src={photo} alt="" loading="lazy"/>}
+              </Link></li>;})}
+            </ul>:<p className="dash-none">Personne n’a encore publié. <Link href="/community?new=1">Écrire la première publication</Link></p>}
+          </section>
+
+          <section aria-labelledby="dash-news">
+            <header className="dash-head"><h2 id="dash-news">Actualités</h2><Link href="/news">Toutes</Link></header>
+            {(articles.data||[]).length>0?<ul className="dash-list">
+              {(articles.data||[]).map(item=><li key={item.id}><Link href={"/news/"+item.slug}>
+                <span><b>{item.title}</b>{item.excerpt&&<small>{item.excerpt}</small>}</span>
+                {item.published_at&&<time dateTime={item.published_at}>{shortDate(item.published_at)}</time>}
+              </Link></li>)}
+            </ul>:<p className="dash-none">Aucun article publié.</p>}
+          </section>
+
+          {staff&&<section aria-labelledby="dash-tasks">
+            <header className="dash-head"><h2 id="dash-tasks">Actions du Bureau</h2><Link href="/operations">Pilotage</Link></header>
+            {activeTasks.length?<ul className="dash-list">
+              {activeTasks.slice(0,5).map((task:any)=><li key={task.id}><Link href={"/operations/tasks/"+task.id}>
+                <span><b>{task.title}</b><small>{task.due_on?"Échéance "+longDay(task.due_on):"Sans échéance"}, {Number(task.progress)||0} % fait</small></span>
+                {taskPriority[task.priority]&&<span className={"badge priority-"+task.priority}>{taskPriority[task.priority]}</span>}
+              </Link></li>)}
+            </ul>:<p className="dash-none">Aucune action en cours.</p>}
+          </section>}
+        </div>
+
+        <aside>
+          <section aria-labelledby="dash-agenda">
+            <header className="dash-head"><h2 id="dash-agenda">Agenda</h2><Link href="/agenda">Calendrier</Link></header>
+            {agenda.length?<ul className="dash-dates">
+              {agenda.map(item=>{const date=new Date(item.starts_at);return <li key={item.kind+"-"+item.id}><Link href="/agenda">
+                <time dateTime={item.starts_at}><b>{date.toLocaleDateString("fr-FR",{day:"numeric",timeZone:TZ})}</b>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:TZ})}</time>
+                <span><b>{item.title}</b><small>{date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:TZ})}, {item.location||"lieu à confirmer"}</small></span>
+              </Link></li>;})}
+            </ul>:<p className="dash-none">Rien de prévu pour l’instant.</p>}
+          </section>
+
+          {birthdays.length>0&&<section aria-labelledby="dash-birthdays">
+            <header className="dash-head"><h2 id="dash-birthdays">Anniversaires</h2></header>
+            <ul className="dash-people">{birthdays.slice(0,5).map(b=>{const p=b.profile_id?birthdayPeople.get(b.profile_id):undefined;const self=b.profile_id===user.id;return <li key={b.member_id}>
+              <Avatar name={b.full_name} url={p?.avatar_url||null} size={32} href={b.profile_id?`/people/${b.profile_id}`:undefined}/>
+              <span><b>{self?"Vous":b.full_name}</b><small>{b.in_days===0?"Aujourd’hui":b.in_days===1?"Demain":new Date(Date.UTC(2000,b.month-1,b.day)).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"})}</small></span>
+              {b.in_days===0&&!self&&b.profile_id&&<form action={startConversation}><input type="hidden" name="profile_id" value={b.profile_id}/><button className="button secondary">Souhaiter</button></form>}
+            </li>;})}</ul>
+          </section>}
+
+          {openPolls.length>0&&<section aria-labelledby="dash-polls">
+            <header className="dash-head"><h2 id="dash-polls">Sondages ouverts</h2></header>
+            <ul className="dash-list">{openPolls.slice(0,3).map(p=><li key={p.id}><Link href={`/polls#poll-${p.id}`}><span><b>{p.question}</b></span><span className="dash-go">{voted.has(p.id)?"Résultats":"Voter"}</span></Link></li>)}</ul>
+          </section>}
+
+          <section aria-labelledby="dash-market">
+            <header className="dash-head"><h2 id="dash-market">Marché</h2><Link href="/market">{listingCount>0?`${listingCount} annonce${listingCount>1?"s":""}`:"Ouvrir"}</Link></header>
+            {products.length>0?<ul className="dash-list dash-market">
+              {products.map(item=><li key={item.id}><Link href={"/market/"+item.id}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {item.images?.[0]&&<img src={item.images[0]} alt="" loading="lazy"/>}
+                <span><b>{item.title}</b><small>{person(item.author_id,item.author_name).name}{item.status==="reserved"?", réservé":""}</small></span>
+                <strong>{item.price==null?"À discuter":ariary(Number(item.price))}</strong>
+              </Link></li>)}
+            </ul>:<p className="dash-none">Aucune annonce. <Link href="/market?new=1">Déposer une annonce</Link></p>}
+          </section>
+
+          <nav aria-labelledby="dash-links">
+            <header className="dash-head"><h2 id="dash-links">Raccourcis</h2></header>
+            <ul className="dash-links">
+              {shortcuts.map(([href,label,meta])=><li key={href}><Link href={href}>{label}</Link>{meta&&<small>{meta}</small>}</li>)}
+            </ul>
+          </nav>
+        </aside>
       </div>
 
-      <section className="hm-section" aria-labelledby="hm-news-title">
-        <header className="hm-section-head"><h2 id="hm-news-title"><span className="icon-tile" style={{"--tile":routeColor("/news")} as React.CSSProperties}><UiIcon name="document"/></span>Actualités</h2><Link href="/news">Tout voir<UiIcon name="chevron"/></Link></header>
-        {(articles.data||[]).length>0?<div className="hm-news">
-          {(articles.data||[]).map((item,index)=><Link className="hm-news-card" href={"/news/"+item.slug} key={item.id}>
-            <span className="hm-news-cover" style={{"--hue":["var(--accent)","var(--violet)","var(--teal)"][index%3]} as React.CSSProperties}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {(item as {cover_url?:string|null}).cover_url?<img src={(item as {cover_url?:string|null}).cover_url!} alt="" loading="lazy"/>:<img className="cover-logo" src="/aedbvt-logo.webp" alt="" loading="lazy"/>}
-              <span className="hm-news-cat">{item.category||"Actualité"}</span>
-            </span>
-            <span className="hm-news-body"><b>{item.title}</b>{item.excerpt&&<small>{item.excerpt}</small>}{item.published_at&&<time dateTime={item.published_at}>{shortDate(item.published_at)}</time>}</span>
-          </Link>)}
-        </div>:<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":routeColor("/news")} as React.CSSProperties}><UiIcon name="document"/></span><div><b>Aucune actualité publiée</b><small>Les articles de l’association s’afficheront ici.</small></div></div>}
-      </section>
-
-      {staff&&<section className="hm-section" aria-labelledby="hm-ops-title">
-        <header className="hm-section-head"><h2 id="hm-ops-title"><span className="icon-tile" style={{"--tile":routeColor("/operations")} as React.CSSProperties}><UiIcon name="shield"/></span>Actions du Bureau</h2><Link href="/operations">Pilotage<UiIcon name="chevron"/></Link></header>
-        <div className="hm-tasks">
-          {activeTasks.slice(0,5).map((task:any)=><Link className={"hm-task priority-"+task.priority} href={"/operations/tasks/"+task.id} key={task.id}>
-            <span className={"badge priority-"+task.priority}>{({urgent:"Urgent",critical:"Critique",high:"Haute",normal:"Normale",low:"Basse"} as Record<string,string>)[task.priority]||task.priority}</span>
-            <b>{task.title}</b>
-            <small><UiIcon name="clock"/>{task.due_on?"Échéance "+new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"Indian/Antananarivo"}):"Sans échéance"}</small>
-            <span className="hm-task-progress"><span className="progress-mini"><i style={{width:Math.min(100,Number(task.progress)||0)+"%"}}/></span>{task.progress}%</span>
-          </Link>)}
-          {!activeTasks.length&&<div className="hm-empty"><span className="icon-tile solid lg" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span><div><b>Aucune action en cours</b><small>Le Bureau est à jour.</small></div></div>}
-        </div>
+      {staff&&<section className="dash-tools" aria-labelledby="dash-tools">
+        <header className="dash-head"><h2 id="dash-tools">{ROLE_MISSIONS[normalizeRole(role)].title}</h2></header>
+        <p>{ROLE_MISSIONS[normalizeRole(role)].mission}</p>
+        <ul>{toolsForRole(role).slice(0,8).map(tool=><li key={tool.href}><Link href={tool.href}><b>{tool.label}</b><small>{tool.desc}</small></Link></li>)}</ul>
       </section>}
     </section>
   );

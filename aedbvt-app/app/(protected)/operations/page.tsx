@@ -7,7 +7,6 @@ import { UiIcon } from "@/components/ui-icon";
 import { FilterList } from "@/components/manage/filter-list";
 import { closeMandate, createCommission, createMandate, createTask, markAllNotificationsRead, markNotificationRead } from "./actions";
 import "@/app/manage.css";
-import { PageIcon } from "@/components/manage/page-icon";
 import { Avatar } from "@/components/avatar";
 import { getPeople } from "@/lib/people";
 
@@ -227,16 +226,15 @@ export default async function OperationsPage(){
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/operations"/><h1>Pilotage</h1><p>{activeTasks.length} {Number(activeTasks.length)>1?"actions ouvertes":"action ouverte"}, {activeCommissions.length} {Number(activeCommissions.length)>1?"commissions actives":"commission active"}, {activeMandates.length} {Number(activeMandates.length)>1?"mandats en cours":"mandat en cours"}.</p></div>
+      <div><h1>Pilotage</h1><p>{activeTasks.length} {Number(activeTasks.length)>1?"actions ouvertes":"action ouverte"}, {activeCommissions.length} {Number(activeCommissions.length)>1?"commissions actives":"commission active"}, {activeMandates.length} {Number(activeMandates.length)>1?"mandats en cours":"mandat en cours"}.</p></div>
       <div className="header-actions">{commissionSheet()}{mandateSheet()}{taskSheet()}</div>
     </header>
-
     <div className="mg-stats stat-grid manage-stats">
-      <article><a className="stat-link" href="#liste"><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="list"/></span><small>Actions ouvertes</small><strong>{activeTasks.length}</strong><span>{completed.length} {Number(completed.length)>1?"terminées":"terminée"}</span></a></article>
-      <article className={overdue.length?"attention-stat":""}><a className="stat-link" href="#liste"><span className="icon-tile" style={{"--tile":"var(--coral)"} as React.CSSProperties}><UiIcon name="clock"/></span><small>En retard</small><strong>{overdue.length}</strong><span>échéance dépassée</span></a></article>
-      <article className={blocked.length?"attention-stat":""}><a className="stat-link" href="#tableau"><span className="icon-tile" style={{"--tile":"var(--orange)"} as React.CSSProperties}><UiIcon name="lock"/></span><small>Bloquées</small><strong>{blocked.length}</strong><span>à débloquer</span></a></article>
-      <article><a className="stat-link" href="#liste"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="user"/></span><small>Non attribuées</small><strong>{unassigned.length}</strong><span>à affecter</span></a></article>
-      <article><a className="stat-link" href="#notifications"><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="bell"/></span><small>Notifications</small><strong>{unread.length}</strong><span>{Number(unread.length)>1?"non lues":"non lue"}</span></a></article>
+      <article><a className="stat-link" href="#liste"><small>Actions ouvertes</small><strong>{activeTasks.length}</strong><span>{completed.length} {Number(completed.length)>1?"terminées":"terminée"}</span></a></article>
+      <article className={overdue.length?"attention-stat":""}><a className="stat-link" href="#liste"><small>En retard</small><strong>{overdue.length}</strong><span>échéance dépassée</span></a></article>
+      <article className={blocked.length?"attention-stat":""}><a className="stat-link" href="#tableau"><small>Bloquées</small><strong>{blocked.length}</strong><span>à débloquer</span></a></article>
+      <article><a className="stat-link" href="#liste"><small>Non attribuées</small><strong>{unassigned.length}</strong><span>à affecter</span></a></article>
+      <article><a className="stat-link" href="#notifications"><small>Notifications</small><strong>{unread.length}</strong><span>{Number(unread.length)>1?"non lues":"non lue"}</span></a></article>
     </div>
 
     <Tabs tabs={[

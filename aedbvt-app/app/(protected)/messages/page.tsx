@@ -45,7 +45,6 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
         </Link>;
       })}
       {!conversations.length && !unavailable && <div className="soc-empty">
-        <span className="icon-tile lg solid" style={{ "--tile": "var(--ok)" } as React.CSSProperties}><UiIcon name="mail"/></span>
         <h3>Aucune conversation</h3>
         <p>Ouvrez le profil d’un membre depuis l’annuaire et touchez « Envoyer un message ». Seuls vous et ce membre pourrez lire la conversation.</p>
         <Link className="button secondary" href="/people"><UiIcon name="users"/>Ouvrir l’annuaire</Link>

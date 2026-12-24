@@ -41,7 +41,6 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
   ]);
   const displayName = member?.full_name || profile?.full_name || "Membre";
   const hero = (stats: { label: string; value: number; href: string }[]) => <article className="soc-me-hero panel no-print" id="profil">
-    <div className="soc-me-cover" aria-hidden="true"/>
     <div className="soc-me-main">
       <div className="soc-me-avatar"><AvatarEditor name={displayName} url={social?.avatar_url || null} size={112}/></div>
       <div className="soc-me-id">

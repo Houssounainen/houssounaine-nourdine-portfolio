@@ -89,7 +89,6 @@ export function MemberDirectory({
       <label><span className="sr-only">Filtrer par statut</span><select value={status} onChange={(event)=>setStatus(event.target.value)}><option value="all">Tous les statuts</option>{statuses.map((value)=><option value={value} key={value}>{MEMBER_STATUS_LABELS[value]||value}</option>)}</select></label>
       <span className="directory-count">{filtered.length} / {members.length}</span>
     </div>
-
     <div className="table-wrap">
       <table><thead><tr><th>Membre</th><th>N°</th><th>Village</th><th>Études</th><th>Contact</th><th>Compte</th><th>Statut</th><th>Accès</th><th><span className="sr-only">Actions</span></th></tr></thead>
       <tbody>{filtered.map((member)=>{
@@ -119,7 +118,7 @@ export function MemberDirectory({
           </td>
         </tr>;
       })}</tbody></table>
-      {!filtered.length&&<div className="directory-empty mg-empty"><span className="icon-tile lg" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="users"/></span><p>Aucun membre ne correspond à ces critères.</p></div>}
+      {!filtered.length&&<div className="directory-empty mg-empty"><p>Aucun membre ne correspond à ces critères.</p></div>}
     </div>
   </article>;
 }

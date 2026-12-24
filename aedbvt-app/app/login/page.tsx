@@ -9,7 +9,7 @@ export const metadata = { title: "Connexion" };
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; password?: string; verified?: string; next?: string }> }) {
   const query = await searchParams;
   return (
-    <AuthShell eyebrow="Bon retour" title="Connexion" intro={<p>Espace membre de l’AEDBVT.</p>}
+    <AuthShell title="Connexion" intro={<p>Accès réservé aux membres de l’association.</p>}
       foot={<p className="auth-x-foot">Pas encore membre ? <Link href="/join">Demander l’adhésion</Link>. L’accès est ouvert après validation par le Bureau, avec le mot de passe choisi lors de la demande.</p>}>
       {query.password==="updated"&&<div className="success-box">Mot de passe enregistré. Vous pouvez vous connecter.</div>}
       {query.verified==="1"&&<div className="success-box">Adresse email confirmée. L’accès sera ouvert après l’approbation de votre demande.</div>}

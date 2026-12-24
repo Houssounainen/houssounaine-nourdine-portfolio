@@ -7,7 +7,6 @@ import { UiIcon } from "@/components/ui-icon";
 import { FilterList } from "@/components/manage/filter-list";
 import { createInvoice, createQuote } from "./actions";
 import "@/app/manage.css";
-import { PageIcon } from "@/components/manage/page-icon";
 
 const fmt = (value: number) => value.toLocaleString("fr-FR") + " Ar";
 const quoteStatus: Record<string,string> = { draft: "Brouillon", issued: "Envoyé", accepted: "Accepté", converted: "Facturé", cancelled: "Annulé" };
@@ -140,15 +139,14 @@ export default async function DocumentsPage() {
   return (
     <section className="page manage-page">
       <header className="page-header">
-        <div><PageIcon href="/documents"/><h1>Documents</h1><p>{quotes?.length||0} devis, {invoices?.length||0} {Number(invoices?.length||0)>1?"factures dont":"facture dont"} {openInvoices.length} {Number(openInvoices.length)>1?"non soldées":"non soldée"}. Les documents émis ne sont jamais supprimés.</p></div>
+        <div><h1>Documents</h1><p>{quotes?.length||0} devis, {invoices?.length||0} {Number(invoices?.length||0)>1?"factures dont":"facture dont"} {openInvoices.length} {Number(openInvoices.length)>1?"non soldées":"non soldée"}. Les documents émis ne sont jamais supprimés.</p></div>
         <div className="header-actions">{finance&&invoiceSheet()}{quoteSheet()}</div>
       </header>
-
       <div className="mg-stats stat-grid manage-stats">
-        <article><a className="stat-link" href="#devis"><span className="icon-tile" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="document"/></span><small>Devis</small><strong>{quotes?.length||0}</strong><span>valeur {fmt(quoteTotal)}</span></a></article>
-        <article><a className="stat-link" href="#factures"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="receipt"/></span><small>Factures</small><strong>{invoices?.length||0}</strong><span>toutes périodes</span></a></article>
-        <article className={openInvoiceTotal?"attention-stat":""}><a className="stat-link" href="#factures"><span className="icon-tile" style={{"--tile":"var(--orange)"} as React.CSSProperties}><UiIcon name="wallet"/></span><small>À encaisser</small><strong>{fmt(openInvoiceTotal)}</strong><span>factures non soldées</span></a></article>
-        <article><a className="stat-link" href="#recus"><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span><small>Reçus récents</small><strong>{(memberPayments?.length||0)+(invoicePayments?.length||0)}</strong><span>membres et factures</span></a></article>
+        <article><a className="stat-link" href="#devis"><small>Devis</small><strong>{quotes?.length||0}</strong><span>valeur {fmt(quoteTotal)}</span></a></article>
+        <article><a className="stat-link" href="#factures"><small>Factures</small><strong>{invoices?.length||0}</strong><span>toutes périodes</span></a></article>
+        <article className={openInvoiceTotal?"attention-stat":""}><a className="stat-link" href="#factures"><small>À encaisser</small><strong>{fmt(openInvoiceTotal)}</strong><span>factures non soldées</span></a></article>
+        <article><a className="stat-link" href="#recus"><small>Reçus récents</small><strong>{(memberPayments?.length||0)+(invoicePayments?.length||0)}</strong><span>membres et factures</span></a></article>
       </div>
 
       {!finance&&<p className="notice">Le secrétariat prépare les devis ; la conversion en facture et la facturation restent réservées aux rôles financiers.</p>}
