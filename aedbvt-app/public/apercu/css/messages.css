@@ -1,0 +1,3 @@
+/* Bouton WhatsApp de la fiche membre. */
+.whatsapp-button { --wa: #128c4a; color: var(--wa) !important; border-color: color-mix(in srgb, var(--wa) 35%, transparent) !important; }
+.whatsapp-button:hover { background: color-mix(in srgb, var(--wa) 10%, transparent) !important; }
