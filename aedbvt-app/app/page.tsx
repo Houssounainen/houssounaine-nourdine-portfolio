@@ -66,7 +66,7 @@ export default async function Home() {
     <div className="site">
       {results.some(result => result.error) && <p className="notice" role="status">Une partie des informations n’a pas pu être chargée. Actualisez la page.</p>}
 
-      <div className="pub-front">
+      <div className={"pub-front" + (upcoming.length ? "" : " is-solo")}>
         <section aria-labelledby="news-title">
           <header className="pub-head"><h2 id="news-title">Actualités</h2><Link href="/news">Toutes les actualités</Link></header>
           {lead ? <>

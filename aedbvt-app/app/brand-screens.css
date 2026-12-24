@@ -20,7 +20,7 @@
 .soc-people-hero-stack :is(small, b) { color: var(--text-2); }
 
 /* ———— Le fil : une colonne continue, le texte aligné sous le nom ———— */
-.soc-layout { grid-template-columns: minmax(0, 660px) minmax(260px, 320px); gap: 32px; justify-content: center; }
+.soc-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; }
 .soc-feed { gap: 0; }
 .soc-feed > .panel { border: 0; border-radius: 0; background: none; box-shadow: none; }
 .soc-feed > :is(.soc-composer, .soc-post) { border-bottom: 1px solid var(--line); }
@@ -34,9 +34,7 @@
 .soc-story.is-me i { width: 26px; height: 26px; background: var(--brand-gold); color: #2a1c00; }
 .soc-composer { padding: 6px 0 14px; }
 .soc-composer-row { gap: 14px; }
-.soc-composer-row textarea { min-height: 48px; padding: 11px 4px; border: 0; border-radius: 12px; background: none; font-size: 19px; }
-.soc-composer-row textarea:hover { background: none; }
-.soc-composer-row textarea:focus { padding-inline: 14px; background: var(--bg-subtle); box-shadow: none; }
+.soc-feed .soc-composer-row textarea { min-height: 48px; padding: 9px 4px; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 20px; }
 .soc-composer-quick { justify-content: flex-start; gap: 4px; margin: 4px 0 0 52px; padding: 0; border: 0; }
 .soc-composer-quick button { flex: 0 0 auto; padding: 0 14px; border-radius: var(--pill); color: var(--accent); }
 .soc-composer-quick button:hover { background: var(--accent-soft); }
@@ -64,7 +62,7 @@
 .soc-comments { padding: 4px 0 14px 58px; background: none; }
 .soc-comment-bubble { padding: 9px 15px 10px; border-radius: 6px 20px 20px 20px; background: var(--bg-muted); box-shadow: none; font-size: 15px; }
 .soc-comment-bubble a { font-size: 14px; }
-.soc-comment-form input { height: 42px; padding: 0 18px; border: 0; border-radius: var(--pill); background: var(--bg-subtle); font-size: 15px; }
+.soc-feed .soc-comment-form input { min-height: 42px; height: 42px; padding: 0 18px; border: 0; border-radius: var(--pill); background: var(--bg-subtle); font-size: 15px; }
 .soc-comment-form button { width: 40px; height: 40px; background: none; color: var(--accent); }
 .soc-comment-form button:hover { background: var(--accent-soft); }
 .soc-comment-form button svg { width: 20px; height: 20px; }
@@ -97,6 +95,8 @@
 .shop-search-go { height: 42px; padding: 0 20px; border-radius: var(--pill); background: var(--accent-soft); color: var(--on-soft); font-weight: 600; }
 .shop-search-go:hover { background: color-mix(in srgb, var(--accent-soft) 88%, var(--accent)); }
 .shop-cat, .soc-cat-chip, .shop-chip { height: 36px; padding: 0 14px; gap: 0; border-radius: 10px; background: var(--bg-muted); box-shadow: none; color: var(--text); font-size: 14.5px; font-weight: 500; }
+.shop-chip { gap: 7px; }
+.shop-hero { align-items: flex-start; }
 .soc-cat-chip:hover, .shop-cat:hover { background: color-mix(in srgb, var(--bg-muted) 90%, var(--text)); }
 .shop-cat > :is(i, span:has(svg)), .soc-cat-chip svg { display: none; }
 .shop-cat.active, .soc-cat-chip.is-active, .shop-chip.active { background: var(--text); color: var(--bg); }

@@ -274,10 +274,6 @@ main:has(> .public-nav) { background: var(--bg); }
 .manage-card { border-radius: var(--radius) !important; transition: transform .15s, box-shadow .15s; }
 a.manage-card:hover { box-shadow: var(--shadow-md); background: var(--card) !important; }
 .account-strip article { position: relative; overflow: hidden; border-radius: var(--radius) !important; }
-.account-strip article::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
-.account-strip article:nth-child(4n+2)::before { background: var(--teal); }
-.account-strip article:nth-child(4n+3)::before { background: var(--gold); }
-.account-strip article:nth-child(4n+4)::before { background: var(--pink); }
 .budget-head { border-radius: var(--radius) !important; }
 .manage-page .task-column { border-radius: var(--radius); background: var(--bg-muted); }
 .manage-page .task-card { border: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-xs); }
