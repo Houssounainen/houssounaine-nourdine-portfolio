@@ -38,6 +38,7 @@ jobs:
       - run: node scripts/check-android.mjs
       - run: node scripts/check-access.mjs
       - run: node scripts/check-dues.mjs
+      - run: node scripts/check-security.mjs
       - run: node scripts/check-reporting.mjs
       - run: node scripts/check-audit-imports.mjs
       - run: node scripts/check-cases.mjs

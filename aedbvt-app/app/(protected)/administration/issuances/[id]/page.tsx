@@ -4,8 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { issueDocument, reviewIssuance, submitIssuance, updateIssuanceDraft, uploadAdministrativeAttachment } from "../../actions";
 
-export default async function IssuanceDetailPage({params}:{params:Promise<{id:string}>}){
+export default async function IssuanceDetailPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string}>}){
   const {id}=await params;
+  const {error:actionError}=await searchParams;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -31,6 +32,7 @@ export default async function IssuanceDetailPage({params}:{params:Promise<{id:st
   return <section className="page">
     <header className="page-header"><div><Link className="back-link" href="/administration">← Centre administratif</Link><span className="eyebrow">{item.document_type} · {item.number}</span><h1>{item.subject}</h1></div><div className="header-actions"><a className="button secondary" href={"/api/administration/issuances/"+item.id}>PDF</a><span className={"status-pill status-"+item.status}>{item.status}</span></div></header>
 
+    {actionError&&<div className="error-box" role="alert">{actionError.slice(0,300)}</div>}
     <div className="document-detail-grid">
       <div className="task-detail-main">
         <article className="panel administrative-document-paper">

@@ -87,6 +87,17 @@ export async function provisionMemberAccount(
 
   if(member.profile_id){
     if(byLink){
+      // Un lien de changement de mot de passe ouvre le compte à qui le reçoit : on ne le crée que pour
+      // un compte de simple membre, jamais utilisé, dont l’adresse est bien celle de la fiche.
+      const {data:linkedProfile}=await admin.from("profiles").select("role").eq("id",member.profile_id).maybeSingle();
+      const {data:linkedUser}=await admin.auth.admin.getUserById(member.profile_id);
+      const owner=linkedUser?.user;
+      if(member.account_activated_at||owner?.last_sign_in_at||(linkedProfile&&linkedProfile.role!=="membre")){
+        return {ok:false,state:"linked",userId:member.profile_id};
+      }
+      if(!owner||owner.email?.toLowerCase()!==email){
+        return {ok:false,state:"error",userId:member.profile_id,error:"L’adresse de la fiche ne correspond plus au compte lié. Renvoie plutôt une invitation par email."};
+      }
       const generated=await generateAccessLink(email,"recovery");
       if(!generated.ok) return {ok:false,state:"error",userId:member.profile_id,error:generated.error};
       await admin.from("members").update({invitation_sent_at:new Date().toISOString()}).eq("id",input.memberId);
@@ -132,9 +143,22 @@ export async function provisionMemberAccount(
 
   const {data:profile}=await admin
     .from("profiles")
-    .select("id,role")
+    .select("id,role,active")
     .eq("id",authUser.id)
     .maybeSingle();
+
+  if(!invited){
+    // Compte déjà existant pour cette adresse : on ne le rattache que s’il s’agit d’un simple membre
+    // qui n’est lié à aucune autre fiche. Sinon, n’importe quel membre du staff pourrait reprendre
+    // le compte d’un autre (celui de l’administrateur, par exemple) en saisissant son adresse.
+    if(profile&&profile.role!=="membre"){
+      return {ok:false,state:"error",error:"Cette adresse appartient à un compte du Bureau : elle ne peut pas être liée à une fiche."};
+    }
+    const {data:otherMember}=await admin.from("members").select("id").eq("profile_id",authUser.id).neq("id",input.memberId).maybeSingle();
+    if(otherMember){
+      return {ok:false,state:"error",error:"Cette adresse est déjà liée à une autre fiche de membre."};
+    }
+  }
 
   if(applicantPasswordAccount){
     const {error:activateError}=await admin.auth.admin.updateUserById(authUser.id,{
@@ -147,10 +171,11 @@ export async function provisionMemberAccount(
   }
 
   if(profile){
-    await admin.from("profiles").update({
-      full_name:input.fullName,
-      active:true,
-    }).eq("id",authUser.id);
+    // Un compte suspendu par l’administrateur le reste : seul un compte de candidat tout juste
+    // approuvé est activé ici.
+    if(applicantPasswordAccount||invited){
+      await admin.from("profiles").update({full_name:input.fullName,active:true}).eq("id",authUser.id);
+    }
   }else{
     await admin.from("profiles").insert({
       id:authUser.id,
@@ -173,6 +198,7 @@ export async function provisionMemberAccount(
 
   if(byLink){
     if(!link){
+      if(authUser.last_sign_in_at) return {ok:false,state:"linked",userId:authUser.id};
       const generated=await generateAccessLink(email,"recovery");
       if(!generated.ok) return {ok:false,state:"error",userId:authUser.id,error:generated.error};
       link=generated.link;

@@ -1,3 +1,4 @@
+import { PendingFieldset } from "@/components/pending-fieldset";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +8,17 @@ import {
   setElectionStatus, withdrawCandidacy
 } from "../../actions";
 
-export default async function ElectionDetailPage({params}:{params:Promise<{id:string}>}){
+const VOTE_MESSAGES:Record<string,string>={
+  ok:"Votre vote est enregistré.",
+  deja:"Vous avez déjà voté : votre premier choix est celui qui compte.",
+  ferme:"Le vote n’est pas ouvert en ce moment.",
+  droit:"Seuls les membres actifs peuvent voter.",
+  invalide:"Le vote n’a pas pu être lu. Réessayez.",
+  erreur:"Le vote n’a pas pu être enregistré. Vérifiez votre connexion puis réessayez.",
+};
+
+export default async function ElectionDetailPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{vote?:string}>}){
+  const {vote:voteResult}=await searchParams;
   const {id}=await params;
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
@@ -47,6 +58,7 @@ export default async function ElectionDetailPage({params}:{params:Promise<{id:st
 
   return <section className="page">
     <header className="page-header"><div><Link className="back-link" href="/governance">← Gouvernance</Link><h1>{election.title}</h1></div><span className={"status-pill status-"+election.status}>{election.status}</span></header>
+    {voteResult&&VOTE_MESSAGES[voteResult]&&<p className={voteResult==="ok"?"notice":"error-box"} role="status">{VOTE_MESSAGES[voteResult]}</p>}
 
     <div className="election-summary panel">
       <div><small>Ouverture</small><strong>{new Date(election.starts_at).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short",timeZone:"Indian/Antananarivo"})}</strong></div>
@@ -93,7 +105,7 @@ export default async function ElectionDetailPage({params}:{params:Promise<{id:st
                 <div className="candidate-avatar">{candidate.full_name.split(" ").map((x:string)=>x[0]).slice(0,2).join("").toUpperCase()}</div>
                 <div className="candidate-copy"><div><b>{candidate.full_name}</b><small>{candidate.member_number||"Membre"} · {candidate.village||"—"}</small></div>{candidate.statement&&<p>{candidate.statement}</p>}<span className={"badge status-"+candidate.candidate_status}>{candidate.candidate_status}</span></div>
 
-                {election.status==="open"&&withinWindow&&candidate.candidate_status==="approved"&&!votedPositions.has(position.id)&&<form action={castElectionVote}><input type="hidden" name="election_id" value={election.id}/><input type="hidden" name="position_id" value={position.id}/><input type="hidden" name="candidate_id" value={candidate.candidate_id}/><button className="button primary">Voter pour cette candidature</button></form>}
+                {election.status==="open"&&withinWindow&&candidate.candidate_status==="approved"&&!votedPositions.has(position.id)&&<form action={castElectionVote}><input type="hidden" name="election_id" value={election.id}/><input type="hidden" name="position_id" value={position.id}/><input type="hidden" name="candidate_id" value={candidate.candidate_id}/><PendingFieldset><button className="button primary" type="submit">Voter pour cette candidature</button></PendingFieldset></form>}
 
                 {election.status==="closed"&&candidate.candidate_status==="approved"&&<div className="candidate-result"><strong>{votes}</strong><span>voix</span>{winner&&<b>Résultat le plus élevé</b>}</div>}
 

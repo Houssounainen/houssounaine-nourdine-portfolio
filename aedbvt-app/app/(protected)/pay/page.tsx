@@ -50,6 +50,9 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const payments = (paymentsResult.data || []) as MobilePayment[];
   const selected = payments.find(payment => payment.id === params.id) || payments.find(payment => ["initiated", "pending_provider"].includes(payment.status));
   const totalDue = cycles.reduce((sum, cycle) => sum + cycle.balance, 0);
+  // Paiements déclarés mais pas encore validés : ils ne sont pas déduits du reste à régler tant que la
+  // trésorerie ne les a pas vérifiés, d’où l’avertissement pour éviter de payer deux fois.
+  const pendingAmount = payments.filter(payment => ["submitted", "pending_provider"].includes(payment.status)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
   const inProgress = Boolean(selected && ["initiated", "rejected", "pending_provider"].includes(selected.status));
   const step = selected?.status === "confirmed" && params.id === selected.id ? 4 : selected?.status === "submitted" && params.id === selected.id ? 3 : inProgress ? 2 : 1;
   const steps = ["Montant", "Paiement", "Vérification", "Reçu"];
@@ -101,6 +104,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
             <strong className="pay-summary-amount">{cycles.length ? ariary(totalDue) : "Vous êtes à jour"}</strong>
             <div className="pay-summary-foot">{cycles.length ? cycles.map(cycle => <span key={cycle.id}>{cycle.label} · {ariary(cycle.balance)}</span>) : <span>Aucune cotisation en attente. Merci !</span>}</div>
           </div>
+          {cycles.length > 0 && pendingAmount > 0 && <p className="notice" role="status">{ariary(pendingAmount)} déjà déclarés sont en cours de vérification par la trésorerie. Attendez leur validation avant de payer à nouveau.</p>}
           {cycles.length ? <PayForm cycles={cycles} numbers={numbers} defaultPhone={member.phone || ""} apiOperators={apiOperators}/> : null}
         </article>}
       </div>

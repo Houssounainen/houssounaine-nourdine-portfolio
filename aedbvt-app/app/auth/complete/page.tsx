@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { safeInternalPath } from "@/lib/safe-path";
 
 function safeNext(value:string|null){
-  if(!value||!value.startsWith("/")||value.startsWith("//")) return "/update-password";
-  return value;
+  return safeInternalPath(value,"/update-password");
 }
 
 export default function AuthCompletePage(){
