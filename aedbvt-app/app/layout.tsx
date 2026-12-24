@@ -4,7 +4,7 @@ import { FormGuard } from "@/components/form-guard";
 import { LITE_BOOT_SCRIPT } from "@/lib/data-saver";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { GeistMono } from "geist/font/mono";
-import { Libre_Franklin, Source_Serif_4 } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 import "./ui.css";
 import "./app.css";
@@ -14,9 +14,8 @@ import "./s-life.css";
 import "./brand.css";
 import "./s-accueil.css";
 
-// Libre Franklin pour l’interface, Source Serif 4 (la famille du cachet) pour les titres du site public.
-const sans = Libre_Franklin({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
-const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600"], display: "swap", variable: "--font-serif", adjustFontFallback: true });
+// Une seule famille, du bouton au grand titre : Figtree.
+const sans = Figtree({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 
 export const metadata: Metadata = {
   metadataBase:new URL(process.env.NEXT_PUBLIC_APP_URL||"https://aedbvt-houssounourdine-2288.vercel.app"),
@@ -45,12 +44,12 @@ export const viewport:Viewport={
   width:"device-width",
   initialScale:1,
   viewportFit:"cover",
-  themeColor:"#0a2559",
+  themeColor:"#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${sans.variable} ${GeistMono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${sans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + LITE_BOOT_SCRIPT }}/></head>
       <body>
         <a className="skip-link" href="#contenu">Aller au contenu</a>
