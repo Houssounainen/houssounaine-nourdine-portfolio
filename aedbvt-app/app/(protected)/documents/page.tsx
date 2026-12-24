@@ -8,6 +8,7 @@ import { FilterList } from "@/components/manage/filter-list";
 import { createInvoice, createQuote } from "./actions";
 import "@/app/manage.css";
 import { PageIcon } from "@/components/manage/page-icon";
+import { todayIso } from "@/lib/format";
 
 const fmt = (value: number) => value.toLocaleString("fr-FR") + " Ar";
 const quoteStatus: Record<string,string> = { draft: "Brouillon", issued: "Envoyé", accepted: "Accepté", converted: "Facturé", cancelled: "Annulé" };
@@ -36,7 +37,7 @@ export default async function DocumentsPage() {
   const openInvoiceTotal=(invoices||[]).filter((i)=>i.status!=="paid"&&i.status!=="cancelled").reduce((sum,i)=>sum+Math.max(0,Number(i.total||0)-(invoicePaidMap.get(i.id)||0)),0);
   const quoteTotal=(quotes||[]).filter((q)=>q.status!=="cancelled").reduce((sum,q)=>sum+Number(q.total||0),0);
   const openInvoices=(invoices||[]).filter((i)=>i.status!=="paid"&&i.status!=="cancelled");
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayIso();
   const invoiceDerived=(i:{id:string;status:string})=>{const paid=invoicePaidMap.get(i.id)||0;return i.status==="paid"?"paid":i.status!=="cancelled"&&paid>0?"partial":i.status;};
 
   const recipientFields=<>

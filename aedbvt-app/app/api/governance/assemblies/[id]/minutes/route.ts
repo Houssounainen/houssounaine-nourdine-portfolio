@@ -24,7 +24,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
     "Association des Etudiants de Darsalama et Bandrani-Vouani a Tulear (AEDBVT)",
     "",
     "Type : "+(a.assembly_type==="extraordinary"?"Assemblée générale extraordinaire":"Assemblée générale ordinaire"),
-    "Date : "+new Date(a.starts_at).toLocaleString("fr-FR"),
+    "Date : "+new Date(a.starts_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     "Lieu / mode : "+(a.location||a.mode),
     "Quorum configure : "+Number(a.quorum_percent)+"%",
     "Membres actifs eligibles : "+(q?.eligible||0),

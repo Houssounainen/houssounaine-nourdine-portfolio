@@ -11,6 +11,7 @@ import "@/app/manage.css";
 import { PageIcon } from "@/components/manage/page-icon";
 import { ConfirmButton } from "@/components/confirm-button";
 import { cancelPayment, deleteBudgetLine, deleteExpense, deletePayment, reopenBudget, updateExpense, updatePayment } from "./edit-actions";
+import { dayOfMonth } from "@/lib/format";
 
 const fmt = (value: number) => value.toLocaleString("fr-FR") + " Ar";
 const budgetStatus: Record<string,string> = { draft: "Brouillon", approved: "Approuvé", closed: "Clôturé" };
@@ -18,7 +19,7 @@ const budgetStatus: Record<string,string> = { draft: "Brouillon", approved: "App
 function DateChip({ value }: { value?: string | null }) {
   if (!value) return <span className="date-chip" aria-hidden="true"><b>—</b></span>;
   const date = new Date(value.length <= 10 ? value + "T12:00:00" : value);
-  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
+  return <span className="date-chip"><b>{dayOfMonth(date)}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
 }
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {

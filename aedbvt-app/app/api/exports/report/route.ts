@@ -3,6 +3,7 @@ import { getAccessContext } from "@/lib/server-access";
 import { can } from "@/lib/access";
 import { simplePdf } from "@/lib/pdf";
 import { attachmentHeaders } from "@/lib/tabular-export";
+import { todayIso } from "@/lib/format";
 
 export const dynamic="force-dynamic";
 
@@ -25,11 +26,11 @@ export async function GET(){
 
   const allTasks=tasks||[];
   const open=allTasks.filter((t)=>!["done","cancelled"].includes(t.status)).length;
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayIso();
   const overdue=allTasks.filter((t)=>!["done","cancelled"].includes(t.status)&&t.due_on&&t.due_on<today).length;
 
   const rows=[
-    "Date du rapport : "+new Date().toLocaleString("fr-FR"),
+    "Date du rapport : "+new Date().toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     "",
     "MEMBRES",
     "Membres actifs : "+active.length,
@@ -66,7 +67,7 @@ export async function GET(){
   }
 
   const pdf=simplePdf("Rapport synthétique AEDBVT",rows);
-  const stamp=new Date().toISOString().slice(0,10);
+  const stamp=todayIso();
   return new NextResponse(pdf as BodyInit,{
     headers:attachmentHeaders("aedbvt-rapport-"+stamp+".pdf","application/pdf"),
   });

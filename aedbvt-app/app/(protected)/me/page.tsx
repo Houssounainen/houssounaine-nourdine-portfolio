@@ -15,6 +15,7 @@ import { normalizeRole, ROLE_LABELS } from "@/lib/access";
 import { createMyRequest, updateMyBio, updateMyBirthday, updateMyProfile } from "./actions";
 import { DataSaverToggle } from "@/components/data-saver";
 import { ThemePicker } from "@/components/theme-picker";
+import { todayIso } from "@/lib/format";
 
 const requestLabels: Record<string,string> = {
   attestation:"Attestation", information:"Information", correction:"Correction", aide:"Demande d’aide", document:"Document", autre:"Autre"
@@ -142,7 +143,7 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
 
         <form action={updateMyBirthday} className="panel form-stack" id="anniversaire">
           <div><span className="eyebrow">Anniversaire</span><h2>Ma date de naissance</h2></div>
-          <label>Date de naissance<input type="date" name="birth_date" defaultValue={member.birth_date||""} max={new Date().toISOString().slice(0,10)}/></label>
+          <label>Date de naissance<input type="date" name="birth_date" defaultValue={member.birth_date||""} max={todayIso()}/></label>
           <label className="checkbox-row"><input type="checkbox" name="birthday_visible" defaultChecked={member.birthday_visible!==false}/>Prévenir les membres le jour J (jour et mois seulement, jamais l’année)</label>
           <p className="form-hint">L’AEDBVT vous souhaitera votre anniversaire par notification.</p>
           <button className="button secondary">Enregistrer</button>

@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
 import { sendPushToProfiles } from "@/lib/push";
 import { syncProviderPayment } from "@/lib/mobile-payments-server";
+import { failBack, FEEDBACK } from "@/lib/action-feedback";
 
 export async function reviewMobilePayment(formData: FormData) {
   const { allowed, supabase } = await getAccessContext("finance_manage");
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const approve = formData.get("decision") === "approve";
   const { data, error } = await supabase.rpc("review_mobile_payment", { p_id: String(formData.get("id") || ""), p_approve: approve, p_reason: String(formData.get("reason") || "") });
   if (error || !data) redirect("/finance/mobile?erreur=" + encodeURIComponent((error?.message || "Validation impossible.").slice(0, 200)));
@@ -26,7 +27,7 @@ export async function reviewMobilePayment(formData: FormData) {
 
 export async function recheckProviderPayment(formData: FormData) {
   const { allowed } = await getAccessContext("finance_manage");
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   await syncProviderPayment(String(formData.get("id") || ""));
   revalidatePath("/finance/mobile");
 }

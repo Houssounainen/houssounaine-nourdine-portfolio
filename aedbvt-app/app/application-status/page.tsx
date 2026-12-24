@@ -61,9 +61,9 @@ export default async function ApplicationStatusPage({
       {result&&<article className="panel application-status-result">
         <div className="application-status-head"><span><small>{result.reference}</small><h2>{result.full_name}</h2></span><span className={"badge application-"+result.status}>{labels[result.status]||result.status}</span></div>
         <div className="application-timeline">
-          <div className="done"><i>1</i><span><b>Candidature reçue</b><small>{new Date(result.submitted_at).toLocaleString("fr-FR")}</small></span></div>
+          <div className="done"><i>1</i><span><b>Candidature reçue</b><small>{new Date(result.submitted_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small></span></div>
           <div className={["in_review","approved","rejected"].includes(result.status)?"done":""}><i>2</i><span><b>Examen par l’association</b><small>{result.status==="pending"?"En attente de prise en charge":"Dossier pris en charge"}</small></span></div>
-          <div className={["approved","rejected"].includes(result.status)?"done":""}><i>3</i><span><b>Décision</b><small>{result.reviewed_at?new Date(result.reviewed_at).toLocaleString("fr-FR"):"En attente"}</small></span></div>
+          <div className={["approved","rejected"].includes(result.status)?"done":""}><i>3</i><span><b>Décision</b><small>{result.reviewed_at?new Date(result.reviewed_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"}):"En attente"}</small></span></div>
         </div>
         {result.decision_note&&<div className="notice"><b>Message de l’association</b><br/>{result.decision_note}</div>}
         {result.status==="approved"&&<div className="application-approved"><b>Adhésion approuvée</b><p>Votre fiche membre a été créée{result.member_number?" sous le numéro "+result.member_number:""}. Connectez-vous à l’espace membre pour régler votre adhésion par MVola, Orange Money ou Airtel Money, rubrique Paiements.</p></div>}

@@ -79,7 +79,7 @@ export default async function ContentPage({
       {articles.map((article)=><details className="panel editorial-item" key={article.id}>
         <summary>
           <span className="hm-content-thumb" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}{article.cover_url?<img src={article.cover_url} alt="" loading="lazy"/>:<img className="cover-logo" src="/aedbvt-logo.webp" alt="" loading="lazy"/>}</span>
-          <span><small>{article.category||"Actualité"} · {new Date(article.updated_at||article.created_at).toLocaleString("fr-FR")}</small><b>{article.title}</b>{article.excerpt&&<em>{article.excerpt}</em>}</span>
+          <span><small>{article.category||"Actualité"} · {new Date(article.updated_at||article.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small><b>{article.title}</b>{article.excerpt&&<em>{article.excerpt}</em>}</span>
           <span><span className={"badge article-"+article.status}>{articleStatusLabel(article.status)}</span>{article.featured&&<span className="badge featured">À la une</span>}</span>
         </summary>
         <form action={updateEditorialArticle} className="editorial-edit-form">

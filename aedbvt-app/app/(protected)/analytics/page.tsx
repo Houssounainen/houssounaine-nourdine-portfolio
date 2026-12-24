@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { PageIcon } from "@/components/manage/page-icon";
 import { UiIcon } from "@/components/ui-icon";
+import { todayIso } from "@/lib/format";
 
 function groupCount<T>(rows:T[],selector:(row:T)=>string|null|undefined){
   const map=new Map<string,number>();
@@ -59,7 +60,7 @@ export default async function AnalyticsPage(){
   const done=allTasks.filter((t)=>t.status==="done").length;
   const open=allTasks.filter((t)=>!["done","cancelled"].includes(t.status)).length;
   const blocked=allTasks.filter((t)=>t.status==="blocked").length;
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayIso();
   const overdue=allTasks.filter((t)=>!["done","cancelled"].includes(t.status)&&t.due_on&&t.due_on<today).length;
 
   const participationCount=(eventRegs?.length||0)+(meetingRegs?.length||0);

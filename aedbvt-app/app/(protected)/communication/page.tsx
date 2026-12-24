@@ -55,7 +55,7 @@ export default async function CommunicationPage(){
         {(broadcasts||[]).map((item)=><div key={item.id}>
           <span className={"badge broadcast-"+item.priority}>{item.priority}</span>
           <div><b>{item.title}</b><p>{item.message}</p><small>{segmentLabels[item.segment_type]||item.segment_type}{item.segment_value?" · "+item.segment_value:""} · {item.recipient_count} {Number(item.recipient_count)>1?"destinataires":"destinataire"}</small></div>
-          <time>{new Date(item.sent_at).toLocaleString("fr-FR")}</time>
+          <time>{new Date(item.sent_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time>
         </div>)}
         {!broadcasts?.length&&<p>Aucune campagne interne envoyée.</p>}
       </div>

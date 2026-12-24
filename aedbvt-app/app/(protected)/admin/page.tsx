@@ -73,7 +73,7 @@ export default async function AdminPage() {
 
       <div className="section-heading-row"><h2 className="section-title">Journal d’audit</h2><Link className="button secondary" href="/admin/audit">Ouvrir le journal complet →</Link></div>
       <article className="panel audit-list">
-        {(logs||[]).map((log)=><div key={log.id}><time>{new Date(log.created_at).toLocaleString("fr-FR")}</time><b>{log.action}</b><span>{log.table_name}</span><small>{log.record_id || "—"}</small></div>)}
+        {(logs||[]).map((log)=><div key={log.id}><time>{new Date(log.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time><b>{log.action}</b><span>{log.table_name}</span><small>{log.record_id || "—"}</small></div>)}
         {!logs?.length && <div className="empty-state mg-empty-auto">Aucune opération auditée pour le moment.</div>}
       </article>
     </section>
