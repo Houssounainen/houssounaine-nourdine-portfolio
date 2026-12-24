@@ -36,4 +36,4 @@
 
 .whatsapp-button { --wa: #128c4a; color: var(--wa) !important; border-color: color-mix(in srgb, var(--wa) 35%, transparent) !important; }
 .whatsapp-button:hover { background: color-mix(in srgb, var(--wa) 10%, transparent) !important; }
-@media (max-width: 640px) { .dm-thread { height: calc(100dvh - 230px); } .dm-bubble { max-width: 86%; } }
+@media (max-width: 640px) { .dm-thread { height: calc(100dvh - 250px); } .dm-bubble { max-width: 86%; } }

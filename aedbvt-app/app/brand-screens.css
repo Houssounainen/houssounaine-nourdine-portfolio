@@ -24,17 +24,34 @@
 .soc-feed { gap: 0; }
 .soc-feed > .panel { border: 0; border-radius: 0; background: none; box-shadow: none; }
 .soc-feed > :is(.soc-composer, .soc-post) { border-bottom: 1px solid var(--line); }
-.soc-stories { gap: 10px; padding: 4px 0 20px; }
-.soc-story { width: 82px; }
-.soc-story small { max-width: 82px; color: var(--text); font-size: 13px; }
-.soc-story-ring { width: 78px; height: 78px; padding: 3px; }
-/* L’anneau reprend les couleurs du sceau, en segments nets. */
-.soc-story.is-active .soc-story-ring { background: conic-gradient(var(--brand-gold) 0 32%, var(--card) 0 34%, var(--accent) 0 65.5%, var(--card) 0 67.5%, var(--brand-red) 0 98%, var(--card) 0); }
-.soc-story:hover .soc-story-ring { transform: rotate(-4deg) scale(1.03); }
-.soc-story.is-me i { width: 26px; height: 26px; background: var(--brand-gold); color: #2a1c00; }
+/* Stories : de grandes cartes, avec la dernière photo ou le dernier mot de chaque membre. */
+.soc-stories { gap: 10px; padding: 2px 0 22px; scroll-snap-type: x proximity; }
+.soc-story { position: relative; display: flex; flex-direction: column; flex: 0 0 124px; width: 124px; height: 204px; padding: 10px; overflow: hidden; border-radius: 22px; background: var(--tone, var(--accent)); color: #fff; isolation: isolate; scroll-snap-align: start; }
+.soc-story > b { position: relative; margin-top: auto; padding-top: 8px; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.soc-story.has-photo > b { margin: auto -10px -10px; padding: 9px 10px 11px; background: #0b1530b8; }
+.soc-story-photo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.soc-story:hover .soc-story-photo { transform: scale(1.05); }
+.soc-story:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* L’anneau reprend les trois couleurs du sceau, en segments nets. */
+.soc-story.is-active .ui-avatar { border: 2px solid #fff; background-clip: padding-box; outline: 3px solid var(--brand-gold); outline-offset: 0; }
+.soc-story:not(.is-active, .is-me) .ui-avatar { margin: 26px auto 0; background: #ffffff2e; }
+.soc-story:not(.is-active, .is-me) > b { text-align: center; }
+.soc-story-text { position: relative; display: -webkit-box; margin-top: 12px; padding: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; color: #fff; font-size: 13.5px; font-weight: 500; line-height: 1.3; letter-spacing: -.005em; }
+.soc-story > em { position: absolute; top: 12px; right: 10px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: var(--pill); background: #0b1530b8; color: #fff; font: 700 13px/24px var(--font); text-align: center; }
+.soc-story.is-me { padding: 0; background: var(--bg-muted); color: var(--text); }
+.soc-story.is-me .soc-story-top { display: grid; flex: 1; place-items: center; background: var(--accent-soft); }
+.soc-story.is-me > i { position: relative; display: grid; place-items: center; width: 38px; height: 38px; margin: -20px auto 0; border: 4px solid var(--bg-muted); border-radius: 50%; background: var(--brand-gold); color: #2a1c00; box-sizing: content-box; }
+.soc-story.is-me > i svg { width: 20px; height: 20px; stroke-width: 2.6; }
+.soc-story.is-me > b { margin: 0; padding: 4px 8px 14px; color: var(--text); text-align: center; }
+
 .soc-composer { padding: 6px 0 14px; }
+.soc-composer-photo { display: none; }
 .soc-composer-row { gap: 14px; }
-.soc-feed .soc-composer-row textarea { min-height: 48px; padding: 9px 4px !important; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; font-size: 20px; }
+.soc-composer-row { align-items: center; }
+.soc-composer.is-open .soc-composer-row { align-items: flex-start; }
+.soc-feed .soc-composer-row textarea { height: 48px; min-height: 48px; padding: 11px 20px !important; border: 1px solid var(--line-strong) !important; border-radius: 24px !important; background: none !important; box-shadow: none !important; font-size: 16px; line-height: 24px; resize: none; }
+.soc-feed .soc-composer.is-open textarea { height: auto; min-height: 120px; border-color: transparent !important; background: var(--bg-subtle) !important; font-size: 18px; }
+.soc-feed .soc-composer-row textarea:hover { border-color: var(--accent) !important; }
 .soc-composer-quick { justify-content: flex-start; gap: 4px; margin: 4px 0 0 52px; padding: 0; border: 0; }
 .soc-composer-quick button { flex: 0 0 auto; padding: 0 14px; border-radius: var(--pill); color: var(--accent); }
 .soc-composer-quick button:hover { background: var(--accent-soft); }
@@ -79,13 +96,53 @@
 .soc-side-card > header h2 { font-size: 18px; }
 .soc-side-shortcuts a { background: none; font-size: 14.5px; }
 
-/* ———— Profils ———— */
-.soc-profile-banner { height: 132px; border-radius: 24px 24px 0 0; background: var(--brand-royal); }
-.soc-profile-top { margin-top: -52px; }
-.soc-profile-avatar { padding: 5px; border-radius: 50%; background: var(--card); box-shadow: none; }
+/* ———— Profils : couverture, photo au centre, tout le reste dessous ———— */
+.soc-profile-card { padding: 0; border: 0; background: none; overflow: visible; }
+.soc-profile-banner { position: relative; height: 220px; overflow: hidden; border-radius: 28px; background: var(--brand-royal); }
+.soc-profile-banner::before { content: ""; position: absolute; left: -70px; bottom: -150px; width: 300px; height: 300px; border-radius: 50%; background: var(--brand-gold); }
+.soc-profile-banner::after { content: ""; position: absolute; top: -70px; right: -50px; width: 300px; height: 300px; border-radius: 50%; background: #fff url(/aedbvt-logo.webp) center / 100% no-repeat; transform: rotate(-10deg); }
+.soc-profile-sheet { position: relative; display: grid; justify-items: center; margin: -32px auto 0; padding: 0 24px 8px; border-radius: 32px 32px 0 0; background: var(--bg); text-align: center; }
+.soc-profile-avatar { margin-top: -72px; padding: 6px; border-radius: 50%; background: var(--bg); box-shadow: none; }
+.soc-profile-avatar .ui-avatar { box-shadow: inset 0 0 0 0 transparent; }
+.soc-profile-avatar .avatar-editor-badge { right: 2px; bottom: 2px; width: 38px; height: 38px; border: 4px solid var(--bg); box-sizing: content-box; background: var(--bg-muted); color: var(--text); box-shadow: none; }
+.soc-profile-sheet h1 { margin: 12px 0 0; font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
+.soc-profile-sheet .soc-role-badge { margin-top: 8px; font-size: 13.5px; }
+.soc-profile-counts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 12px 0 0; font-size: 15.5px; }
+.soc-profile-counts a { color: var(--text-2); }
+.soc-profile-counts a:hover { text-decoration: underline; }
+.soc-profile-counts b { color: var(--text); font-weight: 700; }
+.soc-profile-bio { margin: 14px auto 0; color: var(--text); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.soc-profile-facts { justify-content: center; margin-top: 14px; color: var(--text); font-size: 15px; font-weight: 500; }
+.soc-profile-facts svg { width: 19px; height: 19px; color: var(--muted); }
+.soc-profile-actions { width: min(460px, 100%); margin-top: 20px; padding: 0; }
+.soc-profile-actions > *, .soc-profile-actions form .button { flex: 1; justify-content: center; }
+.soc-profile-actions form { display: flex; }
+.soc-profile-actions .button { min-height: 48px; font-size: 15.5px; }
+.soc-profile-tabs { margin-top: 20px; }
+.soc-profile-tabs .tab-list { justify-content: center; }
+.soc-profile-post, .soc-profile-listing, .soc-profile-docs { box-shadow: none; }
+.soc-profile-post { border-radius: 18px; }
+
+/* ———— Annuaire : une liste de contacts ———— */
+.soc-contacts-quick, .soc-contacts > div { border-radius: 26px; background: var(--bg-subtle); overflow: hidden; }
+.soc-contacts-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 18px; }
+.soc-contacts-quick a { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 14px 18px; color: var(--text); }
+.soc-contacts-quick a > span { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--accent); color: #fff; }
+.soc-contacts-quick a + a > span { background: var(--ok); }
+.soc-contacts-quick svg { width: 22px; height: 22px; }
+.soc-contacts-quick b { align-self: end; font-size: 16px; font-weight: 600; }
+.soc-contacts-quick small { align-self: start; color: var(--muted); font-size: 14px; }
+.soc-contacts { margin-top: 20px; }
+.soc-contacts h2 { margin: 0 0 8px 20px; color: var(--accent); font-size: 15px; font-weight: 700; }
+.soc-contacts > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); padding: 6px; }
+.soc-contact { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 9px 14px 9px 12px; border-radius: 20px; color: var(--text); }
+.soc-contact:hover, .soc-contacts-quick a:hover { background: var(--accent-soft); }
+.soc-contact:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.soc-contact > span:nth-child(2) { display: grid; gap: 1px; min-width: 0; }
+.soc-contact b { overflow: hidden; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.soc-contact small { overflow: hidden; color: var(--muted); font-size: 14.5px; text-overflow: ellipsis; white-space: nowrap; }
+.soc-contact em { color: var(--accent); font-size: 13.5px; font-style: normal; font-weight: 600; }
 .soc-chat-group-icon { background: var(--accent); }
-.soc-person-card { justify-items: center; padding: 22px 16px 18px; border-radius: 24px; text-align: center; }
-.soc-person-cover { display: none; }
 .pay-summary, .pay-summary.is-clear { border-radius: 28px; background: var(--brand-royal); }
 
 /* ———— Recherche et catégories ———— */
@@ -109,9 +166,9 @@
 .soc-me-hero { padding-top: 24px; }
 .soc-me-main { align-items: center; margin-top: 0; }
 .soc-me-avatar { padding: 0; box-shadow: none; }
-.soc-me-stats, .soc-profile-stats { gap: 8px; background: none; }
-.soc-me-stats a, .soc-profile-stats a { border-radius: 18px; background: var(--bg-subtle); }
-.soc-me-stats a:hover, .soc-profile-stats a:hover { background: var(--accent-soft); }
+.soc-me-stats { gap: 8px; background: none; }
+.soc-me-stats a { border-radius: 18px; background: var(--bg-subtle); }
+.soc-me-stats a:hover { background: var(--accent-soft); }
 .soc-me-section svg, .soc-me-bio label svg { display: none; }
 
 /* ———— Étapes de paiement ———— */
@@ -124,11 +181,16 @@
 @media (max-width: 980px) { .shop-hero h1, .soc-people-hero h1 { font-size: 27px; } }
 /* Téléphone : les photos prennent toute la largeur, le texte part du bord. */
 @media (max-width: 600px) {
-  .soc-stories { margin: 0 -16px; padding: 6px 16px 16px; }
-  .soc-story { width: 78px; }
   .soc-feed > :is(.soc-composer, .soc-post, .soc-filters) { margin: 0 -16px; }
   .soc-composer { padding: 4px 16px 12px; }
-  .soc-composer-quick { margin-left: 46px; }
+  .soc-story { flex-basis: 112px; width: 112px; height: 190px; border-radius: 20px; }
+  .soc-composer-quick { display: none; }
+  .soc-composer-photo { display: grid; justify-items: center; gap: 1px; flex: none; min-width: 48px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ok); font: 600 12px var(--font); }
+  .soc-composer-photo svg { width: 25px; height: 25px; }
+  .soc-composer-photo span { color: var(--text-2); }
+  .soc-composer-row { gap: 10px; }
+  .soc-contacts-quick { grid-template-columns: 1fr; gap: 0; }
+  .soc-contacts-quick a { padding: 12px 16px; }
   .soc-filters { padding: 12px 16px; }
   .soc-post { border-bottom-width: 8px !important; border-bottom-color: var(--bg-muted) !important; }
   .soc-pinned { padding: 12px 16px 0; }
@@ -138,11 +200,10 @@
   .soc-post-actions { margin: 6px 6px 0; }
   .soc-post-counts { padding: 2px 16px 8px; }
   .soc-comments { padding: 2px 16px 14px; }
-  .soc-profile-banner { height: 104px; }
 }
 
 @media screen {
-  [data-theme="dark"] :is(.soc-story-ring, .soc-person-card, .soc-profile-avatar) .ui-avatar { box-shadow: 0 0 0 3px var(--card); }
+  [data-theme="dark"] :is(.soc-profile-avatar) .ui-avatar { box-shadow: 0 0 0 3px var(--card); }
   [data-theme="dark"] .soc-story.is-me i { box-shadow: 0 0 0 3px var(--card); }
   [data-theme="dark"] .oc-photo .ui-avatar { border-color: var(--card); }
   [data-theme="dark"] :is(.gm-board-tabs button.active, .button.shop-hero-cta) { background: #2f62e6; }

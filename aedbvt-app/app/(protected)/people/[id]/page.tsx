@@ -80,32 +80,29 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   return <section className="page soc-profile">
     <article className="soc-profile-card panel">
       <div className="soc-profile-banner" aria-hidden="true"/>
-      <div className="soc-profile-top">
+      <div className="soc-profile-sheet">
         <div className="soc-profile-avatar">
           {isMe ? <AvatarEditor name={person.full_name} url={person.avatar_url} size={128}/> : <Avatar name={person.full_name} url={person.avatar_url} size={128}/>}
         </div>
-        <div className="soc-profile-actions">
-          {isMe
-            ? <Link className="button secondary" href="/me"><UiIcon name="pencil"/>Modifier mon profil</Link>
-            : <form action={startConversation}><input type="hidden" name="profile_id" value={person.id}/><button className="button primary"><UiIcon name="mail"/>Envoyer un message</button></form>}
-        </div>
-      </div>
-      <div className="soc-profile-id">
         <h1>{person.full_name}</h1>
-        <span className="soc-role-badge" style={{ "--role": ROLE_COLORS[role] } as React.CSSProperties}>{ROLE_LABELS[role]}</span>
+        {role !== "membre" && <span className="soc-role-badge" style={{ "--role": ROLE_COLORS[role] } as React.CSSProperties}>{ROLE_LABELS[role]}</span>}
+        <p className="soc-profile-counts">
+          <a href="#posts"><b>{posts.length}</b> publication{posts.length > 1 ? "s" : ""}</a>
+          <a href="#market"><b>{listings.length}</b> annonce{listings.length > 1 ? "s" : ""}</a>
+          <a href="#docs"><b>{docs.length}</b> document{docs.length > 1 ? "s" : ""}</a>
+        </p>
         {person.bio ? <p className="soc-profile-bio">{person.bio}</p> : isMe ? <p className="soc-profile-bio is-empty"><Link href="/me#profil">Ajoutez une courte bio</Link> pour vous présenter aux membres.</p> : null}
         <ul className="soc-profile-facts">
-          {person.village && <li><UiIcon name="mapPin"/>{person.village}</li>}
           {(person.program || person.study_level) && <li><UiIcon name="cap"/>{[person.program, person.study_level].filter(Boolean).join(" · ")}</li>}
+          {person.village && <li><UiIcon name="mapPin"/>{person.village}</li>}
           {sinceLabel && <li><UiIcon name="calendar"/>Membre depuis {sinceLabel}</li>}
           {isMe && person.member_number && <li><UiIcon name="shield"/>{person.member_number}</li>}
         </ul>
-        {isMe && <p className="soc-profile-hint"><UiIcon name="camera"/>Touchez votre photo pour la changer.</p>}
-      </div>
-      <div className="soc-profile-stats">
-        <a href="#posts"><b>{posts.length}</b><small>Publication{posts.length > 1 ? "s" : ""}</small></a>
-        <a href="#market"><b>{listings.length}</b><small>Annonce{listings.length > 1 ? "s" : ""}</small></a>
-        <a href="#docs"><b>{docs.length}</b><small>Document{docs.length > 1 ? "s" : ""}</small></a>
+        <div className="soc-profile-actions">
+          {isMe
+            ? <><Link className="button primary" href="/community?new=1#composer"><UiIcon name="plus"/>Publier</Link><Link className="button secondary" href="/me"><UiIcon name="pencil"/>Modifier mon profil</Link></>
+            : <form action={startConversation}><input type="hidden" name="profile_id" value={person.id}/><button className="button primary"><UiIcon name="mail"/>Envoyer un message</button></form>}
+        </div>
       </div>
     </article>
 

@@ -174,7 +174,7 @@
 
 @media (max-width: 980px) {
   .soc-chat.page, .workspace-main .page.soc-chat { width: 100%; padding: 0; }
-  .soc-chat-layout { grid-template-columns: minmax(0, 1fr); gap: 0; height: calc(100dvh - 60px - 76px - env(safe-area-inset-bottom)); min-height: 420px; }
+  .soc-chat-layout { grid-template-columns: minmax(0, 1fr); gap: 0; height: calc(100dvh - 60px - 92px - env(safe-area-inset-bottom)); min-height: 420px; }
   .soc-chat-list { display: none; }
   .soc-chat .chat-room { border-radius: 0; box-shadow: none; }
   .soc-chat .chat-room-header { padding: 10px 12px; }

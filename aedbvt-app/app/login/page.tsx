@@ -10,7 +10,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const query = await searchParams;
   return (
     <AuthShell title="Connexion" intro={<p>Accès réservé aux membres de l’association.</p>}
-      foot={<p className="auth-x-foot">Pas encore membre ? <Link href="/join">Demander l’adhésion</Link>. L’accès est ouvert après validation par le Bureau, avec le mot de passe choisi lors de la demande.</p>}>
+      foot={<div className="auth-x-foot"><Link className="button" href="/join">Demander l’adhésion</Link>Pas encore membre ? L’accès est ouvert après validation par le Bureau, avec le mot de passe choisi lors de la demande.</div>}>
       {query.password==="updated"&&<div className="success-box">Mot de passe enregistré. Vous pouvez vous connecter.</div>}
       {query.verified==="1"&&<div className="success-box">Adresse email confirmée. L’accès sera ouvert après l’approbation de votre demande.</div>}
       {query.error==="config"?<div className="error-box" role="alert">La connexion est momentanément indisponible. Réessayez plus tard.</div>:query.error==="pending"?<div className="notice" role="status">Votre demande d’adhésion n’a pas encore été approuvée. <Link href="/application-status">Suivre la demande</Link></div>:query.error==="inactif"?<div className="notice" role="status">Votre compte n’est pas actif pour le moment : soit votre adhésion attend encore la validation du Bureau (<Link href="/application-status">suivre la demande</Link>), soit l’accès a été suspendu. Dans ce cas, contactez le Bureau.</div>:query.error&&<div className="error-box" role="alert">Email ou mot de passe incorrect.</div>}
