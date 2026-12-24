@@ -1,0 +1,106 @@
+/* Finances : un portefeuille. Bandeau sombre avec le solde, actions rondes, comptes et opérations en liste. */
+:root { --wallet: #0a1630; --wallet-2: #16264a; --wallet-ink: #f4f7ff; --wallet-dim: #a9b8d6; --flow-in: #0a9a80; --flow-out: #d13a1f; }
+[data-theme="dark"] { --wallet: #1a2745; --wallet-2: #2a3a5e; --flow-in: #19a887; --flow-out: #e5574f; }
+
+[data-hide-amounts] .amt, [data-hide-amounts] .amt * { -webkit-text-security: disc; }
+.amt { font-variant-numeric: tabular-nums; }
+
+.wallet-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 16px; align-items: stretch; margin-bottom: 20px; }
+.wallet-hero { display: grid; align-content: start; min-width: 0; padding: 24px 28px 26px; border-radius: 28px; background: var(--wallet); color: var(--wallet-ink); }
+.wallet-top { display: flex; align-items: center; gap: 4px; min-height: 44px; color: var(--wallet-dim); font-size: 15px; font-weight: 500; }
+.wallet-eye { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.wallet-eye:hover { background: var(--wallet-2); color: var(--wallet-ink); }
+.wallet-eye svg { width: 20px; height: 20px; }
+.wallet-balance { margin: 0; color: var(--wallet-ink); font-size: 24px; font-weight: 500; line-height: 1.1; }
+.wallet-balance b { font-size: clamp(36px, 5.2vw, 54px); font-weight: 700; letter-spacing: -.045em; }
+.wallet-balance span { color: var(--wallet-dim); }
+.wallet-delta { margin: 10px 0 0; color: var(--wallet-dim); font-size: 15px; }
+.wallet-delta span { font-weight: 700; }
+.wallet-delta.is-up span { color: #4fe0b5; }
+.wallet-delta.is-down span { color: #ff9c8c; }
+
+.wallet-chart { margin: 18px 0 0; }
+.wallet-chart > div { position: relative; height: 130px; cursor: crosshair; touch-action: pan-y; }
+.wallet-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wallet-line { fill: none; stroke: var(--brand-gold); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.wallet-area { fill: var(--brand-gold); opacity: .1; }
+.wallet-cross { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff59; }
+.wallet-dot { position: absolute; width: 12px; height: 12px; border: 2px solid var(--wallet); border-radius: 50%; background: var(--brand-gold); transform: translate(-50%, -50%); }
+.wallet-tip { position: absolute; bottom: calc(100% + 4px); display: grid; padding: 6px 12px; border-radius: 10px; background: #fff; color: #36425a; font-size: 12.5px; text-align: center; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+.wallet-tip b { color: #101a30; font-size: 14px; }
+.wallet-chart figcaption { display: flex; justify-content: space-between; margin-top: 6px; color: var(--wallet-dim); font-size: 13px; }
+
+.wallet-actions { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 22px; }
+.wallet-action { display: grid; justify-items: center; align-content: start; gap: 8px; width: 84px; padding: 0; border: 0; background: none; color: inherit; font: 500 14px var(--font); text-align: center; text-decoration: none; cursor: pointer; }
+.wallet-action > span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--wallet-2); color: var(--brand-gold); transition: background .15s, transform .12s; }
+.wallet-action svg { width: 23px; height: 23px; }
+.wallet-action:hover > span { background: #2c4173; }
+.wallet-action:active > span { transform: scale(.94); }
+.wallet-action.is-main > span { background: var(--brand-gold); color: #2a1c00; }
+.wallet-action:focus-visible { outline: 0; }
+.wallet-action:focus-visible > span { outline: 3px solid var(--brand-gold); outline-offset: 3px; }
+.wallet-note { display: flex; gap: 10px; margin: 0 0 20px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.wallet-note svg { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; }
+
+.assets { padding: 20px 10px 10px !important; border-radius: 28px !important; }
+.assets h2 { margin: 0 12px 8px; font-size: 17px; }
+.assets > p { margin: 8px 12px 14px; }
+.asset { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 11px 12px; }
+.asset-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--accent-soft); color: var(--on-soft); font-size: 17px; font-weight: 700; }
+.asset-name, .asset-value { display: grid; min-width: 0; }
+.asset b { overflow: hidden; font-size: 15.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.asset small { color: var(--muted); font-size: 13.5px; }
+.asset-value { justify-items: end; }
+
+/* Opérations */
+.tx { min-height: 68px; gap: 14px; }
+.tx-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--bg-muted); color: var(--text-2); }
+.tx-icon.is-in { background: var(--ok-soft); color: var(--ok); }
+.tx-icon svg { width: 20px; height: 20px; }
+.list-row.tx b { font-size: 15.5px; font-weight: 600; }
+.list-row.tx small { font-size: 13.5px; }
+.list-row.tx .tx-end { justify-items: end; }
+.tx-end strong { font-size: 16px; font-weight: 650; white-space: nowrap; }
+.tx-end strong.positive { color: var(--ok); }
+
+/* Entrées et sorties par mois */
+.flows-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 28px; font-size: 14.5px; color: var(--muted); }
+.flows-legend > b { min-width: 74px; color: var(--text); font-size: 16px; text-transform: capitalize; }
+.flows-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 3px; background: var(--flow-in); }
+.flows-legend i.is-out { background: var(--flow-out); }
+.flows-legend strong { color: var(--text); }
+.flows-plot { position: relative; display: flex; gap: 4px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+.flows-scale { position: absolute; top: -10px; left: 0; padding-right: 8px; background: var(--card); color: var(--muted); font-size: 12.5px; }
+.flows-plot button { display: grid; flex: 1; justify-items: center; min-width: 0; padding: 0 0 4px; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+.flows-plot button.is-on { background: var(--bg-muted); color: var(--text); }
+.flows-plot span:not(.flows-scale) { display: flex; width: min(24px, 60%); height: 92px; }
+.flows-plot .up { align-items: flex-end; border-bottom: 1px solid var(--line-strong); }
+.flows-plot .down { height: 60px; align-items: flex-start; overflow: hidden; }
+.flows-plot .down i { max-height: 100%; border-radius: 0 0 4px 4px; background: var(--flow-out); }
+.flows-plot i { width: 100%; border-radius: 4px 4px 0 0; background: var(--flow-in); }
+.flows-plot small { font-size: 12.5px; text-transform: capitalize; }
+
+/* Carte de cotisation */
+.pay-card { display: grid; align-content: start; width: min(430px, 100%); aspect-ratio: 1.62; padding: 24px 26px; border-radius: 24px; background: var(--wallet); color: var(--wallet-ink); }
+.pay-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: auto; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.pay-card-top svg { width: 26px; height: 26px; color: var(--brand-gold); }
+.pay-card small { color: var(--wallet-dim); font-size: 13.5px; }
+.pay-card > strong { margin: 2px 0 20px; font-size: clamp(30px, 8.4vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; }
+.pay-card-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; font-weight: 600; }
+.pay-card-foot span { display: grid; min-width: 0; }
+.pay-card-foot small { font-weight: 400; }
+.pay-actions { margin: 20px 0 24px; }
+.pay-actions .wallet-action { color: var(--text); }
+.pay-actions .wallet-action > span { background: var(--wallet); }
+.pay-actions .wallet-action:first-child > span { background: var(--brand-gold); color: #2a1c00; }
+.pay-lines { display: grid; gap: 6px; }
+.pay-lines span { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.pay-checkout { scroll-margin-top: 80px; }
+
+@media (max-width: 900px) { .wallet-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .wallet-hero { margin: 0 -16px; padding: 14px 20px 24px; border-radius: 0 0 28px 28px; }
+  .wallet-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 8px 2px; }
+  .wallet-action { width: auto; font-size: 13px; }
+  .pay-card { width: 100%; }
+}

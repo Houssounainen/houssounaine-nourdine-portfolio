@@ -5,12 +5,13 @@ import { SideNavigation, WorkspaceTopbar } from "@/components/side-navigation";
 import { CommandPalette } from "@/components/command-palette";
 import { CreateMenu } from "@/components/create-menu";
 import { Avatar } from "@/components/avatar";
+import { SpaceFrame } from "@/components/space-frame";
 import { Toaster } from "@/components/toaster";
 import { can, navigationForRole, normalizeRole, ROLE_LABELS } from "@/lib/access";
 
 type ShellProfile = { id?: string; full_name?: string | null; role?: string | null; avatar_url?: string | null } | null;
 
-export function AppShell({ children, profile, unreadNotifications=0 }: { children: React.ReactNode; profile: ShellProfile; unreadNotifications?:number }) {
+export function AppShell({ children, profile, unreadNotifications=0, unreadMessages=0 }: { children: React.ReactNode; profile: ShellProfile; unreadNotifications?:number; unreadMessages?:number }) {
   const role=normalizeRole(profile?.role);
   const profileName=profile?.full_name||"Membre";
   const links=navigationForRole(role);
@@ -27,9 +28,9 @@ export function AppShell({ children, profile, unreadNotifications=0 }: { childre
           <div><b>{profileName}</b><small>{account.role}</small></div>
         </Link>
       </aside>
-      <div className="workspace-main"><WorkspaceTopbar links={links} unreadCount={unreadNotifications} account={account}/><main id="contenu" className="app-main">{children}</main></div>
+      <div className="workspace-main"><WorkspaceTopbar links={links} unreadCount={unreadNotifications} account={account}/><SpaceFrame links={links}>{children}</SpaceFrame></div>
       <CommandPalette links={links}/>
-      <MobileNavigation links={links} account={account} unreadCount={unreadNotifications}/>
+      <MobileNavigation links={links} account={account} unreadCount={unreadNotifications} unreadMessages={unreadMessages}/>
       <Toaster/>
     </div>
   );

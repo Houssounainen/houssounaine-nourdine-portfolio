@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { UiIcon } from "@/components/ui-icon";
+import { AssetList, MonthFlows, WalletAction, WalletHero } from "@/components/wallet";
 import "@/app/manage.css";
 import "@/app/bilan.css";
 
@@ -64,7 +65,11 @@ export default async function FinancialOverviewPage() {
   const { totals } = summary;
   const incomes = summary.by_category.filter(row => row.kind === "income");
   const expenses = summary.by_category.filter(row => row.kind === "expense");
-  const monthMax = Math.max(1, ...summary.months.map(m => Math.max(Number(m.income), Number(m.expense))));
+  const months = summary.months.map(m => ({ label: monthLabel(m.month), income: Number(m.income), expense: Number(m.expense) }));
+  // Solde en fin de mois, reconstitué à rebours depuis le solde actuel.
+  let running = Number(totals.balance);
+  const points = [...months].reverse().map(m => { const point = { label: m.label, value: running }; running -= m.income - m.expense; return point; }).reverse();
+  const thisMonth = summary.months.find(m => m.month === summary.generated_at.slice(0, 7));
   const budget = summary.budget;
   const budgetIncome = budget?.lines.filter(l => l.kind === "income") || [];
   const budgetExpense = budget?.lines.filter(l => l.kind === "expense") || [];
@@ -81,15 +86,19 @@ export default async function FinancialOverviewPage() {
 
   return (
     <section className="page manage-page bilan-page">
-      <header className="page-header">
-        <div><h1>Bilan financier</h1><p>Les comptes de l’association, ouverts à tous les membres. Seuls des totaux sont affichés : personne ne voit ce qu’un autre membre a payé.</p></div>
-        {manager && <div className="header-actions"><Link className="button secondary" href="/finance"><UiIcon name="wallet"/>Gérer les finances</Link></div>}
-      </header>
+      <h1 className="sr-only">Bilan financier</h1>
+      <div className="wallet-grid">
+        <WalletHero label="En caisse aujourd’hui" value={Number(totals.balance)} delta={thisMonth ? Number(thisMonth.income) - Number(thisMonth.expense) : undefined} deltaLabel="ce mois-ci" points={points} chartLabel="Solde en fin de mois"
+          actions={<><WalletAction href="/pay" icon="wallet" label="Payer"/><WalletAction href="#mon-compte" icon="user" label="Mon compte"/><WalletAction href="#budget" icon="chart" label="Budget"/>{manager && <WalletAction href="/finance" icon="receipt" label="Gérer"/>}</>}/>
+        <AssetList title="Où est l’argent" total={Number(totals.balance)} accounts={accounts.map(account => ({ name: account.name, kind: accountKinds[account.kind] || "—", balance: Number(account.balance) }))}/>
+      </div>
+      <p className="wallet-note"><UiIcon name="lock"/>Ouvert à tous les membres. Seuls des totaux sont affichés : personne ne voit ce qu’un autre membre a payé.</p>
+
+      {months.length > 0 && <article className="panel analytics-panel"><div><h2>Entrées et sorties par mois</h2></div><MonthFlows months={months}/></article>}
 
       <div className="mg-stats stat-grid manage-stats">
-        <article><small>En caisse aujourd’hui</small><strong>{fmt(totals.balance)}</strong><span>tous comptes confondus</span></article>
-        <article><small>Total des recettes</small><strong>{fmt(totals.income)}</strong><span>dont {fmt(totals.dues)} de cotisations</span></article>
-        <article><small>Total des dépenses</small><strong>{fmt(totals.expense)}</strong><span>{expenses.length ? expenses.length + " poste" + (expenses.length > 1 ? "s" : "") : "aucune dépense enregistrée"}</span></article>
+        <article><small>Total des recettes</small><strong className="amt">{fmt(totals.income)}</strong><span>dont {fmt(totals.dues)} de cotisations</span></article>
+        <article><small>Total des dépenses</small><strong className="amt">{fmt(totals.expense)}</strong><span>{expenses.length ? expenses.length + " poste" + (expenses.length > 1 ? "s" : "") : "aucune dépense enregistrée"}</span></article>
         <article><small>Budget de l’exercice</small><strong>{budget?.label || "Non voté"}</strong><span>{budget ? day(budget.starts_on) + " au " + day(budget.ends_on) : "en attente du bureau"}</span></article>
       </div>
 
@@ -105,21 +114,6 @@ export default async function FinancialOverviewPage() {
         <article className="panel analytics-panel">
           <div><h2>Dépenses</h2></div>
           {expenses.length ? bars(expenses, totals.expense) : <p className="muted">Aucune dépense n’est encore enregistrée. Le bureau les saisit au fur et à mesure, avec leur justificatif.</p>}
-        </article>
-
-        <article className="panel analytics-panel">
-          <div><h2>Où est l’argent</h2></div>
-          <div className="dues-history-list">
-            {accounts.map(account => <div key={account.name}><span><b>{account.name}</b><small>{accountKinds[account.kind] || "—"}</small></span><strong>{fmt(account.balance)}</strong></div>)}
-            {!accounts.length && <p className="muted">Aucun compte de trésorerie n’est ouvert.</p>}
-          </div>
-        </article>
-
-        <article className="panel analytics-panel">
-          <div><h2>Entrées et sorties</h2></div>
-          {summary.months.length ? <div className="analytics-bars">
-            {summary.months.map(m => <div key={m.month}><span><b>{monthLabel(m.month)}</b><small>+ {fmt(m.income)} · − {fmt(m.expense)}</small></span><div className="bilan-month"><i style={{ width: pct(Number(m.income), monthMax) + "%" }}/><i className="out" style={{ width: pct(Number(m.expense), monthMax) + "%" }}/></div></div>)}
-          </div> : <p className="muted">Aucun mouvement sur les douze derniers mois.</p>}
         </article>
       </div>
 

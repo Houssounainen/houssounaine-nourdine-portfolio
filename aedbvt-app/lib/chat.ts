@@ -1,8 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { VoiceFields, WithVoice } from "@/lib/voice";
 
 export const CHAT_PAGE_SIZE = 50;
 export const CHAT_MAX_LENGTH = 2000;
-export const CHAT_COLUMNS = "id,author_id,author_name,body,created_at,deleted_at";
+// Toutes les colonnes : celles des vocaux n’existent qu’après la migration 039.
+export const CHAT_COLUMNS = "*";
 
 export type ChatMessage = {
   id: string;
@@ -11,7 +13,7 @@ export type ChatMessage = {
   body: string;
   created_at: string;
   deleted_at: string | null;
-};
+} & WithVoice;
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -95,10 +97,10 @@ export function validateChatBody(body: string) {
   return text;
 }
 
-export async function sendChatMessage(client: SupabaseClient, id: string, body: string, authorId: string) {
+export async function sendChatMessage(client: SupabaseClient, id: string, body: string, authorId: string, voice?: VoiceFields) {
   if (!uuid.test(id)) throw new Error("CHAT_INVALID_ID");
   const text = validateChatBody(body);
-  const { data, error } = await client.from("chat_messages").insert({ id, body: text })
+  const { data, error } = await client.from("chat_messages").insert({ id, body: text, ...voice })
     .select(CHAT_COLUMNS).abortSignal(AbortSignal.timeout(15000)).single();
   if (!error && isChatMessage(data)) return data;
 

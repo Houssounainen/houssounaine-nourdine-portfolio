@@ -3,6 +3,8 @@ import { ChatRoom } from "@/components/chat-room";
 import { getAccessContext } from "@/lib/server-access";
 import { can } from "@/lib/access";
 import { loadChatPage, type ChatMessage } from "@/lib/chat";
+import { loadInbox, voiceReady } from "@/lib/inbox";
+import { MessageInbox } from "@/components/message-inbox";
 import { getPeople } from "@/lib/people";
 import type { ChatPerson } from "@/components/chat-room";
 
@@ -25,6 +27,8 @@ export default async function ChatPage() {
     unavailable = true;
   }
 
+  const [inbox, voice] = await Promise.all([loadInbox(context.supabase, context.user.id), voiceReady(context.supabase)]);
+
   // Photos de profil des auteurs et liste des membres du salon (dégradation silencieuse si indisponible).
   const [known, { data: memberRows }] = await Promise.all([
     getPeople(context.supabase, [context.user.id, ...initialMessages.map(message => message.author_id)]).catch(() => new Map()),
@@ -36,5 +40,6 @@ export default async function ChatPage() {
 
   return <ChatRoom viewerId={context.user.id} canModerate={can(context.role, "chat_moderate")}
     initialMessages={initialMessages} initialHasMore={hasMore} initiallyUnavailable={unavailable}
-    people={people} members={members}/>;
+    people={people} members={members} voiceReady={voice}
+    aside={<MessageInbox inbox={inbox} activeId="general"/>}/>;
 }

@@ -47,8 +47,10 @@ export function LikeButton({ table, column, id, initialLiked, initialCount, comp
  * Corps d’une publication façon Instagram : double appui sur le contenu = « J’aime »
  * (cœur qui éclot au centre), barre d’actions et compteurs.
  */
-export function PostEngagement({ postId, initialLiked, initialCount, commentCount, children }: {
+export function PostEngagement({ postId, initialLiked, initialCount, commentCount, children, caption }: {
   postId: string; initialLiked: boolean; initialCount: number; commentCount: number; children: ReactNode;
+  /** Légende placée sous les actions quand la publication est une photo. */
+  caption?: ReactNode;
 }) {
   const { liked, count, pop, toggle, like } = useLike("community_post_likes", "post_id", postId, initialLiked, initialCount);
   const [burst, setBurst] = useState(0);
@@ -88,13 +90,10 @@ export function PostEngagement({ postId, initialLiked, initialCount, commentCoun
       {burst > 0 && <span key={burst} className="soc-heart-burst" aria-hidden="true"><UiIcon name="heart"/></span>}
     </div>
     <footer className="soc-post-actions">
-      <button type="button" className={`soc-action soc-like${liked ? " is-liked" : ""}${pop ? " is-pop" : ""}`} aria-pressed={liked} aria-label={liked ? "Je n’aime plus" : "J’aime"} onClick={toggle}><UiIcon name="heart"/><span>J’aime</span></button>
-      <button type="button" className="soc-action" onClick={focusComment}><UiIcon name="comment"/><span>Commenter</span></button>
-      <button type="button" className="soc-action" onClick={() => void share()}><UiIcon name="share"/><span>Partager</span></button>
+      <button type="button" className={`soc-action soc-like${liked ? " is-liked" : ""}${pop ? " is-pop" : ""}`} aria-pressed={liked} aria-label={`${liked ? "Je n’aime plus" : "J’aime"}${count ? `, ${count}` : ""}`} onClick={toggle}><UiIcon name="heart"/>{count > 0 && <b>{count}</b>}</button>
+      <button type="button" className="soc-action" aria-label={`Commenter${commentCount ? `, ${commentCount}` : ""}`} onClick={focusComment}><UiIcon name="comment"/>{commentCount > 0 && <b>{commentCount}</b>}</button>
+      <button type="button" className="soc-action" aria-label="Partager" onClick={() => void share()}><UiIcon name="send"/></button>
     </footer>
-    {(count > 0 || commentCount > 0) && <p className="soc-post-counts">
-      {count > 0 && <span className="soc-count-likes"><i aria-hidden="true"><UiIcon name="heart"/></i><b>{count}</b> {count > 1 ? "mentions J’aime" : "mention J’aime"}</span>}
-      {commentCount > 0 && <span>{commentCount} commentaire{commentCount > 1 ? "s" : ""}</span>}
-    </p>}
+    {caption}
   </>;
 }

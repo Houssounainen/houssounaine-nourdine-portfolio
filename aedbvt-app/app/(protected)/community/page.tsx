@@ -124,7 +124,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               </div>
             </div>;
           };
-          return <article className={`soc-post panel${post.pinned ? " is-pinned" : ""}`} key={post.id} id={`post-${post.id}`}>
+          return <article className={`soc-post panel${post.images.length ? " has-media" : ""}${post.pinned ? " is-pinned" : ""}`} key={post.id} id={`post-${post.id}`}>
             {post.pinned && <p className="soc-pinned"><UiIcon name="pin"/>Publication épinglée</p>}
             <header className="soc-post-head">
               <Avatar name={authorName} url={author?.avatar_url || null} size={44} href={`/people/${post.author_id}`} ring/>
@@ -141,8 +141,9 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                 </div>
               </details>}
             </header>
-            <PostEngagement postId={post.id} initialLiked={Boolean(stat.liked)} initialCount={Number(stat.likes) || 0} commentCount={thread.length}>
-              {post.body && <p className={`soc-post-body${!post.images.length && post.body.length < 120 ? " is-big" : ""}`}>{post.body}</p>}
+            <PostEngagement postId={post.id} initialLiked={Boolean(stat.liked)} initialCount={Number(stat.likes) || 0} commentCount={thread.length}
+              caption={post.images.length > 0 && post.body ? <p className="soc-caption"><Link href={`/people/${post.author_id}`}>{authorName}</Link> {post.body}</p> : null}>
+              {post.body && !post.images.length && <p className={`soc-post-body${post.body.length < 120 ? " is-big" : ""}`}>{post.body}</p>}
               <PostImages images={post.images} alt={`Photo publiée par ${authorName}`}/>
             </PostEngagement>
             <div className="soc-comments" id={`comments-${post.id}`}>

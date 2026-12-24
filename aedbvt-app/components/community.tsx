@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { Avatar } from "@/components/avatar";
 import { ImagePicker } from "@/components/image-picker";
 import { UiIcon } from "@/components/ui-icon";
+import { postRatio } from "@/lib/post-format";
 import { POST_CATEGORIES, POST_CATEGORY_STYLE } from "@/lib/social";
 
 function PublishButton() {
@@ -58,7 +59,7 @@ export function Composer({ action, authorName, authorAvatar, canAnnounce, defaul
         })}
       </div>
       {withPhotos
-        ? <ImagePicker name="images" max={6} folder="posts" label="Ajouter des photos"/>
+        ? <ImagePicker name="images" max={6} folder="posts" label="Ajouter des photos" formats/>
         : <button type="button" className="soc-add-photos" onClick={() => setWithPhotos(true)}><UiIcon name="camera"/>Ajouter des photos</button>}
       <div className="soc-composer-actions"><button type="button" className="button secondary" onClick={() => { form.current?.reset(); setExpanded(false); setWithPhotos(false); }}>Annuler</button><PublishButton/></div>
     </div>}
@@ -70,6 +71,8 @@ export function PostImages({ images, alt }: { images: string[]; alt: string }) {
   const [index, setIndex] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef(0);
+  const track = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
 
   useEffect(() => {
     const element = dialog.current;
@@ -97,14 +100,22 @@ export function PostImages({ images, alt }: { images: string[]; alt: string }) {
   }
 
   if (!images.length) return null;
-  const shown = images.slice(0, 4);
+  const ratio = postRatio(images);
+  const slide = (position: number) => track.current?.scrollTo({ left: position * track.current.clientWidth, behavior: "smooth" });
   return <>
-    <div className={`post-images count-${Math.min(images.length, 4)}`}>
-      {shown.map((url, position) => <button type="button" key={url} onClick={event => openLater(event, position)} aria-label={`Agrandir la photo ${position + 1}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={alt} loading="lazy" draggable={false}/>
-        {position === 3 && images.length > 4 && <span className="post-images-more">+{images.length - 4}</span>}
-      </button>)}
+    <div className={`post-carousel${ratio ? "" : " is-free"}`} style={ratio ? { "--ratio": ratio } as React.CSSProperties : undefined}>
+      <div className="post-track" ref={track} onScroll={event => { const element = event.currentTarget; setCurrent(Math.round(element.scrollLeft / Math.max(1, element.clientWidth))); }}>
+        {images.map((url, position) => <button type="button" key={url} onClick={event => openLater(event, position)} aria-label={`Agrandir la photo ${position + 1}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={alt} loading="lazy" draggable={false}/>
+        </button>)}
+      </div>
+      {images.length > 1 && <>
+        <span className="post-count" aria-hidden="true">{current + 1}/{images.length}</span>
+        {current > 0 && <button type="button" className="post-arrow is-prev" onClick={() => slide(current - 1)} aria-label="Photo précédente"><UiIcon name="chevron"/></button>}
+        {current < images.length - 1 && <button type="button" className="post-arrow is-next" onClick={() => slide(current + 1)} aria-label="Photo suivante"><UiIcon name="chevron"/></button>}
+        <span className="post-dots" aria-hidden="true">{images.map((url, position) => <i key={url} className={position === current ? "is-on" : undefined}/>)}</span>
+      </>}
     </div>
     <dialog ref={dialog} className="lightbox" onClose={() => setIndex(null)} onClick={event => { if (event.target === event.currentTarget) setIndex(null); }}
       onTouchStart={event => { touch.current = event.touches[0].clientX; }}

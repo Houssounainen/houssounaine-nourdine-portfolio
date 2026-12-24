@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { uploadImage } from "@/lib/media";
+import { POST_FORMATS, cropToFormat, formatFolder, type PostFormat } from "@/lib/post-format";
 import { UiIcon } from "@/components/ui-icon";
 
 /**
  * Sélection et envoi d’images vers le stockage. Les URL publiques sont transmises
  * au formulaire parent par des champs cachés nommés `name`.
  */
-export function ImagePicker({ name, max = 4, folder = "media", label = "Ajouter des photos", initial = [] }: { name: string; max?: number; folder?: string; label?: string; initial?: string[] }) {
+export function ImagePicker({ name, max = 4, folder = "media", label = "Ajouter des photos", initial = [], formats = false }: { name: string; max?: number; folder?: string; label?: string; initial?: string[]; /** Propose les cadrages 4:5, carré et paysage. */ formats?: boolean }) {
   const [urls, setUrls] = useState<string[]>(initial);
+  const [format, setFormat] = useState<PostFormat>("4x5");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,7 +24,7 @@ export function ImagePicker({ name, max = 4, folder = "media", label = "Ajouter 
       for (const file of Array.from(files).slice(0, room)) {
         if (!file.type.startsWith("image/")) continue;
         if (file.size > 15 * 1024 * 1024) { setError("Image trop lourde (15 Mo maximum)."); continue; }
-        uploaded.push((await uploadImage(file, { folder })).publicUrl);
+        uploaded.push((await uploadImage(formats ? await cropToFormat(file, format) : file, { folder: formats ? formatFolder(folder, format) : folder })).publicUrl);
       }
       setUrls(current => [...current, ...uploaded].slice(0, max));
     } catch (cause) {
@@ -32,7 +34,11 @@ export function ImagePicker({ name, max = 4, folder = "media", label = "Ajouter 
     }
   }
 
-  return <div className="image-picker">
+  return <div className={`image-picker${formats ? ` is-${format}` : ""}`}>
+    {formats && <div className="format-row" role="radiogroup" aria-label="Format des photos">
+      {POST_FORMATS.map(item => <button type="button" key={item.id} role="radio" aria-checked={format === item.id} disabled={busy || urls.length > 0} onClick={() => setFormat(item.id)}><i style={{ aspectRatio: item.ratio }} aria-hidden="true"/>{item.label}</button>)}
+      {urls.length > 0 && <small>Retirez les photos pour changer de format.</small>}
+    </div>}
     {urls.map(url => <input type="hidden" name={name} value={url} key={url}/>)}
     <div className="image-picker-grid">
       {urls.map(url => <figure key={url}>

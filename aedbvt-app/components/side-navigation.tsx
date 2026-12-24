@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { groupNavigation, isActiveLink, type NavLink } from "@/lib/navigation";
+import { CreateMenu } from "@/components/create-menu";
 import { UiIcon, routeIcon } from "@/components/ui-icon";
 import { openCommandPalette } from "@/components/command-palette";
 import { UserMenu } from "@/components/user-menu";
@@ -53,6 +54,7 @@ export function WorkspaceTopbar({ links, unreadCount, account }: { links: NavLin
     </div>
     <button type="button" className="topbar-searchbar" onClick={openCommandPalette}><UiIcon name="search"/><span>Rechercher une rubrique</span><kbd>Ctrl K</kbd></button>
     <div className="workspace-topbar-actions">
+      <CreateMenu staff={account.staff} contentManager={account.contentManager} variant="icon"/>
       <button type="button" className="topbar-search" onClick={openCommandPalette} aria-label="Rechercher"><UiIcon name="search"/></button>
       <Link className="notification-button" href="/notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} non lues` : "Notifications"}><UiIcon name="bell"/>{unreadCount > 0 && <i aria-hidden="true">{unreadCount > 9 ? "9+" : unreadCount}</i>}</Link>
       <UserMenu name={account.name} role={account.role} avatarUrl={account.avatarUrl} userId={account.id} admin={account.admin}/>

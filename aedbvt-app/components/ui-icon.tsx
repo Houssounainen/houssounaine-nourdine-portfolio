@@ -57,6 +57,11 @@ const paths = {
   mapPin: <><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></>,
   pencil: <path d="m4 20 4-1 11-11a2.1 2.1 0 0 0-3-3L5 16Z M14 6l3 3"/>,
   share: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></>,
+  mic: <><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></>,
+  play: <path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.2-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7Z" fill="currentColor"/>,
+  pause: <path d="M8 5v14M16 5v14" strokeWidth="4"/>,
+  checks: <path d="m2.5 12.5 4 4 8-9m-3 8 1.5 1.5 8.5-9.5"/>,
+  arrowDown: <path d="M12 5v14m-6-6 6 6 6-6"/>,
 } as const;
 
 export type IconName = keyof typeof paths;

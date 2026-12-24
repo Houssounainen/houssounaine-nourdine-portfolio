@@ -10,7 +10,8 @@ import { uploadFinancialAttachment } from "@/lib/financial-files";
 import "@/app/manage.css";
 import { ConfirmButton } from "@/components/confirm-button";
 import { cancelPayment, deleteBudgetLine, deleteExpense, deletePayment, reopenBudget, updateExpense, updatePayment } from "./edit-actions";
-import { dayOfMonth } from "@/lib/format";
+import { dayOfMonth, todayIso } from "@/lib/format";
+import { AssetList, WalletAction, WalletActionFace, WalletHero } from "@/components/wallet";
 
 const fmt = (value: number) => value.toLocaleString("fr-FR") + " Ar";
 const budgetStatus: Record<string,string> = { draft: "Brouillon", approved: "Approuvé", closed: "Clôturé" };
@@ -67,15 +68,30 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
   const allLedger=ledger||[];
   // Les soldes portent sur toutes les écritures, pas seulement sur les 120 affichées.
-  const totals:{income:number|null;expense:number|null;account_id:string|null;category_id:string|null}[]=[];
+  const totals:{income:number|null;expense:number|null;account_id:string|null;category_id:string|null;entry_date:string}[]=[];
   for(let from=0;;from+=1000){
-    const {data:chunk}=await supabase.from("finance_ledger").select("income,expense,account_id,category_id").order("entry_date").order("id").range(from,from+999);
+    const {data:chunk}=await supabase.from("finance_ledger").select("income,expense,account_id,category_id,entry_date").order("entry_date").order("id").range(from,from+999);
     totals.push(...(chunk||[]));
     if(!chunk||chunk.length<1000) break;
   }
   const totalIncome=totals.reduce((sum,row)=>sum+Number(row.income||0),0);
   const totalExpense=totals.reduce((sum,row)=>sum+Number(row.expense||0),0);
   const balance=totalIncome-totalExpense;
+
+  // Courbe des 30 derniers jours : on part du solde actuel et on remonte le temps.
+  const today=todayIso();
+  const flowByDay=new Map<string,number>();
+  totals.forEach((row)=>{const day=String(row.entry_date).slice(0,10);flowByDay.set(day,(flowByDay.get(day)||0)+Number(row.income||0)-Number(row.expense||0));});
+  const points:{label:string;value:number}[]=[];
+  let running=balance-[...flowByDay].filter(([day])=>day>today).reduce((sum,[,value])=>sum+value,0);
+  for(let back=0;back<30;back++){
+    const date=new Date(today+"T12:00:00Z");date.setUTCDate(date.getUTCDate()-back);
+    points.unshift({label:back?date.toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"UTC"}):"Aujourd’hui",value:running});
+    running-=flowByDay.get(date.toISOString().slice(0,10))||0;
+  }
+  const monthRows=totals.filter((row)=>String(row.entry_date).startsWith(today.slice(0,7)));
+  const monthIncome=monthRows.reduce((sum,row)=>sum+Number(row.income||0),0);
+  const monthExpense=monthRows.reduce((sum,row)=>sum+Number(row.expense||0),0);
 
   const accountBalances=(accounts||[]).map((account)=>{
     const rows=totals.filter((row)=>row.account_id===account.id);
@@ -192,6 +208,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   </form>;
 
   const paymentSheet=(variant:"primary"|"secondary"="primary")=><Sheet label="Encaisser une cotisation" title="Enregistrer une cotisation" description="Le reçu est généré à la confirmation." icon="wallet" variant={variant}>{paymentForm}</Sheet>;
+  const paymentAction=<Sheet label="Encaisser une cotisation" title="Enregistrer une cotisation" description="Le reçu est généré à la confirmation." triggerClassName="wallet-action is-main" trigger={<WalletActionFace icon="arrowDown" label="Encaisser"/>}>{paymentForm}</Sheet>;
+  const expenseAction=<Sheet label="Enregistrer une dépense" title="Enregistrer une dépense" description="Sortie de trésorerie imputée à une catégorie et un compte." triggerClassName="wallet-action" trigger={<WalletActionFace icon="arrowUp" label="Dépenser"/>}>{expenseForm}</Sheet>;
   const expenseSheet=(variant:"primary"|"secondary"="secondary")=><Sheet label="Dépense" title="Enregistrer une dépense" description="Sortie de trésorerie imputée à une catégorie et un compte." icon="arrowUp" variant={variant}>{expenseForm}</Sheet>;
 
   /* ———— Vues ———— */
@@ -202,20 +220,16 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       {key:"account",label:"Compte",mode:"select",options:(accounts||[]).map(a=>({value:a.id,label:a.name}))},
       {key:"category",label:"Catégorie",mode:"select",options:(categories||[]).map(c=>({value:c.id,label:c.code+" · "+c.name}))},
     ]}
-    table={<tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th className="num">Entrée</th><th className="num">Sortie</th></tr>}
     empty={<div className="panel empty-state mg-empty-auto"><p>Aucune écriture.</p>{paymentSheet()}</div>}
     items={allLedger.map(row=>({
       id:row.source_type+"-"+row.id,
       text:[row.label,row.reference,categoryMap.get(row.category_id)?.name,accountMap.get(row.account_id)?.name].filter(Boolean).join(" "),
       facets:{flow:Number(row.income)>0?"in":"out",account:row.account_id||"",category:row.category_id||""},
-      node:<tr>
-        <td>{new Date(row.entry_date).toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"})}</td>
-        <td>{row.label}{row.reference&&<small>{row.reference}</small>}</td>
-        <td>{categoryMap.get(row.category_id)?.name||"—"}</td>
-        <td>{accountMap.get(row.account_id)?.name||"—"}</td>
-        <td className="num money-in">{Number(row.income)>0?fmt(Number(row.income)):"—"}</td>
-        <td className="num money-out">{Number(row.expense)>0?fmt(Number(row.expense)):"—"}</td>
-      </tr>,
+      node:<div className="list-row is-static tx">
+        <span className={"tx-icon "+(Number(row.income)>0?"is-in":"is-out")} aria-hidden="true"><UiIcon name={Number(row.income)>0?"arrowDown":"arrowUp"}/></span>
+        <div><b>{row.label}</b><small>{[categoryMap.get(row.category_id)?.name,accountMap.get(row.account_id)?.name,row.reference].filter(Boolean).join(" · ")||"—"}</small></div>
+        <div className="tx-end"><strong className={"amt "+(Number(row.income)>0?"positive":"")}>{Number(row.income)>0?"+ "+fmt(Number(row.income)):"− "+fmt(Number(row.expense))}</strong><small>{new Date(row.entry_date).toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"Indian/Antananarivo"})}</small></div>
+      </div>,
     }))}
   />;
 
@@ -304,22 +318,14 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
   return (
     <section className="page manage-page">
-      <header className="page-header">
-        <div><h1>Finances</h1><p>Solde {fmt(balance)} sur {totals.length} écriture{totals.length>1?"s":""}, {accountBalances.length} compte{accountBalances.length>1?"s actifs":" actif"}.</p></div>
-        <div className="header-actions"><Link className="button secondary" href="/finance/rapport-ag"><UiIcon name="document"/>Rapport d’AG</Link><Link className="button secondary" href="/finance/mobile"><UiIcon name="phone"/>Paiements mobiles</Link><Link className="button secondary" href="/finance/dues"><UiIcon name="users"/>Cotisations</Link>{expenseSheet()}{paymentSheet()}</div>
-      </header>
+      <h1 className="sr-only">Finances</h1>
 
       {erreur&&<p className="form-error" role="alert">{erreur}</p>}
-      <div className="mg-stats stat-grid manage-stats">
-        <article><a className="stat-link" href="#journal"><small>Recettes enregistrées</small><strong>{fmt(totalIncome)}</strong><span>cotisations et factures</span></a></article>
-        <article><a className="stat-link" href="#depenses"><small>Dépenses enregistrées</small><strong>{fmt(totalExpense)}</strong><span>sorties de trésorerie</span></a></article>
-        <article><a className="stat-link" href="#journal"><small>Solde global</small><strong>{fmt(balance)}</strong><span>tous comptes confondus</span></a></article>
-        <article><a className="stat-link" href="#budget"><small>Budget courant</small><strong>{activeBudget?.label || "—"}</strong><span>{activeBudget?(budgetStatus[activeBudget.status]||activeBudget.status):"à créer"}</span></a></article>
+      <div className="wallet-grid">
+        <WalletHero label="Solde de l’association" value={balance} delta={monthIncome-monthExpense} deltaLabel="ce mois-ci" points={points} chartLabel="Solde des 30 derniers jours"
+          actions={<>{paymentAction}{expenseAction}<WalletAction href="/finance/dues" icon="users" label="Cotisations"/><WalletAction href="/finance/mobile" icon="phone" label="Mobile"/><WalletAction href="/finance/rapport-ag" icon="document" label="Rapport"/></>}/>
+        <AssetList title="Comptes" total={balance} accounts={accountBalances.map(account=>({name:account.name,balance:account.balance,kind:account.provider||({cash:"Espèces",bank:"Banque",mobile_money:"Mobile money",mobile:"Mobile money"} as Record<string,string>)[account.kind]||account.kind}))}/>
       </div>
-
-      {accountBalances.length>0&&<div className="account-strip">
-        {accountBalances.map((account)=><article className="panel" key={account.id}><small>{account.provider || ({cash:"Espèces",bank:"Banque",mobile_money:"Mobile money",mobile:"Mobile money"} as Record<string,string>)[account.kind] || account.kind}</small><b>{account.name}</b><strong>{fmt(account.balance)}</strong><small>Entrées {fmt(account.income)} · Sorties {fmt(account.expense)}</small></article>)}
-      </div>}
 
       <Tabs tabs={[
         {id:"journal",label:"Journal",count:allLedger.length,content:journalView},

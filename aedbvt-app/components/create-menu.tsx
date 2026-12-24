@@ -18,7 +18,7 @@ export function createItems(staff: boolean, contentManager: boolean): Item[] {
 }
 
 /** Bouton « Créer » : toutes les actions de création à un seul endroit. */
-export function CreateMenu({ staff, contentManager, variant = "button" }: { staff: boolean; contentManager: boolean; variant?: "button" | "fab" }) {
+export function CreateMenu({ staff, contentManager, variant = "button" }: { staff: boolean; contentManager: boolean; variant?: "button" | "icon" }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -31,7 +31,7 @@ export function CreateMenu({ staff, contentManager, variant = "button" }: { staf
   }, [open]);
 
   return <div className={`create-menu variant-${variant}${open ? " is-open" : ""}`} ref={root}>
-    <button type="button" className={variant === "fab" ? "fab" : "button primary create-trigger"} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(value => !value)} aria-label="Créer">
+    <button type="button" className={variant === "icon" ? "topbar-create" : "button primary create-trigger"} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(value => !value)} aria-label="Créer">
       <UiIcon name="plus"/>{variant === "button" && <span>Créer</span>}
     </button>
     {open && <div className="create-popover" role="menu">

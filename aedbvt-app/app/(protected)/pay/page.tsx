@@ -6,6 +6,7 @@ import { OPERATORS, PAYMENT_STATUS, ariary, isOperator, type Operator } from "@/
 import { isMissingTable, relativeTime } from "@/lib/format";
 import { PayForm, PayInstructions, ProviderWaiting } from "@/components/pay-flow";
 import { UiIcon } from "@/components/ui-icon";
+import { WalletAction } from "@/components/wallet";
 import { cancelPayment } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,15 +21,8 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   if (!context.user) redirect("/login");
   const userId = context.user.id;
 
-  const { data: member } = await supabase.from("members").select("id,phone,full_name").eq("profile_id", userId).maybeSingle();
-  const header = <header className="shop-hero shop-hero-pay pay-hero">
-    <div className="shop-hero-text">
-      <h1>Paiements</h1>
-      <p>Réglez votre cotisation par MVola, Orange Money ou Airtel Money. Le reçu est généré dès la validation.</p>
-      <div className="pay-hero-ops" aria-hidden="true">{(Object.keys(OPERATORS) as Operator[]).map(key => <span key={key} className={`pay-op-mark op-${key}`}>{OPERATORS[key].short}</span>)}</div>
-    </div>
-    <div className="shop-hero-side"><Link className="button shop-hero-cta" href="/me#carte"><UiIcon name="user"/>Mon espace</Link></div>
-  </header>;
+  const { data: member } = await supabase.from("members").select("id,phone,full_name,member_number").eq("profile_id", userId).maybeSingle();
+  const header = <header className="page-header"><div><h1>Payer</h1></div></header>;
   if (!member) return <section className="page">{header}<p className="notice">Votre compte n’est pas encore lié à une fiche membre. Contactez le secrétariat.</p></section>;
 
   const [{ data: dues }, settingsResult, paymentsResult, { data: receipts }] = await Promise.all([
@@ -58,10 +52,10 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const steps = ["Montant", "Paiement", "Vérification", "Reçu"];
 
   return <section className="page pay-page">
-    {header}
+    <h1 className="sr-only">Payer</h1>
     {params.erreur && <p className="error-box" role="alert">{params.erreur}</p>}
 
-    {cycles.length > 0 || selected ? <ol className="pay-stepper" aria-label="Étapes du paiement">
+    {inProgress || step > 2 ? <ol className="pay-stepper" aria-label="Étapes du paiement">
       {steps.map((label, index) => {
         const n = index + 1;
         const state = n < step || (step === 4 && n === 4) ? "done" : n === step ? "current" : "todo";
@@ -94,27 +88,33 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
           </dl>
         </article>}
 
-        {!inProgress && <article className="panel pay-checkout">
-          <div className={`pay-summary${cycles.length ? "" : " is-clear"}`}>
-            <div className="pay-summary-top">
-              <span><UiIcon name={cycles.length ? "wallet" : "check"}/>Cotisation AEDBVT</span>
-              <small>{member.full_name}</small>
-            </div>
-            <small className="pay-summary-label">{cycles.length ? "Reste à régler" : "Situation"}</small>
-            <strong className="pay-summary-amount">{cycles.length ? ariary(totalDue) : "Vous êtes à jour"}</strong>
-            <div className="pay-summary-foot">{cycles.length ? cycles.map(cycle => <span key={cycle.id}>{cycle.label} · {ariary(cycle.balance)}</span>) : <span>Aucune cotisation en attente. Merci !</span>}</div>
+        {!inProgress && <>
+          <div className="pay-card" aria-label="Ma cotisation">
+            <div className="pay-card-top"><span>AEDBVT</span><UiIcon name="wallet"/></div>
+            <small>{cycles.length ? "Reste à régler" : "Cotisation"}</small>
+            <strong className="amt">{cycles.length ? ariary(totalDue) : "À jour"}</strong>
+            <div className="pay-card-foot"><span><small>Membre</small>{member.full_name}</span><span><small>N°</small>{member.member_number || "—"}</span></div>
           </div>
-          {cycles.length > 0 && pendingAmount > 0 && <p className="notice" role="status">{ariary(pendingAmount)} déjà déclarés sont en cours de vérification par la trésorerie. Attendez leur validation avant de payer à nouveau.</p>}
-          {cycles.length ? <PayForm cycles={cycles} numbers={numbers} defaultPhone={member.phone || ""} apiOperators={apiOperators}/> : null}
-        </article>}
+          <nav className="wallet-actions pay-actions" aria-label="Raccourcis">
+            {cycles.length > 0 && <WalletAction href="#payer" icon="arrowUp" label="Payer"/>}
+            <WalletAction href="/me#recus" icon="receipt" label="Reçus"/>
+            <WalletAction href="/bilan" icon="chart" label="Bilan"/>
+            <WalletAction href="/me#carte" icon="user" label="Ma carte"/>
+          </nav>
+          {cycles.length > 0 && <article className="panel pay-checkout" id="payer">
+            {cycles.length > 1 && <div className="pay-lines">{cycles.map(cycle => <span key={cycle.id}>{cycle.label}<b className="amt">{ariary(cycle.balance)}</b></span>)}</div>}
+            {pendingAmount > 0 && <p className="notice" role="status">{ariary(pendingAmount)} déjà déclarés sont en cours de vérification par la trésorerie. Attendez leur validation avant de payer à nouveau.</p>}
+            <PayForm cycles={cycles} numbers={numbers} defaultPhone={member.phone || ""} apiOperators={apiOperators}/>
+          </article>}
+        </>}
       </div>
 
       <aside className="pay-side">
         <article className="panel list-card">
-          <header><h2>Historique</h2></header>
+          <header><h2>Mes paiements</h2></header>
           {payments.map(payment => <Link key={payment.id} className="list-row pay-history-row" href={`/pay?id=${payment.id}`} style={{ gridTemplateColumns: "auto minmax(0,1fr) auto" }}>
             {isOperator(payment.operator) ? <span className={`pay-op-mark op-${payment.operator}`} aria-hidden="true">{OPERATORS[payment.operator].short}</span> : <i className="pay-dot" style={{ background: "var(--faint)" }} aria-hidden="true"/>}
-            <div><b>{ariary(payment.amount)}</b><small>{payment.reference} · {relativeTime(payment.created_at)}</small></div>
+            <div><b className="amt">{ariary(payment.amount)}</b><small>{payment.reference} · {relativeTime(payment.created_at)}</small></div>
             <span className={`badge ${PAYMENT_STATUS[payment.status]?.tone || ""}`}>{PAYMENT_STATUS[payment.status]?.label || payment.status}</span>
           </Link>)}
           {!payments.length && <p className="list-empty pay-empty"><UiIcon name="receipt"/>Aucun paiement mobile pour l’instant.</p>}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { UiIcon } from "@/components/ui-icon";
@@ -9,7 +9,10 @@ import {
   CHAT_MAX_LENGTH, chatErrorMessage, isChatMessage, loadChatPage, mergeChatMessages,
   reconcileChatMessages, removeChatMessage, sendChatMessage, synchronizeChat, type ChatMessage,
 } from "@/lib/chat";
+import { VoiceComposer, VoiceMessage } from "@/components/voice";
+import { VOICE_BODY, discardVoice, uploadVoice, type VoiceClip } from "@/lib/voice";
 import "@/app/chat.css";
+import "@/app/msg.css";
 
 type Props = {
   viewerId: string;
@@ -21,6 +24,10 @@ type Props = {
   people?: Record<string, ChatPerson>;
   /** Membres actifs, pour la liste latérale du salon. */
   members?: ChatPerson[];
+  /** Liste des discussions, à gauche sur ordinateur. */
+  aside?: ReactNode;
+  /** Les vocaux sont-ils activés dans la base ? */
+  voiceReady?: boolean;
 };
 
 export type ChatPerson = { id: string; full_name: string; avatar_url: string | null };
@@ -35,7 +42,7 @@ const timeLabel = (date: string) => new Date(date).toLocaleTimeString("fr-FR", {
   hour: "2-digit", minute: "2-digit", timeZone: "Indian/Antananarivo",
 });
 
-export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMore, initiallyUnavailable, people: initialPeople = {}, members = [] }: Props) {
+export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMore, initiallyUnavailable, people: initialPeople = {}, members = [], aside, voiceReady = false }: Props) {
   const [client] = useState(() => createClient());
   const [messages, setMessages] = useState(initialMessages);
   const messagesRef = useRef(initialMessages);
@@ -255,12 +262,32 @@ export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMor
     }
   }
 
+  async function sendVoice(clip: VoiceClip) {
+    if (blockedRef.current || !online) return false;
+    setError(null);
+    let path = "";
+    try {
+      const voice = await uploadVoice(clip, "chat");
+      path = voice.audio_path;
+      const message = await sendChatMessage(client, crypto.randomUUID(), VOICE_BODY, viewerId, voice);
+      nearBottom.current = true;
+      updateMessages(current => mergeChatMessages(current, [message]));
+      return true;
+    } catch (reason) {
+      if (path) void discardVoice(path);
+      if (mounted.current) setError(path ? chatErrorMessage(reason) : "Le message vocal n’a pas pu partir. Vérifiez votre connexion.");
+      return false;
+    }
+  }
+
   async function remove(id: string) {
     if (removingId || blockedRef.current) return;
     setRemovingId(id);
     setError(null);
+    const removed = messagesRef.current.find(row => row.id === id);
     try {
       const message = await removeChatMessage(client, id);
+      if (removed?.audio_path && removed.author_id === viewerId) void discardVoice(removed.audio_path);
       updateMessages(current => mergeChatMessages(current, [message]));
       if (mounted.current) setConfirmId(null);
     } catch {
@@ -276,8 +303,6 @@ export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMor
     if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
   }
 
-  const last = messages[messages.length - 1];
-  const me = people[viewerId] || members.find(member => member.id === viewerId);
   const nameOf = (message: ChatMessage) => people[message.author_id]?.full_name || message.author_name;
   const photoOf = (id: string) => people[id]?.avatar_url || null;
   const participants = members.length ? members : Object.values(people).filter(person => person.full_name);
@@ -286,27 +311,12 @@ export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMor
 
   return <section className="page chat-page soc-chat">
     <div className="chat-layout soc-chat-layout">
-      <aside className="soc-chat-list" aria-label="Conversations">
-        <header><h1>Discussions</h1></header>
-        <div className="soc-chat-convo is-active" aria-current="true">
-          <span className="soc-chat-group-icon"><UiIcon name="chat"/></span>
-          <span className="soc-chat-convo-text"><b>Salon général</b><small>{last ? `${last.author_id === viewerId ? "Vous" : nameOf(last).split(/\s+/)[0]} : ${last.deleted_at ? "message retiré" : last.body}` : "Aucun message pour l’instant"}</small></span>
-          {last && <time dateTime={last.created_at}>{timeLabel(last.created_at)}</time>}
-        </div>
-        {participants.length > 0 && <>
-          <p className="soc-chat-list-label">Membres · {participants.length}</p>
-          <ul className="soc-chat-members">
-            {participants.slice(0, 30).map(person => <li key={person.id}><Link href={`/people/${person.id}`}>
-              <Avatar name={person.full_name} url={person.avatar_url} size={36}/>
-              <span>{person.full_name}{person.id === viewerId && <small> (vous)</small>}</span>
-            </Link></li>)}
-          </ul>
-        </>}
-      </aside>
+      {aside}
       <section className="chat-room" aria-labelledby="chat-room-title">
         <header className="chat-room-header">
-          <span className="soc-chat-group-icon"><UiIcon name="chat"/></span>
-          <div className="soc-chat-room-title"><h2 id="chat-room-title">Salon général</h2><p>Tous les membres actifs · le Bureau peut retirer un message</p></div>
+          <Link className="msg-back" href="/messages" aria-label="Retour aux messages"><UiIcon name="arrow"/></Link>
+          <span className="soc-chat-group-icon"><UiIcon name="users"/></span>
+          <div className="soc-chat-room-title"><h2 id="chat-room-title">Salon général</h2><p>{participants.length > 1 ? `${participants.length} membres` : "Tous les membres actifs"} · le Bureau peut retirer un message</p></div>
           {participants.length > 0 && <span className="soc-chat-stack"><AvatarStack people={participants.map(person => ({ name: person.full_name, url: person.avatar_url }))} max={4} size={28}/></span>}
           <span className={`chat-connection ${live && online && !blocked ? "is-live" : ""}`} role="status"><i aria-hidden="true"/>{blocked ? "Accès fermé" : !online ? "Hors connexion" : syncing ? "Synchronisation…" : live ? "En direct" : "Actualisation auto"}</span>
         </header>
@@ -339,7 +349,7 @@ export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMor
                       {!joinsPrev && !own && <div className="chat-message-meta"><b>{name}</b></div>}
                       <div className="soc-msg-line">
                         <div className={`chat-bubble ${message.deleted_at ? "is-removed" : ""}`} onClick={() => setSelectedId(current => current === message.id ? null : message.id)} onDoubleClick={() => { if (!message.deleted_at) void toggleLike(message.id); }}>
-                          {message.deleted_at ? <em>Message retiré</em> : message.body}
+                          {message.deleted_at ? <em>Message retiré</em> : message.audio_path ? <VoiceMessage path={message.audio_path} seconds={message.audio_seconds || 1} peaks={message.audio_peaks}/> : message.body}
                           <time className="soc-msg-time" dateTime={message.created_at} title={day}>{timeLabel(message.created_at)}</time>
                           {!message.deleted_at && like?.count ? <span className={`soc-msg-reaction${like.liked ? " is-liked" : ""}`} aria-hidden="true"><UiIcon name="heart"/>{like.count > 1 && like.count}</span> : null}
                         </div>
@@ -363,11 +373,10 @@ export function ChatRoom({ viewerId, canModerate, initialMessages, initialHasMor
             {error && <p className="chat-error" role="alert">{error}</p>}
             <label htmlFor="chat-draft" className="sr-only">Message</label>
             <div className="chat-composer-input">
-              <Avatar name={me?.full_name || "Vous"} url={me?.avatar_url || null} size={36} className="soc-composer-avatar"/>
-              <textarea ref={composer} id="chat-draft" name="message" value={draft} maxLength={CHAT_MAX_LENGTH} rows={1} placeholder="Écrire un message…" aria-describedby="chat-composer-hint" onChange={event => setDraft(event.target.value)} onKeyDown={event => {
+              <textarea ref={composer} id="chat-draft" name="message" value={draft} maxLength={CHAT_MAX_LENGTH} rows={1} placeholder="Message" aria-describedby="chat-composer-hint" onChange={event => setDraft(event.target.value)} onKeyDown={event => {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); form.current?.requestSubmit(); }
               }}/>
-              <button className="button primary chat-send" type="submit" disabled={sending || !online || !draft.trim()} aria-busy={sending}><UiIcon name="send"/><span>{sending ? "Envoi…" : "Envoyer"}</span></button>
+              {draft.trim() ? <button className="button primary chat-send" type="submit" disabled={sending || !online || !draft.trim()} aria-busy={sending}><UiIcon name="send"/><span>{sending ? "Envoi…" : "Envoyer"}</span></button> : <VoiceComposer ready={voiceReady} disabled={!online} onSend={sendVoice}/>}
             </div>
             <div className="chat-composer-footer" id="chat-composer-hint"><span>Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne</span><span>{draft.length.toLocaleString("fr-FR")} / 2 000</span></div>
           </form>

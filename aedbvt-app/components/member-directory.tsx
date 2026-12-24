@@ -97,13 +97,13 @@ export function MemberDirectory({
         const canInvite=member.status==="active"&&Boolean(member.email)&&!member.account_activated_at;
         return <tr key={member.id}>
           <td><span className="mg-person"><Avatar name={member.full_name} url={member.profile_id?avatars[member.profile_id]:null} size={36}/><span><Link className="mg-person-link" href={"/members/"+member.id}><b>{member.full_name||"Sans nom"}</b></Link>{member.email&&<small className="member-email">{member.email}</small>}</span></span></td>
-          <td><span className="mg-mono">{member.member_number||"—"}</span></td>
-          <td>{member.village||"—"}</td>
-          <td>{[member.program,member.study_level].filter(Boolean).join(" · ")||"—"}</td>
-          <td>{member.phone||"—"}</td>
-          <td><span className={"badge onboarding-"+(accountOff?"pending":member.account_activated_at?"active":member.profile_id?"invited":"pending")}>{onboarding}</span></td>
-          <td><span className={"badge mg-status mg-status-"+member.status+(member.status==="active"?" ok":"")}>{MEMBER_STATUS_LABELS[member.status]||member.status}</span></td>
-          <td>
+          <td data-col="N°"><span className="mg-mono">{member.member_number||"—"}</span></td>
+          <td data-col="Village">{member.village||"—"}</td>
+          <td data-col="Études">{[member.program,member.study_level].filter(Boolean).join(" · ")||"—"}</td>
+          <td data-col="Contact">{member.phone||"—"}</td>
+          <td data-col="Compte"><span className={"badge onboarding-"+(accountOff?"pending":member.account_activated_at?"active":member.profile_id?"invited":"pending")}>{onboarding}</span></td>
+          <td data-col="Statut"><span className={"badge mg-status mg-status-"+member.status+(member.status==="active"?" ok":"")}>{MEMBER_STATUS_LABELS[member.status]||member.status}</span></td>
+          <td data-col="Accès">
             {canInvite?<div className="mg-access-actions">
               <AccessLinkButton memberId={member.id} action={linkAction} label={member.profile_id?"Nouveau lien":"Copier le lien"} compact/>
               <form action={inviteAction}>
