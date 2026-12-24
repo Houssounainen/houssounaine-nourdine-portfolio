@@ -173,7 +173,6 @@ button.org-chip.hm-org-chip.is-vacant { background: var(--bg-subtle); box-shadow
 .hm-ann-summary b { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius); background: color-mix(in srgb, var(--lvl) 14%, var(--card)); color: color-mix(in srgb, var(--lvl) 80%, #101828); font-size: 12px; }
 .hm-ann-list { display: grid; gap: 12px; }
 .hm-ann { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: start; overflow: hidden; padding: 18px 18px 16px 22px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-sm); transition: box-shadow .18s, transform .18s; }
-.hm-ann::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--lvl); }
 .hm-ann:hover { box-shadow: var(--shadow-md); }
 .hm-ann.level-urgent { background: var(--bg-muted); }
 .hm-ann.level-alert { background: var(--bg-muted); }

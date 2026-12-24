@@ -60,7 +60,7 @@
 .official-totals > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .official-totals > div:last-child { border-bottom: 0; }
 .official-totals .official-grand { background: var(--navy, #07162f); color: #fff; font-size: 15px; font-weight: 800; }
-.official-words { margin: 0; padding: 12px 14px; border-left: 3px solid var(--gold, #f8b900); background: var(--gold-soft); font-size: 13px; line-height: 1.5; }
+.official-words { margin: 0; padding: 14px 18px; border-radius: 16px; background: var(--gold-soft); font-size: 13px; line-height: 1.5; }
 .official-words b { font-style: italic; }
 .official-notes { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; }
 .official-receipt { display: grid; gap: 10px; margin: 0; font-size: 15px; line-height: 1.7; }
@@ -204,7 +204,7 @@
 .agr-in { color: var(--ok); }
 .agr-out { color: #b42318; }
 .agr-text { margin: 0; line-height: 1.55; }
-.agr-quote { padding: 12px 14px; border-left: 3px solid var(--gold, #f8b900); background: var(--gold-soft); white-space: pre-line; }
+.agr-quote { padding: 14px 18px; border-radius: 16px; background: var(--gold-soft); white-space: pre-line; }
 .agr-note { margin: 0; color: var(--muted); font-size: 12px; }
 .agr-empty { color: var(--muted); font-style: italic; }
 .agr-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
