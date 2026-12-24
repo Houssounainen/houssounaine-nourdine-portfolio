@@ -42,6 +42,7 @@ export function Composer({ action, authorName, authorAvatar, canAnnounce, defaul
       <Avatar name={authorName} url={authorAvatar} size={42}/>
       <label className="sr-only" htmlFor="composer-body">Votre publication</label>
       <textarea ref={area} id="composer-body" name="body" rows={expanded ? 4 : 1} maxLength={3000} placeholder={`Quoi de neuf${firstName ? `, ${firstName}` : ""} ?`} onFocus={() => setExpanded(true)}/>
+      {!expanded && <button type="button" className="soc-composer-photo" onClick={() => open(true, "photo")}><UiIcon name="image"/><span>Photo</span></button>}
     </div>
     {!expanded && <div className="soc-composer-quick">
       <button type="button" onClick={() => open(true, "photo")}><span className="icon-tile" style={{ "--tile": "var(--ok)" } as React.CSSProperties}><UiIcon name="image"/></span>Photo</button>

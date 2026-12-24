@@ -4,7 +4,6 @@ import { getAccessContext } from "@/lib/server-access";
 import { normalizeRole, ROLE_LABELS } from "@/lib/access";
 import { Avatar, AvatarStack } from "@/components/avatar";
 import { UiIcon } from "@/components/ui-icon";
-import { ROLE_COLORS } from "@/lib/social";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Annuaire" };
@@ -35,6 +34,12 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     (!params.village || person.village === params.village)
     && (!params.program || person.program === params.program)
     && (!needle || [person.full_name, person.program, person.village, person.study_level].some(value => value?.toLocaleLowerCase("fr").includes(needle))));
+  const byLetter = new Map<string, PersonRow[]>();
+  for (const person of [...people].sort((a, b) => a.full_name.localeCompare(b.full_name, "fr"))) {
+    const letter = (person.full_name.trim()[0] || "#").normalize("NFD")[0].toLocaleUpperCase("fr");
+    byLetter.set(letter, [...(byLetter.get(letter) || []), person]);
+  }
+  const groups = [...byLetter];
   const filtered = Boolean(q || params.village || params.program);
   const current = { q: q || undefined, village: params.village, program: params.program };
 
@@ -70,23 +75,24 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
     {error && <p className="notice">L’annuaire n’a pas pu être chargé. Actualisez la page.</p>}
     {filtered && <p className="soc-people-count">{people.length} résultat{people.length > 1 ? "s" : ""} · <Link href="/people">Effacer les filtres</Link></p>}
-    <div className="soc-people-grid">
-      {people.map(person => {
-        const role = normalizeRole(person.role);
-        const color = ROLE_COLORS[role];
-        return <Link className="soc-person-card" key={person.id} href={`/people/${person.id}`}>
-          <span className="soc-person-cover" aria-hidden="true"/>
-          <Avatar name={person.full_name} url={person.avatar_url} size={76} ring/>
-          <b>{person.full_name}{person.id === context.user.id && <small> · vous</small>}</b>
-          <span className="soc-role-badge" style={{ "--role": color } as React.CSSProperties}>{ROLE_LABELS[role]}</span>
-          <span className="soc-person-meta">
-            {(person.program || person.study_level) && <span><UiIcon name="cap"/>{[person.program, person.study_level].filter(Boolean).join(" · ")}</span>}
-            {person.village && <span><UiIcon name="mapPin"/>{person.village}</span>}
-          </span>
-          <span className="soc-person-cta">Voir le profil</span>
-        </Link>;
-      })}
-    </div>
+    {!filtered && <nav className="soc-contacts-quick" aria-label="Raccourcis">
+      <Link href="/messages"><span><UiIcon name="mail"/></span><b>Messages privés</b><small>Écrire à un membre</small></Link>
+      <Link href="/chat"><span><UiIcon name="chat"/></span><b>Discussion générale</b><small>Parler à toute l’association</small></Link>
+    </nav>}
+    {groups.map(([letter, group]) => <section className="soc-contacts" key={letter} aria-label={`Membres, lettre ${letter}`}>
+      <h2>{letter}</h2>
+      <div>
+        {group.map(person => {
+          const role = normalizeRole(person.role);
+          const line = [person.program, person.study_level, person.village].filter(Boolean).join(" · ");
+          return <Link className="soc-contact" key={person.id} href={`/people/${person.id}`}>
+            <Avatar name={person.full_name} url={person.avatar_url} size={52}/>
+            <span><b>{person.full_name}</b><small>{line || "Profil à compléter"}</small></span>
+            {person.id === context.user?.id ? <em>Vous</em> : role !== "membre" ? <em>{ROLE_LABELS[role]}</em> : null}
+          </Link>;
+        })}
+      </div>
+    </section>)}
     {!people.length && !error && <div className="panel soc-empty">
       <h2>Aucun membre trouvé</h2>
       <p>{filtered ? "Essayez un autre nom, une autre filière ou un autre village." : "Les membres actifs apparaîtront ici."}</p>

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const PALETTE = ["#1d4fd7", "#0b7a5c", "#c2410c", "#b3246b", "#0b72a8", "#8a5a00", "#4a5a78"];
 
-function hue(name: string) {
+export function colorOf(name: string) {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return PALETTE[hash % PALETTE.length];
@@ -20,7 +20,7 @@ export function initialsOf(name?: string | null) {
  * couleur stable dérivée du nom. `href` rend l’avatar cliquable vers le profil.
  */
 export function Avatar({ name, url, size = 36, href, ring = false, className = "" }: { name?: string | null; url?: string | null; size?: number; href?: string; ring?: boolean; className?: string }) {
-  const style = { width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)), "--avatar-bg": hue(name || "?") } as React.CSSProperties;
+  const style = { width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)), "--avatar-bg": colorOf(name || "?") } as React.CSSProperties;
   const content = url
     // eslint-disable-next-line @next/next/no-img-element
     ? <img src={url} alt="" loading="lazy" width={size} height={size}/>

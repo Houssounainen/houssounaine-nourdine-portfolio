@@ -3,7 +3,7 @@ import { getAccessContext } from "@/lib/server-access";
 import { can, normalizeRole, ROLE_LABELS } from "@/lib/access";
 import { isMissingTable, relativeTime } from "@/lib/format";
 import { getPeople } from "@/lib/people";
-import { Avatar, AvatarStack } from "@/components/avatar";
+import { Avatar, AvatarStack, colorOf } from "@/components/avatar";
 import { Composer, PostImages } from "@/components/community";
 import { POST_CATEGORIES, POST_CATEGORY_STYLE } from "@/lib/social";
 import { PostEngagement } from "@/components/like-button";
@@ -65,6 +65,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const stories = members.filter(member => member.id !== userId)
     .sort((a, b) => (recentRank.get(a.id) ?? 9999) - (recentRank.get(b.id) ?? 9999))
     .slice(0, 14);
+  const latestPost = new Map<string, Post>();
+  for (const post of [...posts].sort((a, b) => b.created_at.localeCompare(a.created_at))) if (!latestPost.has(post.author_id)) latestPost.set(post.author_id, post);
   const newcomers = [...members].sort((a, b) => String(b.joined_at || "").localeCompare(String(a.joined_at || ""))).slice(0, 4);
   const library = (libraryRows || []) as LibraryItem[];
 
@@ -72,16 +74,25 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     {header}
     <div className="community-layout soc-layout">
       <div className="community-feed soc-feed">
-        <nav className="soc-stories panel" aria-label="Membres actifs">
+        <nav className="soc-stories panel" aria-label="Dernières nouvelles des membres">
           <Link className="soc-story is-me" href="/community?new=1#composer">
-            <span className="soc-story-ring"><Avatar name={myName} url={me?.avatar_url || null} size={58}/><i aria-hidden="true"><UiIcon name="plus"/></i></span>
-            <small>Publier</small>
+            <span className="soc-story-top"><Avatar name={myName} url={me?.avatar_url || null} size={72}/></span>
+            <i aria-hidden="true"><UiIcon name="plus"/></i>
+            <b>Publier</b>
           </Link>
-          {stories.map(member => <Link className={`soc-story${recentRank.has(member.id) ? " is-active" : ""}`} key={member.id} href={`/people/${member.id}`}>
-            <span className="soc-story-ring"><Avatar name={member.full_name} url={member.avatar_url} size={58}/></span>
-            <small>{member.full_name.split(/\s+/)[0]}</small>
-          </Link>)}
-          {!stories.length && <p className="soc-stories-empty">Les membres actifs apparaîtront ici.</p>}
+          {stories.map(member => {
+            const post = latestPost.get(member.id);
+            const photo = post?.images[0];
+            return <Link className={`soc-story${post ? " is-active" : ""}${photo ? " has-photo" : ""}`} key={member.id} href={post ? `#post-${post.id}` : `/people/${member.id}`} style={{ "--tone": colorOf(member.full_name) } as React.CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {photo && <img className="soc-story-photo" src={photo} alt="" loading="lazy"/>}
+              <Avatar name={member.full_name} url={member.avatar_url} size={post ? 40 : 64}/>
+              {!photo && post?.body && <span className="soc-story-text">{post.body}</span>}
+              {(post?.images.length || 0) > 1 && <em aria-label={`${post?.images.length} photos`}>{post?.images.length}</em>}
+              <b>{member.full_name}</b>
+            </Link>;
+          })}
+          {!stories.length && <p className="soc-stories-empty">Les nouvelles des membres apparaîtront ici.</p>}
         </nav>
 
         <Composer action={createPost} authorName={myName} authorAvatar={me?.avatar_url || null} canAnnounce={staff} defaultOpen={params.new === "1"}/>
