@@ -238,10 +238,7 @@
   .soc-people-search { flex-wrap: wrap; padding: 8px 8px 8px 16px; border-radius: var(--radius); }
   .soc-people-search input { flex-basis: calc(100% - 40px); }
   .soc-people-search select { flex: 1; max-width: none; }
-  .soc-profile.page { width: calc(100% - 28px); }
   .soc-profile-banner { height: 130px; }
-  .soc-profile-avatar .ui-avatar, .soc-profile-avatar .avatar-editor { width: 104px !important; height: 104px !important; }
-  .soc-profile-actions { order: 3; }
   .soc-profile-bio { margin-inline: auto; }
   .soc-profile-facts { justify-content: center; }
   .soc-profile-posts { gap: 3px; margin: 0 -14px; }
