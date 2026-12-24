@@ -9,9 +9,10 @@
 
 .gm-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; }
 .gm-card { --gm-a: var(--brand-royal); --gm-ink: #fff; position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 216px; padding: 22px; border: 0; border-radius: 28px; background: var(--gm-a); color: var(--gm-ink); }
-.gm-card:nth-child(2) { --gm-a: var(--brand-gold); --gm-ink: #2a1c00; }
-.gm-card:nth-child(3) { --gm-a: #0b7a5c; }
-.gm-card:nth-child(4) { --gm-a: #c4283b; }
+.gm-card:nth-child(1) { --gm-a: var(--brand-royal) !important; }
+.gm-card:nth-child(2) { --gm-a: var(--brand-gold) !important; --gm-ink: #2a1c00; }
+.gm-card:nth-child(3) { --gm-a: #0b7a5c !important; }
+.gm-card:nth-child(4) { --gm-a: #c4283b !important; }
 .gm-card.active { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--gm-a); }
 .gm-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .gm-badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: var(--radius); background: var(--bg-muted); color: var(--text-2); font-size: 12px; font-weight: 600; }

@@ -123,7 +123,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                 <small><time dateTime={post.created_at}>{relativeTime(post.created_at)}</time><span className="soc-cat-pill" style={{ "--cat": style.color } as React.CSSProperties}><UiIcon name={style.icon}/>{POST_CATEGORIES[post.category] || "Social"}</span></small>
               </div>
               {(mine || staff) && <details className="post-menu">
-                <summary aria-label="Options de la publication"><UiIcon name="grid"/></summary>
+                <summary aria-label="Options de la publication"><UiIcon name="more"/></summary>
                 <div>
                   {staff && <form action={togglePin}><input type="hidden" name="id" value={post.id}/><input type="hidden" name="pinned" value={String(!post.pinned)}/><button type="submit"><UiIcon name="pin"/>{post.pinned ? "Désépingler" : "Épingler en haut"}</button></form>}
                   <form action={deletePost}><input type="hidden" name="id" value={post.id}/><button type="submit" className="danger"><UiIcon name="trash"/>Supprimer</button></form>
