@@ -147,3 +147,11 @@
   [data-theme="dark"] .oc-photo .ui-avatar { border-color: var(--card); }
   [data-theme="dark"] :is(.gm-board-tabs button.active, .button.shop-hero-cta) { background: #2f62e6; }
 }
+
+/* ———— Empilement : le même écart entre deux blocs, partout ———— */
+.workspace-main .page > :is(.panel, .content-grid, .soc-me-grid) + :is(.panel, .content-grid, .soc-me-grid) { margin-top: 16px; }
+.workspace-main form.panel { align-content: start; }
+.hm-ticket-foot .button { min-height: 34px; height: 34px; padding: 0 14px; font-size: 13.5px; }
+@media (pointer: coarse) { .hm-ticket-foot .button { min-height: 44px; height: 44px; } }
+.soc-people-search { border-radius: 28px; background: var(--bg-subtle); box-shadow: none; }
+.soc-people-search select { border-radius: var(--pill); background-color: var(--card); }
