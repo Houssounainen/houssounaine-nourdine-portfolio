@@ -83,7 +83,7 @@ export default async function AssetDetailPage({
       <article className="panel">
         <div className="panel-head"><div><span className="eyebrow">Historique</span><h2>Événements du bien</h2></div><span>{events?.length||0}</span></div>
         <div className="asset-event-list">
-          {(events||[]).map((event)=><div key={event.id}><span className="badge">{event.event_type}</span><div><b>{event.details||"Mise à jour"}</b><small>{event.previous_location&&event.new_location?event.previous_location+" → "+event.new_location:""}{event.new_custodian_id?" · "+(profileMap.get(event.new_custodian_id)?.full_name||"détenteur"):""}</small></div><time>{new Date(event.created_at).toLocaleString("fr-FR")}</time></div>)}
+          {(events||[]).map((event)=><div key={event.id}><span className="badge">{event.event_type}</span><div><b>{event.details||"Mise à jour"}</b><small>{event.previous_location&&event.new_location?event.previous_location+" → "+event.new_location:""}{event.new_custodian_id?" · "+(profileMap.get(event.new_custodian_id)?.full_name||"détenteur"):""}</small></div><time>{new Date(event.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time></div>)}
           {!events?.length&&<p>Aucun événement.</p>}
         </div>
       </article>

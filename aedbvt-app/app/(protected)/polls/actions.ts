@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
 import { sendPushToAll } from "@/lib/push";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,7 +16,7 @@ function done(path = "/polls", message?: string, error = false) {
 
 export async function createPoll(formData: FormData) {
   const { allowed, supabase, user } = await getAccessContext("staff");
-  if (!allowed || !user) return;
+  if (!allowed || !user) return failBack(FEEDBACK.denied);
   const question = String(formData.get("question") || "").trim().slice(0, 240);
   const details = String(formData.get("details") || "").trim().slice(0, 1000) || null;
   const options = [...new Set(String(formData.get("options") || "").split("\n").map(x => x.trim().slice(0, 120)).filter(Boolean))].slice(0, 12);
@@ -36,7 +37,7 @@ export async function createPoll(formData: FormData) {
   const { error: optionsError } = await supabase.from("poll_options").insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
   if (optionsError) {
     // Pas de sondage sans choix : on retire la question restée seule.
-    await supabase.from("polls").delete().eq("id", poll.id);
+    await supabase.from("polls").delete().eq("id", poll.id); // au mieux : ne bloque pas l’action principale
     return done("/polls", "Le sondage n’a pas pu être créé. Réessayez.", true);
   }
   if (formData.get("notify") === "on") {
@@ -47,7 +48,7 @@ export async function createPoll(formData: FormData) {
 
 export async function votePoll(formData: FormData) {
   const { allowed, supabase } = await getAccessContext();
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const pollId = String(formData.get("poll_id") || "");
   const choices = formData.getAll("option").map(String).filter(x => UUID.test(x));
   if (!UUID.test(pollId) || !choices.length) return done("/polls", "Choisissez au moins une réponse.", true);
@@ -58,18 +59,18 @@ export async function votePoll(formData: FormData) {
 
 export async function closePoll(formData: FormData) {
   const { allowed, supabase } = await getAccessContext("staff");
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const pollId = String(formData.get("poll_id") || "");
-  if (!UUID.test(pollId)) return;
-  await supabase.from("polls").update({ closed_at: new Date().toISOString() }).eq("id", pollId);
+  if (!UUID.test(pollId)) return failBack(FEEDBACK.missing);
+  await must(supabase.from("polls").update({ closed_at: new Date().toISOString() }).eq("id", pollId));
   done("/polls", "Sondage clos");
 }
 
 export async function deletePoll(formData: FormData) {
   const { allowed, supabase } = await getAccessContext("staff");
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const pollId = String(formData.get("poll_id") || "");
-  if (!UUID.test(pollId)) return;
-  await supabase.from("polls").delete().eq("id", pollId);
+  if (!UUID.test(pollId)) return failBack(FEEDBACK.missing);
+  await must(supabase.from("polls").delete().eq("id", pollId));
   done("/polls", "Sondage supprimé");
 }

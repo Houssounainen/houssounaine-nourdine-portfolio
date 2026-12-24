@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
 import { provisionMemberAccount } from "@/lib/member-onboarding";
+import { todayIso } from "@/lib/format";
 
 const villages=["Darsalama","Bandrani-Vouani"];
 const statuses=["pending","active","inactive"];
@@ -20,7 +21,7 @@ export async function addMember(formData: FormData) {
   const village=String(formData.get("village")||"").trim();
   const email=String(formData.get("email")||"").trim().toLowerCase();
   const status=String(formData.get("status")||"active");
-  const joined_at=String(formData.get("joined_at")||"").trim()||new Date().toISOString().slice(0,10);
+  const joined_at=String(formData.get("joined_at")||"").trim()||todayIso();
   const member_number=String(formData.get("member_number")||"").trim()||null;
 
   if(!full_name) fail("Le nom complet est obligatoire.");

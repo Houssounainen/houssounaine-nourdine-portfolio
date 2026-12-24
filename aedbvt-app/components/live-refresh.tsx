@@ -20,6 +20,7 @@ export function LiveRefresh({ userId }: { userId: string }) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef(false);
+  const firstEventAt = useRef(0);
 
   useEffect(() => {
     const busy = () => {
@@ -29,12 +30,22 @@ export function LiveRefresh({ userId }: { userId: string }) {
     const flush = () => {
       if (document.visibilityState !== "visible" || busy()) { pending.current = true; return; }
       pending.current = false;
+      firstEventAt.current = 0;
       router.refresh();
     };
     const schedule = () => {
+      // Une rafale de changements (ouverture d’un exercice de cotisations, import de membres…)
+      // ne doit pas recharger la page en boucle : on regroupe, avec une attente maximale,
+      // et un petit délai au hasard pour que tous les membres ne rechargent pas à la même seconde.
+      const lite = !!document.documentElement.dataset.lite;
+      const now = Date.now();
+      if (!firstEventAt.current) firstEventAt.current = now;
+      const quiet = lite ? 20_000 : 1_500;
+      const maxWait = lite ? 60_000 : 8_000;
+      const jitter = Math.floor(Math.random() * (lite ? 5_000 : 1_500));
+      const delay = Math.max(0, Math.min(quiet + jitter, firstEventAt.current + maxWait - now));
       if (timer.current) clearTimeout(timer.current);
-      // En économie de données, on regroupe les mises à jour pour moins consommer.
-      timer.current = setTimeout(flush, document.documentElement.dataset.lite ? 20000 : 1200);
+      timer.current = setTimeout(flush, delay);
     };
     const resume = () => { if (pending.current) schedule(); };
 

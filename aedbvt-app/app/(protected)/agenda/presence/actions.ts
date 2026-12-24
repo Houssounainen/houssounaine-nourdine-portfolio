@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 export type CheckInResult =
   | { ok: true; name: string; number: string | null; status: string; already: boolean }
@@ -41,10 +42,10 @@ export async function checkInMember(kind: string, targetId: string, scanned: str
 
 export async function removeCheckIn(formData: FormData) {
   const { allowed, supabase } = await getAccessContext("staff");
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const id = String(formData.get("id") || "");
   const path = String(formData.get("path") || "/agenda");
-  if (!UUID.test(id)) return;
-  await supabase.from("attendance_checkins").delete().eq("id", id);
+  if (!UUID.test(id)) return failBack(FEEDBACK.missing);
+  await must(supabase.from("attendance_checkins").delete().eq("id", id));
   revalidatePath(path.startsWith("/agenda/presence/") ? path : "/agenda");
 }

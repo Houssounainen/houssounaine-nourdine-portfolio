@@ -48,7 +48,7 @@ export default async function IssuanceDetailPage({params,searchParams}:{params:P
           <div className="approval-steps">
             <div className={item.secretary_approved_at?"done":""}><b>1. Secrétariat</b><span>{item.secretary_approved_at?"Validé par "+(profileMap.get(item.secretary_approved_by||"")?.full_name||"un responsable"):"En attente"}</span></div>
             <div className={item.presidency_approved_at?"done":""}><b>2. Présidence / Bureau</b><span>{item.presidency_approved_at?"Validé par "+(profileMap.get(item.presidency_approved_by||"")?.full_name||"un responsable"):"En attente"}</span></div>
-            <div className={item.issued_at?"done":""}><b>3. Délivrance</b><span>{item.issued_at?"Délivré le "+new Date(item.issued_at).toLocaleString("fr-FR"):"Non délivré"}</span></div>
+            <div className={item.issued_at?"done":""}><b>3. Délivrance</b><span>{item.issued_at?"Délivré le "+new Date(item.issued_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Non délivré"}</span></div>
           </div>
         </article>
 

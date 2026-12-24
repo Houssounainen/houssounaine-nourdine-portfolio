@@ -9,6 +9,7 @@ import { FilterList } from "@/components/manage/filter-list";
 import { createCorrespondence, createIssuance, createTemplate } from "./actions";
 import "@/app/manage.css";
 import { PageIcon } from "@/components/manage/page-icon";
+import { dayOfMonth } from "@/lib/format";
 
 const correspondenceStatus:Record<string,string>={
   draft:"Brouillon",registered:"Enregistré",review:"En traitement / validation",approved:"Approuvé",
@@ -23,7 +24,7 @@ const okStatuses=["approved","dispatched","issued","registered"];
 function DateChip({value}:{value?:string|null}){
   if(!value) return <span className="date-chip" aria-hidden="true"><b>—</b></span>;
   const date=new Date(value.length<=10?value+"T12:00:00":value);
-  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
+  return <span className="date-chip"><b>{dayOfMonth(date)}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
 }
 
 export default async function AdministrationPage(){

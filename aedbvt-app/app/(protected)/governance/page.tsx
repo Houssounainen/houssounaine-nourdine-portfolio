@@ -7,6 +7,7 @@ import { UiIcon } from "@/components/ui-icon";
 import { FilterList } from "@/components/manage/filter-list";
 import { createAssembly, createElection } from "./actions";
 import "@/app/manage.css";
+import { dayOfMonth } from "@/lib/format";
 
 const statusLabel:Record<string,string>={draft:"Brouillon",published:"Convoquée",open:"Ouverte",closed:"Clôturée",archived:"Archivée",cancelled:"Annulée"};
 const electionStatus:Record<string,string>={draft:"Brouillon",published:"Publiée",open:"Scrutin ouvert",closed:"Clôturée",cancelled:"Annulée"};
@@ -16,7 +17,7 @@ const statusClass=(status:string)=>status==="open"?" ok":status==="published"?" 
 function DateChip({value}:{value?:string|null}){
   if(!value) return <span className="date-chip" aria-hidden="true"><b>—</b></span>;
   const date=new Date(value.length<=10?value+"T12:00:00":value);
-  return <span className="date-chip"><b>{date.getDate()}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
+  return <span className="date-chip"><b>{dayOfMonth(date)}</b><small>{date.toLocaleDateString("fr-FR",{month:"short",timeZone:"Indian/Antananarivo"}).replace(".","")}</small></span>;
 }
 
 export default async function GovernancePage() {

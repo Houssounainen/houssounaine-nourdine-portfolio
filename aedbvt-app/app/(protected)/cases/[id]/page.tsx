@@ -79,7 +79,7 @@ export default async function CaseDetailPage({params}:{params:Promise<{id:string
             <span className={"badge case-priority-"+item.priority}>{item.priority}</span>
             <span className={"badge case-status-"+item.status}>{statusLabels[item.status]||item.status}</span>
           </div>
-          <time>{new Date(item.created_at).toLocaleString("fr-FR")}</time>
+          <time>{new Date(item.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time>
         </div>
         <span className="eyebrow">{categoryLabels[item.category]||item.category}</span>
         <h2>{item.subject}</h2>
@@ -89,7 +89,7 @@ export default async function CaseDetailPage({params}:{params:Promise<{id:string
         {manager&&<div className="case-admin-meta">
           <span><small>Déposé par</small><b>{submitter?.full_name||"Compte membre"}</b></span>
           <span><small>Responsable</small><b>{assigned?.full_name||"Non attribué"}</b></span>
-          <span><small>Dernière mise à jour</small><b>{new Date(item.updated_at).toLocaleString("fr-FR")}</b></span>
+          <span><small>Dernière mise à jour</small><b>{new Date(item.updated_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</b></span>
         </div>}
       </article>
 
@@ -125,7 +125,7 @@ export default async function CaseDetailPage({params}:{params:Promise<{id:string
                 <b>{author?.full_name||"AEDBVT"}</b>
                 <span>{update.event_type}</span>
                 {update.visibility==="staff"&&<span className="badge case-internal">Note interne</span>}
-                <time>{new Date(update.created_at).toLocaleString("fr-FR")}</time>
+                <time>{new Date(update.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time>
               </div>
               <p>{update.message}</p>
             </div>

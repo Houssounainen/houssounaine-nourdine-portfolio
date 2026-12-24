@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { sendPushToAll } from "@/lib/push";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 function toToliaraIso(value: string) {
   if (!value) return new Date().toISOString();
@@ -20,10 +21,10 @@ async function context() {
 
 export async function createEvent(formData: FormData) {
   const { supabase, user, role } = await context();
-  if (!user || !isStaff(role)) return;
+  if (!user || !isStaff(role)) return failBack(FEEDBACK.denied);
   const title = String(formData.get("title") || "").trim();
   const starts = String(formData.get("starts_at") || "").trim();
-  if (!title || !starts) return;
+  if (!title || !starts) return failBack(FEEDBACK.missing);
 
   const description=String(formData.get("description") || "").trim();
   const location=String(formData.get("location") || "").trim();
@@ -52,10 +53,10 @@ export async function createEvent(formData: FormData) {
 
 export async function createMeeting(formData: FormData) {
   const { supabase, user, role } = await context();
-  if (!user || !isStaff(role)) return;
+  if (!user || !isStaff(role)) return failBack(FEEDBACK.denied);
   const title = String(formData.get("title") || "").trim();
   const starts = String(formData.get("starts_at") || "").trim();
-  if (!title || !starts) return;
+  if (!title || !starts) return failBack(FEEDBACK.missing);
 
   const agenda = String(formData.get("agenda") || "").split("\n").map((x) => x.trim()).filter(Boolean);
   const location=String(formData.get("location") || "").trim();
@@ -82,40 +83,40 @@ export async function createMeeting(formData: FormData) {
 
 export async function toggleEventRegistration(formData: FormData) {
   const { supabase, user } = await context();
-  if (!user) return;
+  if (!user) return failBack(FEEDBACK.signedOut);
   const eventId = String(formData.get("event_id") || "");
   const current = String(formData.get("current") || "off");
-  if (!eventId) return;
+  if (!eventId) return failBack(FEEDBACK.missing);
 
   if (current === "on") {
-    await supabase.from("event_registrations").delete().eq("event_id", eventId).eq("user_id", user.id);
+    await must(supabase.from("event_registrations").delete().eq("event_id", eventId).eq("user_id", user.id));
   } else {
-    await supabase.from("event_registrations").upsert({ event_id: eventId, user_id: user.id, status: "going", updated_at: new Date().toISOString() });
+    await must(supabase.from("event_registrations").upsert({ event_id: eventId, user_id: user.id, status: "going", updated_at: new Date().toISOString() }));
   }
   revalidatePath("/agenda");
 }
 
 export async function toggleMeetingAttendance(formData: FormData) {
   const { supabase, user } = await context();
-  if (!user) return;
+  if (!user) return failBack(FEEDBACK.signedOut);
   const meetingId = String(formData.get("meeting_id") || "");
   const current = String(formData.get("current") || "off");
-  if (!meetingId) return;
+  if (!meetingId) return failBack(FEEDBACK.missing);
 
   if (current === "on") {
-    await supabase.from("meeting_attendance").delete().eq("meeting_id", meetingId).eq("user_id", user.id);
+    await must(supabase.from("meeting_attendance").delete().eq("meeting_id", meetingId).eq("user_id", user.id));
   } else {
-    await supabase.from("meeting_attendance").upsert({ meeting_id: meetingId, user_id: user.id, status: "confirmed", updated_at: new Date().toISOString() });
+    await must(supabase.from("meeting_attendance").upsert({ meeting_id: meetingId, user_id: user.id, status: "confirmed", updated_at: new Date().toISOString() }));
   }
   revalidatePath("/agenda");
 }
 
 export async function saveMeetingMinutes(formData: FormData) {
   const { supabase, role } = await context();
-  if (!isStaff(role)) return;
+  if (!isStaff(role)) return failBack(FEEDBACK.denied);
   const meetingId = String(formData.get("meeting_id") || "");
   const minutes = String(formData.get("minutes") || "").trim();
-  if (!meetingId) return;
-  await supabase.from("meetings").update({ minutes }).eq("id", meetingId);
+  if (!meetingId) return failBack(FEEDBACK.missing);
+  await must(supabase.from("meetings").update({ minutes }).eq("id", meetingId));
   revalidatePath("/agenda");
 }
