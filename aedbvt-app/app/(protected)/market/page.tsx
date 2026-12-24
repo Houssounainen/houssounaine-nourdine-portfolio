@@ -46,7 +46,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
         <label>Catégorie<select name="category" defaultValue="autre">{MARKET_CATEGORIES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         <label>État<select name="condition" defaultValue=""><option value="">Non précisé</option>{MARKET_CONDITIONS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
       </div>
-      <label>Prix (Ar)<input name="price" type="number" min={0} step={100} inputMode="numeric" placeholder="Vide = prix à discuter"/></label>
+      <label>Prix (Ar)<input name="price" type="number" min={0} step={1} inputMode="numeric" placeholder="Vide = prix à discuter"/></label>
       <label>Description<textarea name="description" rows={4} maxLength={2000} placeholder="État, dimensions, lieu de remise…"/></label>
       <label>Contact<input name="contact" type="tel" maxLength={120} defaultValue="" placeholder="Téléphone ou WhatsApp" autoComplete="tel"/></label>
       <button type="submit" className="button primary">Publier l’annonce</button>

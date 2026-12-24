@@ -51,7 +51,7 @@ export function PayForm({ cycles, numbers, defaultPhone, apiOperators }: { cycle
       </label>)}
     </fieldset>
     <div className="form-two">
-      <label>Montant (Ar)<input name="amount" type="number" inputMode="numeric" min={100} max={cycle?.balance || undefined} step={100} required value={amount || ""} onChange={event => setAmount(Number(event.target.value))}/></label>
+      <label>Montant (Ar)<input name="amount" type="number" inputMode="numeric" min={100} max={cycle?.balance || undefined} step={1} required value={amount || ""} onChange={event => setAmount(Number(event.target.value))}/></label>
       <label>Votre numéro<input name="phone" type="tel" inputMode="tel" required value={phone} placeholder="034 00 000 00" onChange={event => { setPhone(event.target.value); const guess = guessOperator(event.target.value); if (guess && available.includes(guess)) setOperator(guess); }}/></label>
     </div>
     {cycle && amount < cycle.balance && amount > 0 && <p className="muted" style={{ margin: 0 }}>Paiement partiel : il restera {ariary(cycle.balance - amount)} à régler.</p>}
