@@ -108,6 +108,7 @@ export function navigationForRole(role:string|null|undefined):[string,string][]{
     ["/games","Jeux"],
     ["/announcements","Annonces"],
     ["/organization","Organigramme"],
+    ["/bilan","Bilan financier"],
     ["/governance","Gouvernance"],
     ["/cases","Signalements"],
   ];
