@@ -58,7 +58,7 @@
 .tx-icon.is-in { background: var(--ok-soft); color: var(--ok); }
 .tx-icon svg { width: 20px; height: 20px; }
 .list-row.tx b { font-size: 15.5px; font-weight: 600; }
-.list-row.tx small { font-size: 13.5px; }
+.list-row.tx small { overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
 .list-row.tx .tx-end { justify-items: end; }
 .tx-end strong { font-size: 16px; font-weight: 650; white-space: nowrap; }
 .tx-end strong.positive { color: var(--ok); }
@@ -73,10 +73,10 @@
 .flows-scale { position: absolute; top: -10px; left: 0; padding-right: 8px; background: var(--card); color: var(--muted); font-size: 12.5px; }
 .flows-plot button { display: grid; flex: 1; justify-items: center; min-width: 0; padding: 0 0 4px; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
 .flows-plot button.is-on { background: var(--bg-muted); color: var(--text); }
-.flows-plot span:not(.flows-scale) { display: flex; width: min(24px, 60%); height: 92px; }
+.flows-plot span:not(.flows-scale) { display: flex; width: min(24px, 60%); height: 76px; }
 .flows-plot .up { align-items: flex-end; border-bottom: 1px solid var(--line-strong); }
-.flows-plot .down { height: 60px; align-items: flex-start; overflow: hidden; }
-.flows-plot .down i { max-height: 100%; border-radius: 0 0 4px 4px; background: var(--flow-out); }
+.flows-plot .down { align-items: flex-start; }
+.flows-plot .down i { border-radius: 0 0 4px 4px; background: var(--flow-out); }
 .flows-plot i { width: 100%; border-radius: 4px 4px 0 0; background: var(--flow-in); }
 .flows-plot small { font-size: 12.5px; text-transform: capitalize; }
 
@@ -100,7 +100,7 @@
 @media (max-width: 900px) { .wallet-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) {
   .wallet-hero { margin: 0 -16px; padding: 14px 20px 24px; border-radius: 0 0 28px 28px; }
-  .wallet-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 8px 2px; }
-  .wallet-action { width: auto; font-size: 13px; }
+  .wallet-actions { flex-wrap: nowrap; gap: 2px; }
+  .wallet-action { flex: 1 1 0; width: auto; min-width: 0; font-size: 13px; }
   .pay-card { width: 100%; }
 }
