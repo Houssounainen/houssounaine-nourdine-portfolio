@@ -1,5 +1,5 @@
 /* Bilan financier : entrées et sorties d’un mois sur la même barre. */
 .bilan-page .analytics-bars .bilan-month { display: grid; gap: 3px; height: auto; background: transparent; border-radius: 0; }
-.bilan-page .analytics-bars .bilan-month i { height: 6px; min-width: 2px; border-radius: 999px; background: var(--ok); }
+.bilan-page .analytics-bars .bilan-month i { height: 6px; min-width: 2px; border-radius: 0; background: var(--ok); }
 .bilan-page .analytics-bars .bilan-month i.out { background: var(--coral); }
 .bilan-page > .panel { margin: 14px 0; }

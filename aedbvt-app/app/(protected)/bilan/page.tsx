@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { UiIcon } from "@/components/ui-icon";
-import { PageIcon } from "@/components/manage/page-icon";
 import "@/app/manage.css";
 import "@/app/bilan.css";
 
@@ -57,7 +56,7 @@ export default async function FinancialOverviewPage() {
 
   if (!summary) {
     return <section className="page manage-page">
-      <header className="page-header"><div><PageIcon href="/bilan" icon="chart"/><h1>Bilan financier</h1></div></header>
+      <header className="page-header"><div><h1>Bilan financier</h1></div></header>
       <article className="panel warning"><h2>Bilan indisponible</h2><p>{summaryResult.error?.code === "42501" ? "Le bilan financier est réservé aux membres actifs de l’association." : "Le bilan n’a pas pu être chargé. Réessayez dans un instant."}</p></article>
     </section>;
   }
@@ -83,20 +82,20 @@ export default async function FinancialOverviewPage() {
   return (
     <section className="page manage-page bilan-page">
       <header className="page-header">
-        <div><PageIcon href="/bilan" icon="chart"/><h1>Bilan financier</h1><p>Les comptes de l’association, ouverts à tous les membres. Seuls des totaux sont affichés : personne ne voit ce qu’un autre membre a payé.</p></div>
+        <div><h1>Bilan financier</h1><p>Les comptes de l’association, ouverts à tous les membres. Seuls des totaux sont affichés : personne ne voit ce qu’un autre membre a payé.</p></div>
         {manager && <div className="header-actions"><Link className="button secondary" href="/finance"><UiIcon name="wallet"/>Gérer les finances</Link></div>}
       </header>
 
       <div className="mg-stats stat-grid manage-stats">
-        <article><span className="icon-tile" style={{ "--tile": "var(--accent)" } as React.CSSProperties}><UiIcon name="wallet"/></span><small>En caisse aujourd’hui</small><strong>{fmt(totals.balance)}</strong><span>tous comptes confondus</span></article>
-        <article><span className="icon-tile" style={{ "--tile": "var(--ok)" } as React.CSSProperties}><UiIcon name="arrowUp"/></span><small>Total des recettes</small><strong>{fmt(totals.income)}</strong><span>dont {fmt(totals.dues)} de cotisations</span></article>
-        <article><span className="icon-tile" style={{ "--tile": "var(--coral)" } as React.CSSProperties}><UiIcon name="arrow"/></span><small>Total des dépenses</small><strong>{fmt(totals.expense)}</strong><span>{expenses.length ? expenses.length + " poste" + (expenses.length > 1 ? "s" : "") : "aucune dépense enregistrée"}</span></article>
-        <article><span className="icon-tile" style={{ "--tile": "var(--violet)" } as React.CSSProperties}><UiIcon name="chart"/></span><small>Budget de l’exercice</small><strong>{budget?.label || "Non voté"}</strong><span>{budget ? day(budget.starts_on) + " → " + day(budget.ends_on) : "en attente du bureau"}</span></article>
+        <article><small>En caisse aujourd’hui</small><strong>{fmt(totals.balance)}</strong><span>tous comptes confondus</span></article>
+        <article><small>Total des recettes</small><strong>{fmt(totals.income)}</strong><span>dont {fmt(totals.dues)} de cotisations</span></article>
+        <article><small>Total des dépenses</small><strong>{fmt(totals.expense)}</strong><span>{expenses.length ? expenses.length + " poste" + (expenses.length > 1 ? "s" : "") : "aucune dépense enregistrée"}</span></article>
+        <article><small>Budget de l’exercice</small><strong>{budget?.label || "Non voté"}</strong><span>{budget ? day(budget.starts_on) + " au " + day(budget.ends_on) : "en attente du bureau"}</span></article>
       </div>
 
       <div className="analytics-grid">
         <article className="panel analytics-panel">
-          <div><span className="eyebrow">D’où vient l’argent</span><h2>Recettes</h2></div>
+          <div><h2>Recettes</h2></div>
           <div className="analytics-bars">
             {[["Cotisations des membres", totals.dues], ["Partenaires et soutiens", totals.partners], ["Prestations facturées", totals.invoices]].map(([label, value]) => <div key={label as string}><span><b>{label}</b><small>{fmt(value as number)}</small></span><div><i style={{ width: pct(value as number, totals.income) + "%" }}/></div></div>)}
           </div>
@@ -104,12 +103,12 @@ export default async function FinancialOverviewPage() {
         </article>
 
         <article className="panel analytics-panel">
-          <div><span className="eyebrow">Où va l’argent</span><h2>Dépenses</h2></div>
+          <div><h2>Dépenses</h2></div>
           {expenses.length ? bars(expenses, totals.expense) : <p className="muted">Aucune dépense n’est encore enregistrée. Le bureau les saisit au fur et à mesure, avec leur justificatif.</p>}
         </article>
 
         <article className="panel analytics-panel">
-          <div><span className="eyebrow">Trésorerie</span><h2>Où est l’argent</h2></div>
+          <div><h2>Où est l’argent</h2></div>
           <div className="dues-history-list">
             {accounts.map(account => <div key={account.name}><span><b>{account.name}</b><small>{accountKinds[account.kind] || "—"}</small></span><strong>{fmt(account.balance)}</strong></div>)}
             {!accounts.length && <p className="muted">Aucun compte de trésorerie n’est ouvert.</p>}
@@ -117,7 +116,7 @@ export default async function FinancialOverviewPage() {
         </article>
 
         <article className="panel analytics-panel">
-          <div><span className="eyebrow">12 derniers mois</span><h2>Entrées et sorties</h2></div>
+          <div><h2>Entrées et sorties</h2></div>
           {summary.months.length ? <div className="analytics-bars">
             {summary.months.map(m => <div key={m.month}><span><b>{monthLabel(m.month)}</b><small>+ {fmt(m.income)} · − {fmt(m.expense)}</small></span><div className="bilan-month"><i style={{ width: pct(Number(m.income), monthMax) + "%" }}/><i className="out" style={{ width: pct(Number(m.expense), monthMax) + "%" }}/></div></div>)}
           </div> : <p className="muted">Aucun mouvement sur les douze derniers mois.</p>}
@@ -125,7 +124,7 @@ export default async function FinancialOverviewPage() {
       </div>
 
       <article className="panel analytics-panel" id="budget">
-        <div><span className="eyebrow">Budget</span><h2>{budget ? "Budget " + budget.label + " : prévu et réalisé" : "Budget de l’exercice"}</h2></div>
+        <div><h2>{budget ? "Budget " + budget.label + " : prévu et réalisé" : "Budget de l’exercice"}</h2></div>
         {budget ? <>
           {budgetIncome.length > 0 && <><p className="eyebrow">Recettes prévues</p>{budgetTable(budgetIncome, "income")}</>}
           {budgetExpense.length > 0 && <><p className="eyebrow">Dépenses prévues</p>{budgetTable(budgetExpense, "expense")}</>}
@@ -134,14 +133,14 @@ export default async function FinancialOverviewPage() {
       </article>
 
       {summary.dues_cycles.length > 0 && <article className="panel analytics-panel">
-        <div><span className="eyebrow">Cotisations</span><h2>Appels de cotisation</h2></div>
+        <div><h2>Appels de cotisation</h2></div>
         <div className="dues-history-list">
           {summary.dues_cycles.map(cycle => <div key={cycle.label + cycle.due_on}><span><b>{cycle.label}</b><small>{cycleStatus[cycle.status] || cycle.status} · échéance {day(cycle.due_on)}</small></span><strong>{fmt(cycle.collected)} encaissés</strong></div>)}
         </div>
       </article>}
 
       <article className="panel analytics-panel" id="mon-compte">
-        <div><span className="eyebrow">Visible par vous seul</span><h2>Mon compte</h2></div>
+        <div><h2>Mon compte</h2><p>Visible par vous seul.</p></div>
         {member ? <>
           <div className="mg-stats stat-grid">
             <article><small>J’ai versé au total</small><strong>{fmt(myTotal)}</strong><span>{myPayments?.length || 0} paiement{(myPayments?.length || 0) > 1 ? "s" : ""} confirmé{(myPayments?.length || 0) > 1 ? "s" : ""}</span></article>
