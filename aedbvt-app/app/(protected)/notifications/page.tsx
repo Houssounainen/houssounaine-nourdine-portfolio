@@ -61,7 +61,7 @@ export default async function NotificationsPage(){
             const group=dayGroup(item.created_at);
             const showGroup=index===0||dayGroup(list[index-1].created_at)!==group;
             const body=<><span className="icon-tile lg solid" style={{"--tile":style.color} as React.CSSProperties}><UiIcon name={style.icon}/></span>
-              <span className="soc-notif-text"><b>{item.title}</b>{item.message&&<span>{item.message}</span>}<small><em style={{color:style.color}}>{style.label}</em> · <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString("fr-FR")}>{relativeTime(item.created_at)}</time></small></span></>;
+              <span className="soc-notif-text"><b>{item.title}</b>{item.message&&<span>{item.message}</span>}<small><em style={{color:style.color}}>{style.label}</em> · <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}>{relativeTime(item.created_at)}</time></small></span></>;
             return <div key={item.id}>
               {showGroup&&<p className="soc-notif-group">{group}</p>}
               <div className={`soc-notif${!item.read_at?" is-unread":""}`}>

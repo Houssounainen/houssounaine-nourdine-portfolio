@@ -70,7 +70,7 @@ export default async function AuditPage({
           <div className="audit-event-head">
             <span className={"badge audit-"+log.action.toLowerCase()}>{log.action}</span>
             <div><b>{log.table_name}</b><small>{log.record_id||"sans identifiant"}</small></div>
-            <div className="audit-event-meta mg-person"><Avatar name={actor?.full_name||"Système"} url={log.actor_id?people.get(log.actor_id)?.avatar_url:null} size={32}/><span><b>{actor?.full_name||"Système / inconnu"}</b><time>{new Date(log.created_at).toLocaleString("fr-FR")}</time></span></div>
+            <div className="audit-event-meta mg-person"><Avatar name={actor?.full_name||"Système"} url={log.actor_id?people.get(log.actor_id)?.avatar_url:null} size={32}/><span><b>{actor?.full_name||"Système / inconnu"}</b><time>{new Date(log.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</time></span></div>
           </div>
           <div className="audit-fields">
             {((log.changed_fields||[]) as string[]).map((field:string)=><span key={field}>{field}</span>)}

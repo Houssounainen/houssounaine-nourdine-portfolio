@@ -71,7 +71,7 @@ export default async function ApplicationsPage({
     <div className="application-review-list">
       {filtered.map((item)=><article className="panel application-review-card" key={item.id}>
         <div className="application-review-head">
-          <Avatar name={item.full_name} size={48}/><span><small>{item.reference}</small><h2>{item.full_name}</h2><em>{new Date(item.submitted_at).toLocaleString("fr-FR")}</em></span>
+          <Avatar name={item.full_name} size={48}/><span><small>{item.reference}</small><h2>{item.full_name}</h2><em>{new Date(item.submitted_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</em></span>
           <span className={"badge application-"+item.status}>{labels[item.status]||item.status}</span>
         </div>
         <div className="application-review-meta">

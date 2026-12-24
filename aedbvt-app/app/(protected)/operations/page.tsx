@@ -9,6 +9,7 @@ import { closeMandate, createCommission, createMandate, createTask, markAllNotif
 import "@/app/manage.css";
 import { Avatar } from "@/components/avatar";
 import { getPeople } from "@/lib/people";
+import { todayIso } from "@/lib/format";
 
 const statusLabel:Record<string,string>={
   backlog:"À planifier",in_progress:"En cours",blocked:"Bloquée",done:"Terminée",cancelled:"Annulée"
@@ -54,7 +55,7 @@ export default async function OperationsPage(){
   const decisionMap=new Map((decisions||[]).map(d=>[d.id,d]));
   const assemblyMap=new Map((assemblies||[]).map(a=>[a.id,a]));
   const commissionMap=new Map((commissions||[]).map(c=>[c.id,c]));
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayIso();
   const rows=tasks||[];
   const activeTasks=rows.filter(t=>!["done","cancelled"].includes(t.status));
   const overdue=activeTasks.filter(t=>t.due_on&&t.due_on<today);

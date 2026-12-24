@@ -32,9 +32,19 @@ export async function startPayment(formData: FormData) {
     try {
       const result = await requestMvolaPayment({ id: payment.id, reference: payment.reference, amount, payerPhone: phone, description: `Cotisation AEDBVT ${payment.reference}` });
       await admin?.rpc("attach_provider_correlation", { p_id: payment.id, p_correlation: result.serverCorrelationId });
-    } catch {
-      await admin?.rpc("provider_settle_mobile_payment", { p_id: payment.id, p_success: false, p_transaction_id: "", p_payload: { error: "request_failed" } });
-      fail("MVola n’a pas pu envoyer la demande. Réessayez ou payez manuellement.");
+    } catch (error) {
+      // MVola a refusé la demande (erreur 4xx) : rien n’a été prélevé, on clôt le paiement.
+      // Délai dépassé, coupure réseau ou panne chez MVola (5xx) : la demande a pu arriver et le membre
+      // peut encore confirmer sur son téléphone. On ne la marque donc pas « échouée » : elle reste
+      // en attente, la trésorerie la vérifie, et le membre ne doit pas payer une seconde fois.
+      const refused = error instanceof Error && /^MVOLA_REQUEST_4\d\d$/.test(error.message);
+      if (refused) {
+        await admin?.rpc("provider_settle_mobile_payment", { p_id: payment.id, p_success: false, p_transaction_id: "", p_payload: { error: "request_refused" } });
+        fail("MVola a refusé la demande. Vérifiez le numéro, ou payez manuellement.");
+      }
+      await notifyTreasury(payment.reference, amount, "MVola (réponse non reçue, à vérifier)");
+      revalidatePath("/pay");
+      redirect(`/pay?id=${payment.id}&erreur=` + encodeURIComponent("MVola tarde à répondre. Si un message de confirmation arrive sur votre téléphone, validez-le. Sinon, ne payez pas une seconde fois : la trésorerie vérifie ce paiement."));
     }
   }
   revalidatePath("/pay");

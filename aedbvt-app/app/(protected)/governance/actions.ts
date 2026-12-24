@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 function toIso(value:string){
   if(!value) return null;
@@ -23,12 +24,12 @@ async function ctx(){
 
 export async function createAssembly(formData:FormData){
   const {supabase,user,role}=await ctx();
-  if(!user||!isStaff(role)) return;
+  if(!user||!isStaff(role)) return failBack(FEEDBACK.denied);
   const title=String(formData.get("title")||"").trim();
   const starts=String(formData.get("starts_at")||"");
-  if(!title||!starts) return;
+  if(!title||!starts) return failBack(FEEDBACK.missing);
   const agenda=String(formData.get("agenda")||"").split("\n").map(x=>x.trim()).filter(Boolean);
-  const {data}=await supabase.from("assemblies").insert({
+  const {data}=await must(supabase.from("assemblies").insert({
     title,
     assembly_type:String(formData.get("assembly_type")||"ordinary"),
     starts_at:toIso(starts),
@@ -39,56 +40,57 @@ export async function createAssembly(formData:FormData){
     notice:String(formData.get("notice")||"").trim()||null,
     status:"draft",
     created_by:user.id,
-  }).select("id").single();
+  }).select("id").single());
   if(data?.id) redirect("/governance/assemblies/"+data.id);
 }
 
 export async function setAssemblyStatus(formData:FormData){
   const {supabase,role}=await ctx();
-  if(!isStaff(role)) return;
+  if(!isStaff(role)) return failBack(FEEDBACK.denied);
   const id=String(formData.get("assembly_id")||"");
   const status=String(formData.get("status")||"");
-  if(!id||!["draft","published","open","closed","archived"].includes(status)) return;
+  if(!id||!["draft","published","open","closed","archived"].includes(status)) return failBack(FEEDBACK.missing);
   const patch:any={status,updated_at:new Date().toISOString()};
   if(status==="published") patch.published_at=new Date().toISOString();
   if(status==="closed") patch.closed_at=new Date().toISOString();
-  await supabase.from("assemblies").update(patch).eq("id",id);
+  await must(supabase.from("assemblies").update(patch).eq("id",id));
   revalidatePath("/governance");
   revalidatePath("/governance/assemblies/"+id);
 }
 
 export async function saveAssemblyMinutes(formData:FormData){
   const {supabase,role}=await ctx();
-  if(!isStaff(role)) return;
+  if(!isStaff(role)) return failBack(FEEDBACK.denied);
   const id=String(formData.get("assembly_id")||"");
-  if(!id) return;
-  await supabase.from("assemblies").update({
+  if(!id) return failBack(FEEDBACK.missing);
+  await must(supabase.from("assemblies").update({
     minutes:String(formData.get("minutes")||"").trim()||null,
     minutes_published:formData.get("minutes_published")==="on",
     updated_at:new Date().toISOString(),
-  }).eq("id",id);
+  }).eq("id",id));
   revalidatePath("/governance/assemblies/"+id);
 }
 
 export async function toggleAssemblyRsvp(formData:FormData){
   const {supabase,user}=await ctx();
-  if(!user) return;
+  if (!user) return failBack(FEEDBACK.signedOut);
   const id=String(formData.get("assembly_id")||"");
   const status=String(formData.get("status")||"attending");
-  if(!id||!["attending","not_attending"].includes(status)) return;
-  await supabase.from("assembly_rsvps").upsert({
+  if(!id||!["attending","not_attending"].includes(status)) return failBack(FEEDBACK.missing);
+  await must(supabase.from("assembly_rsvps").upsert({
     assembly_id:id,user_id:user.id,status,updated_at:new Date().toISOString()
-  },{onConflict:"assembly_id,user_id"});
+  },{onConflict:"assembly_id,user_id"}));
   revalidatePath("/governance/assemblies/"+id);
 }
 
 export async function createProxy(formData:FormData){
   const {supabase,member}=await ctx();
-  if(!member) return;
+  if(!member) return failBack("Cette action est réservée aux membres actifs de l’association.");
   const assemblyId=String(formData.get("assembly_id")||"");
   const holderId=String(formData.get("holder_member_id")||"");
-  if(!assemblyId||!holderId||holderId===member.id) return;
-  await supabase.rpc("set_my_proxy",{p_assembly_id:assemblyId,p_holder_member_id:holderId});
+  if(holderId&&holderId===member.id) return failBack("Vous ne pouvez pas vous donner procuration à vous-même.");
+  if(!assemblyId||!holderId) return failBack(FEEDBACK.missing);
+  await must(supabase.rpc("set_my_proxy",{p_assembly_id:assemblyId,p_holder_member_id:holderId}));
   revalidatePath("/governance/assemblies/"+assemblyId);
 }
 
@@ -97,8 +99,8 @@ export async function respondProxy(formData:FormData){
   const proxyId=String(formData.get("proxy_id")||"");
   const status=String(formData.get("status")||"");
   const assemblyId=String(formData.get("assembly_id")||"");
-  if(!proxyId||!["accepted","rejected"].includes(status)) return;
-  await supabase.rpc("respond_to_proxy",{p_proxy_id:proxyId,p_status:status});
+  if(!proxyId||!["accepted","rejected"].includes(status)) return failBack(FEEDBACK.missing);
+  await must(supabase.rpc("respond_to_proxy",{p_proxy_id:proxyId,p_status:status}));
   revalidatePath("/governance/assemblies/"+assemblyId);
 }
 
@@ -106,32 +108,32 @@ export async function revokeProxy(formData:FormData){
   const {supabase}=await ctx();
   const proxyId=String(formData.get("proxy_id")||"");
   const assemblyId=String(formData.get("assembly_id")||"");
-  if(!proxyId) return;
-  await supabase.rpc("revoke_my_proxy",{p_proxy_id:proxyId});
+  if(!proxyId) return failBack(FEEDBACK.missing);
+  await must(supabase.rpc("revoke_my_proxy",{p_proxy_id:proxyId}));
   revalidatePath("/governance/assemblies/"+assemblyId);
 }
 
 export async function markAttendance(formData:FormData){
   const {supabase,user,role}=await ctx();
-  if(!user||!isStaff(role)) return;
+  if(!user||!isStaff(role)) return failBack(FEEDBACK.denied);
   const assemblyId=String(formData.get("assembly_id")||"");
   const memberId=String(formData.get("member_id")||"");
   const present=String(formData.get("present")||"true")==="true";
-  if(!assemblyId||!memberId) return;
-  await supabase.from("assembly_attendance").upsert({
+  if(!assemblyId||!memberId) return failBack(FEEDBACK.missing);
+  await must(supabase.from("assembly_attendance").upsert({
     assembly_id:assemblyId,member_id:memberId,present,
     checked_in_at:new Date().toISOString(),checked_in_by:user.id
-  },{onConflict:"assembly_id,member_id"});
+  },{onConflict:"assembly_id,member_id"}));
   revalidatePath("/governance/assemblies/"+assemblyId);
 }
 
 export async function createMotion(formData:FormData){
   const {supabase,user,role}=await ctx();
-  if(!user||!isStaff(role)) return;
+  if(!user||!isStaff(role)) return failBack(FEEDBACK.denied);
   const assemblyId=String(formData.get("assembly_id")||"");
   const title=String(formData.get("title")||"").trim();
-  if(!assemblyId||!title) return;
-  await supabase.from("motions").insert({
+  if(!assemblyId||!title) return failBack(FEEDBACK.missing);
+  await must(supabase.from("motions").insert({
     assembly_id:assemblyId,
     title,
     body:String(formData.get("body")||"").trim()||null,
@@ -139,21 +141,21 @@ export async function createMotion(formData:FormData){
     majority_rule:String(formData.get("majority_rule")||"simple"),
     status:"draft",
     created_by:user.id,
-  });
+  }));
   revalidatePath("/governance/assemblies/"+assemblyId);
 }
 
 export async function setMotionStatus(formData:FormData){
   const {supabase,role}=await ctx();
-  if(!isStaff(role)) return;
+  if(!isStaff(role)) return failBack(FEEDBACK.denied);
   const motionId=String(formData.get("motion_id")||"");
   const assemblyId=String(formData.get("assembly_id")||"");
   const status=String(formData.get("status")||"");
-  if(!motionId||!["draft","open","closed","cancelled"].includes(status)) return;
+  if(!motionId||!["draft","open","closed","cancelled"].includes(status)) return failBack(FEEDBACK.missing);
   const patch:any={status};
   if(status==="open") patch.opens_at=new Date().toISOString();
   if(status==="closed") patch.closes_at=new Date().toISOString();
-  await supabase.from("motions").update(patch).eq("id",motionId);
+  await must(supabase.from("motions").update(patch).eq("id",motionId));
   revalidatePath("/governance/assemblies/"+assemblyId);
 }
 
@@ -180,12 +182,12 @@ function voteErrorCode(message?:string){
 
 export async function createElection(formData:FormData){
   const {supabase,user,role}=await ctx();
-  if(!user||!isStaff(role)) return;
+  if(!user||!isStaff(role)) return failBack(FEEDBACK.denied);
   const title=String(formData.get("title")||"").trim();
   const starts=String(formData.get("starts_at")||"");
   const ends=String(formData.get("ends_at")||"");
-  if(!title||!starts||!ends) return;
-  const {data}=await supabase.from("elections").insert({
+  if(!title||!starts||!ends) return failBack(FEEDBACK.missing);
+  const {data}=await must(supabase.from("elections").insert({
     title,
     description:String(formData.get("description")||"").trim()||null,
     starts_at:toIso(starts),
@@ -193,44 +195,44 @@ export async function createElection(formData:FormData){
     rules:String(formData.get("rules")||"").trim()||null,
     status:"draft",
     created_by:user.id,
-  }).select("id").single();
+  }).select("id").single());
   if(data?.id) redirect("/governance/elections/"+data.id);
 }
 
 export async function addElectionPosition(formData:FormData){
   const {supabase,role}=await ctx();
-  if(!isStaff(role)) return;
+  if(!isStaff(role)) return failBack(FEEDBACK.denied);
   const electionId=String(formData.get("election_id")||"");
   const title=String(formData.get("title")||"").trim();
-  if(!electionId||!title) return;
+  if(!electionId||!title) return failBack(FEEDBACK.missing);
   const {count}=await supabase.from("election_positions").select("*",{count:"exact",head:true}).eq("election_id",electionId);
-  await supabase.from("election_positions").insert({election_id:electionId,title,seats:1,sort_order:(count||0)+1});
+  await must(supabase.from("election_positions").insert({election_id:electionId,title,seats:1,sort_order:(count||0)+1}));
   revalidatePath("/governance/elections/"+electionId);
 }
 
 export async function nominateSelf(formData:FormData){
   const {supabase,member}=await ctx();
-  if(!member) return;
+  if(!member) return failBack("Cette action est réservée aux membres actifs de l’association.");
   const positionId=String(formData.get("position_id")||"");
   const electionId=String(formData.get("election_id")||"");
-  if(!positionId) return;
-  await supabase.from("election_candidates").insert({
+  if(!positionId) return failBack(FEEDBACK.missing);
+  await must(supabase.from("election_candidates").insert({
     position_id:positionId,
     member_id:member.id,
     statement:String(formData.get("statement")||"").trim()||null,
     status:"pending",
-  });
+  }));
   revalidatePath("/governance/elections/"+electionId);
 }
 
 export async function reviewCandidate(formData:FormData){
   const {supabase,role}=await ctx();
-  if(!isStaff(role)) return;
+  if(!isStaff(role)) return failBack(FEEDBACK.denied);
   const candidateId=String(formData.get("candidate_id")||"");
   const electionId=String(formData.get("election_id")||"");
   const status=String(formData.get("status")||"");
-  if(!candidateId||!["approved","rejected","withdrawn"].includes(status)) return;
-  await supabase.from("election_candidates").update({status}).eq("id",candidateId);
+  if(!candidateId||!["approved","rejected","withdrawn"].includes(status)) return failBack(FEEDBACK.missing);
+  await must(supabase.from("election_candidates").update({status}).eq("id",candidateId));
   revalidatePath("/governance/elections/"+electionId);
 }
 
@@ -238,20 +240,20 @@ export async function withdrawCandidacy(formData:FormData){
   const {supabase}=await ctx();
   const candidateId=String(formData.get("candidate_id")||"");
   const electionId=String(formData.get("election_id")||"");
-  if(!candidateId) return;
-  await supabase.from("election_candidates").update({status:"withdrawn"}).eq("id",candidateId);
+  if(!candidateId) return failBack(FEEDBACK.missing);
+  await must(supabase.from("election_candidates").update({status:"withdrawn"}).eq("id",candidateId));
   revalidatePath("/governance/elections/"+electionId);
 }
 
 export async function setElectionStatus(formData:FormData){
   const {supabase,role}=await ctx();
-  if(!isStaff(role)) return;
+  if(!isStaff(role)) return failBack(FEEDBACK.denied);
   const id=String(formData.get("election_id")||"");
   const status=String(formData.get("status")||"");
-  if(!id||!["draft","published","open","closed","cancelled"].includes(status)) return;
+  if(!id||!["draft","published","open","closed","cancelled"].includes(status)) return failBack(FEEDBACK.missing);
   const patch:any={status};
   if(status==="published") patch.published_at=new Date().toISOString();
-  await supabase.from("elections").update(patch).eq("id",id);
+  await must(supabase.from("elections").update(patch).eq("id",id));
   revalidatePath("/governance");
   revalidatePath("/governance/elections/"+id);
 }

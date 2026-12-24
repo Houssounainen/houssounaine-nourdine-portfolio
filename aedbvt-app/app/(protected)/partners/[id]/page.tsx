@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { createCommitment, recordPartnerReceipt, updateCommitmentStatus, updatePartner } from "../actions";
+import { todayIso } from "@/lib/format";
 
 const typeLabels:Record<string,string>={donor:"Donateur",sponsor:"Sponsor",institution:"Institution",business:"Entreprise",ngo:"ONG / association",other:"Autre"};
 const statusLabels:Record<string,string>={prospect:"Prospect",contacted:"Contacté",active:"Actif",inactive:"Inactif"};
@@ -72,7 +73,7 @@ export default async function PartnerDetailPage({params}:{params:Promise<{id:str
         <label>Type<select name="contribution_type" defaultValue="donation">{Object.entries(contributionLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
         <label>Montant engagé (Ar)<input type="number" name="pledged_amount" min="0" defaultValue="0"/></label>
         <label>Détail apport en nature<textarea name="in_kind_details" rows={3}/></label>
-        <div className="form-two"><label>Date d’engagement<input type="date" name="pledged_on" defaultValue={new Date().toISOString().slice(0,10)}/></label><label>Échéance<input type="date" name="due_on"/></label></div>
+        <div className="form-two"><label>Date d’engagement<input type="date" name="pledged_on" defaultValue={todayIso()}/></label><label>Échéance<input type="date" name="due_on"/></label></div>
         <label>Notes<textarea name="notes" rows={3}/></label>
         <button className="button primary">Créer l’engagement</button>
       </form>
@@ -117,7 +118,7 @@ export default async function PartnerDetailPage({params}:{params:Promise<{id:str
       <div className="receipt-list">
         {(receipts||[]).map((receipt)=>{
           const commitment=receipt.commitment_id?commitmentMap.get(receipt.commitment_id):null;
-          return <div key={receipt.id}><span><b>{Number(receipt.amount).toLocaleString("fr-FR")} Ar</b><small>{commitment?.title||"Contribution partenaire"} · {receipt.method}</small></span><span><small>{new Date(receipt.received_at).toLocaleString("fr-FR")}</small><a href={"/api/partner-receipts/"+receipt.id}>PDF {receipt.receipt_number||"reçu"}</a></span></div>;
+          return <div key={receipt.id}><span><b>{Number(receipt.amount).toLocaleString("fr-FR")} Ar</b><small>{commitment?.title||"Contribution partenaire"} · {receipt.method}</small></span><span><small>{new Date(receipt.received_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small><a href={"/api/partner-receipts/"+receipt.id}>PDF {receipt.receipt_number||"reçu"}</a></span></div>;
         })}
         {!receipts?.length&&<p>Aucun encaissement enregistré.</p>}
       </div>

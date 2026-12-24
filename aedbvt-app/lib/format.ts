@@ -1,5 +1,23 @@
 export const TZ = "Indian/Antananarivo";
 
+/**
+ * Date du jour à Madagascar (AAAA-MM-JJ). Le serveur tourne en temps universel (UTC) :
+ * « new Date().toISOString().slice(0,10) » donnait la veille entre minuit et 3 h.
+ */
+export function todayIso(now: Date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** Jour du mois à Madagascar (getDate() donnait le jour à l’heure du serveur). */
+export function dayOfMonth(date: Date) {
+  return Number(new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, day: "numeric" }).format(date));
+}
+
+/** Date et heure lisibles, toujours à l’heure de Madagascar. */
+export function dateTimeFr(value: string | Date) {
+  return new Date(value).toLocaleString("fr-FR", { timeZone: TZ });
+}
+
 export function relativeTime(date: string | Date, now = Date.now()) {
   const value = typeof date === "string" ? new Date(date) : date;
   const seconds = Math.round((now - value.getTime()) / 1000);

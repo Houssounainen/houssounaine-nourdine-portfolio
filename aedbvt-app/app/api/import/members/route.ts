@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAccessContext } from "@/lib/server-access";
+import { todayIso } from "@/lib/format";
 
 export const dynamic="force-dynamic";
 
@@ -92,7 +93,7 @@ export async function POST(request:Request){
       study_level:row.study_level||null,
       phone:row.phone||null,
       email:email||null,
-      joined_at:row.joined_at||new Date().toISOString().slice(0,10),
+      joined_at:row.joined_at||todayIso(),
       status:row.status||"active",
       created_by:user.id,
     });

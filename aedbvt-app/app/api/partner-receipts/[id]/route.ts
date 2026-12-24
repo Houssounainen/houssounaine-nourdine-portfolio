@@ -21,7 +21,7 @@ export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){
 
   const rows=[
     "Reçu : "+(receipt.receipt_number||receipt.id),
-    "Date : "+new Date(receipt.received_at).toLocaleString("fr-FR"),
+    "Date : "+new Date(receipt.received_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"}),
     "",
     "Partenaire : "+(partner?.name||"Partenaire"),
     partner?.contact_name?"Contact : "+partner.contact_name:"",
