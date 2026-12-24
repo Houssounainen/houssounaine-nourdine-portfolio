@@ -67,7 +67,7 @@ div.list-row.is-static:hover { background: none; }
 .manage-page .task-card .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
 .manage-page .task-card .card-foot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .manage-page .task-progress { height: 4px; border-radius: 2px; background: var(--bg-muted); }
-.manage-page .task-progress i { background: var(--text); }
+.manage-page .task-progress i { background: var(--accent); }
 .manage-page .empty-column { border-color: var(--line-strong); border-radius: var(--radius); font-size: 12.5px; }
 
 /* Grilles de cartes compactes */
