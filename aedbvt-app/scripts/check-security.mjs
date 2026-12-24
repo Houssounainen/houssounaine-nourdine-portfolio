@@ -32,11 +32,11 @@ for(const file of ["app/join/actions.ts","app/update-password/actions.ts"]){
 const governance=read("app/(protected)/governance/actions.ts");
 expect((governance.match(/redirect\(back\+"\?vote="/g)||[]).length>=2,"governance : chaque vote doit renvoyer un résultat au membre.");
 
-const migration=read("supabase/migrations/036_revue_securite.sql");
-expect(migration.includes("and p.active"),"036 : current_member_id doit exclure les comptes suspendus.");
-expect(migration.includes("drop policy if exists assembly_proxies_self_insert"),"036 : les procurations passent uniquement par set_my_proxy.");
-expect(migration.includes("for update;"),"036 : verrou sur la cotisation pendant la validation d’un paiement.");
-expect(!/revoke execute on function public\.refresh_member_due/.test(migration),"036 : refresh_member_due doit rester exécutable par les triggers de paiement.");
+const migration=read("supabase/migrations/037_revue_securite.sql");
+expect(migration.includes("and p.active"),"037 : current_member_id doit exclure les comptes suspendus.");
+expect(migration.includes("drop policy if exists assembly_proxies_self_insert"),"037 : les procurations passent uniquement par set_my_proxy.");
+expect(migration.includes("for update;"),"037 : verrou sur la cotisation pendant la validation d’un paiement.");
+expect(!/revoke execute on function public\.refresh_member_due/.test(migration),"037 : refresh_member_due doit rester exécutable par les triggers de paiement.");
 
 if(errors.length){
   console.error(errors.join("\n"));
