@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { BREACHED_PASSWORD_MESSAGE, isPasswordBreached } from "@/lib/password-breach";
 
 export type MembershipApplicationState={
   ok:boolean;
@@ -42,6 +43,7 @@ export async function submitMembershipApplication(
   if(password.length<10) return {ok:false,error:"Choisissez un mot de passe d’au moins 10 caractères."};
   if(password!==confirmPassword) return {ok:false,error:"Les deux mots de passe ne correspondent pas."};
   if(!consent) return {ok:false,error:"Votre consentement est requis pour déposer la candidature."};
+  if(await isPasswordBreached(password)) return {ok:false,error:BREACHED_PASSWORD_MESSAGE};
 
   if(!process.env.NEXT_PUBLIC_SUPABASE_URL||!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY){
     return {ok:false,error:"Le dépôt de candidature est temporairement indisponible pendant la configuration du service sécurisé."};

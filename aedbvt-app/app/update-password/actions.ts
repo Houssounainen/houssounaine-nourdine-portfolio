@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isPasswordBreached } from "@/lib/password-breach";
 
 export async function updatePassword(formData:FormData){
   const password=String(formData.get("password")||"");
@@ -9,6 +10,7 @@ export async function updatePassword(formData:FormData){
 
   if(password.length<10) redirect("/update-password?error=length");
   if(password!==confirm) redirect("/update-password?error=match");
+  if(await isPasswordBreached(password)) redirect("/update-password?error=breached");
 
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
