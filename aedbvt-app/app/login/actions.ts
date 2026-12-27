@@ -34,6 +34,6 @@ export async function login(formData: FormData) {
     redirect("/login?error=inactif");
   }
 
-  await supabase.rpc("mark_my_account_activated");
+  await supabase.rpc("mark_my_account_activated"); // au mieux : ne bloque pas l’action principale
   redirect(safeNext(formData.get("next")));
 }

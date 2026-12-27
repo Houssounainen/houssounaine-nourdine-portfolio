@@ -165,7 +165,7 @@ export function CalendarBoard({ items, staff, initialMonth }: { items: AgendaIte
       <aside className="calendar-day-panel" aria-live="polite">
         <header><h3>{longDay(selected)}</h3>{selected === today && <span className="badge">Aujourd’hui</span>}</header>
         {dayItems.map(item => <div key={item.kind + item.id} className="hm-day-item"><ItemCard item={item} past={selected < today} staff={staff}/><ItemDetails item={item}/></div>)}
-        {!dayItems.length && <div className="hm-day-empty"><span className="icon-tile lg" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="calendar"/></span><p>Rien de prévu ce jour.</p></div>}
+        {!dayItems.length && <div className="hm-day-empty"><p>Rien de prévu ce jour.</p></div>}
         {staff && selected >= today && <div className="calendar-day-add">
           <Sheet label="Événement ce jour" title="Nouvel événement" description={longDay(selected)} variant="secondary"><EventForm date={selected}/></Sheet>
           <Sheet label="Réunion" title="Nouvelle réunion" description={longDay(selected)} variant="secondary"><MeetingForm date={selected}/></Sheet>
@@ -179,7 +179,7 @@ export function CalendarBoard({ items, staff, initialMonth }: { items: AgendaIte
         const showDay = index === 0 || keyOf(new Date(upcoming[index - 1].starts_at)) !== key;
         return <div key={item.kind + item.id}>{showDay && <h3 className="calendar-list-day">{longDay(key)}</h3>}<ItemCard item={item} past={false} staff={staff}/><ItemDetails item={item}/></div>;
       })}
-      {!upcoming.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--orange)" } as React.CSSProperties}><UiIcon name="calendar"/></span><div><b>Aucun rendez-vous à venir</b><small>Les événements et réunions apparaîtront ici.</small></div></div>}
+      {!upcoming.length && <div className="hm-empty is-column"><div><b>Aucun rendez-vous à venir</b><small>Les événements et réunions apparaîtront ici.</small></div></div>}
     </div>}
   </div>;
 }

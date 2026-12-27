@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 const stringKeys=[
   "association_name",
@@ -25,7 +26,7 @@ const stringKeys=[
 
 export async function updateInstitutionalSettings(formData:FormData){
   const {allowed,supabase}=await getAccessContext("admin_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
 
   const rows:{key:string;value:string;updated_at:string}[]=stringKeys.map((key)=>({
     key,
@@ -49,7 +50,7 @@ export async function updateInstitutionalSettings(formData:FormData){
   });
 
   for(const row of rows){
-    await supabase.from("app_settings").upsert(row,{onConflict:"key"});
+    await must(supabase.from("app_settings").upsert(row,{onConflict:"key"}));
   }
 
   revalidatePath("/admin/settings");

@@ -29,17 +29,20 @@ export function Toaster() {
   </div>;
 }
 
-/** Message transmis par une redirection (?ok=…), aussi après une action sans rechargement de page. */
+/** Messages transmis par une redirection (?ok=… en vert, ?echec=… en rouge), aussi après une action sans rechargement de page. */
 function RedirectMessage() {
   const params = useSearchParams();
   const pathname = usePathname();
   const ok = params.get("ok");
+  const failure = params.get("echec");
   useEffect(() => {
-    if (!ok) return;
-    toast(ok, "ok");
+    if (!ok && !failure) return;
+    if (failure) toast(failure, "error");
+    else if (ok) toast(ok, "ok");
     const next = new URLSearchParams(window.location.search);
     next.delete("ok");
+    next.delete("echec");
     history.replaceState(history.state, "", window.location.pathname + (next.size ? `?${next}` : "") + window.location.hash);
-  }, [ok, pathname]);
+  }, [ok, failure, pathname]);
   return null;
 }

@@ -152,13 +152,12 @@ export default async function OrganizationPage() {
   return (
     <section className="page hm-org">
       <header className="page-header hm-page-head">
-        <span className="icon-tile solid lg" style={{ "--tile": "var(--sky)" } as React.CSSProperties}><UiIcon name="users"/></span>
         <div><h1>Organigramme</h1><p>Organes et fonctions de l’association. Sélectionnez un poste pour voir sa mission{staff ? " ou désigner un titulaire" : ""}.</p></div>
         <span className="hm-org-meter" aria-label={`${filled} postes pourvus sur ${rows.length}`}><span style={{ "--p": percent + "%" } as React.CSSProperties}/><b>{filled}/{rows.length}</b> postes pourvus</span>
         <span className="no-print"><PrintButton label="Imprimer"/></span>
       </header>
 
-      {!rows.length ? <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--sky)" } as React.CSSProperties}><UiIcon name="users"/></span><div><b>Organigramme à construire</b><small>Les postes de l’association apparaîtront ici.</small></div></div>
+      {!rows.length ? <div className="hm-empty is-column"><div><b>Organigramme à construire</b><small>Les postes de l’association apparaîtront ici.</small></div></div>
       : <Tabs tabs={[
         { id: "organigramme", label: "Organigramme", content: chart },
         { id: "schema", label: "Arborescence", content: <div className="org-chart-scroll hm-org-scroll"><div className="org-chart hm-org-chart">{branch(null)}</div></div> },

@@ -49,7 +49,6 @@ export default async function NotificationsPage(){
 
   return <section className="page soc-notifs">
     <header className="page-header"><div><h1>Notifications</h1><p>Vos alertes personnelles et la vie de l’association.</p></div></header>
-
     <div className="soc-notif-layout">
       <article className="panel soc-notif-panel">
         <div className="soc-notif-head">
@@ -62,7 +61,7 @@ export default async function NotificationsPage(){
             const group=dayGroup(item.created_at);
             const showGroup=index===0||dayGroup(list[index-1].created_at)!==group;
             const body=<><span className="icon-tile lg solid" style={{"--tile":style.color} as React.CSSProperties}><UiIcon name={style.icon}/></span>
-              <span className="soc-notif-text"><b>{item.title}</b>{item.message&&<span>{item.message}</span>}<small><em style={{color:style.color}}>{style.label}</em> · <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString("fr-FR")}>{relativeTime(item.created_at)}</time></small></span></>;
+              <span className="soc-notif-text"><b>{item.title}</b>{item.message&&<span>{item.message}</span>}<small><em style={{color:style.color}}>{style.label}</em> · <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}>{relativeTime(item.created_at)}</time></small></span></>;
             return <div key={item.id}>
               {showGroup&&<p className="soc-notif-group">{group}</p>}
               <div className={`soc-notif${!item.read_at?" is-unread":""}`}>
@@ -71,7 +70,7 @@ export default async function NotificationsPage(){
               </div>
             </div>;
           })}
-          {!notifications?.length&&<div className="soc-empty"><span className="icon-tile lg solid" style={{"--tile":"var(--accent)"} as React.CSSProperties}><UiIcon name="bell"/></span><h3>Aucune notification</h3><p>Les tâches, échéances et décisions vous concernant apparaîtront ici.</p></div>}
+          {!notifications?.length&&<div className="soc-empty"><h3>Aucune notification</h3><p>Les tâches, échéances et décisions vous concernant apparaîtront ici.</p></div>}
         </div>
       </article>
 
@@ -86,7 +85,6 @@ export default async function NotificationsPage(){
         </article>
       </aside>
     </div>
-
     <h2 className="soc-notif-settings-title"><UiIcon name="filter"/>Réglages</h2>
     <div className="content-grid notification-settings-grid">
       <PushControls publicKey={publicKey} configured={isPushConfigured()} deviceCount={subscriptions?.length||0}/>

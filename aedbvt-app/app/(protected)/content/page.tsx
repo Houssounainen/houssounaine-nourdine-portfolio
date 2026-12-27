@@ -45,18 +45,15 @@ export default async function ContentPage({
   },{});
 
   return <section className="page hm-content">
-    <header className="page-header hm-page-head"><span className="icon-tile solid lg" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="document"/></span><div><h1>Contenu</h1><p>Rédigez, programmez et publiez les actualités de l’association.</p></div><Link className="button secondary" href="/news">Voir les actualités<UiIcon name="arrow"/></Link></header>
-
+    <header className="page-header hm-page-head"><div><h1>Contenu</h1><p>Rédigez, programmez et publiez les actualités de l’association.</p></div><Link className="button secondary" href="/news">Voir les actualités<UiIcon name="arrow"/></Link></header>
     <div className="stat-grid">
       <article><small>Brouillons</small><strong>{counts.draft||0}</strong><span>à préparer</span></article>
       <article><small>Programmés</small><strong>{counts.scheduled||0}</strong><span>publication future</span></article>
       <article><small>Publiés</small><strong>{counts.published||0}</strong><span>visibles aux membres</span></article>
       <article><small>Archivés</small><strong>{counts.archived||0}</strong><span>retirés du flux</span></article>
     </div>
-
     <div className="header-actions" style={{margin:"0 0 16px"}}><Sheet label="Nouvel article" title="Rédiger une publication" description="Brouillon, programmation ou publication immédiate." wide defaultOpen={filters.new==="1"} successMessage="Article enregistré">
     <form action={createEditorialArticle} className="form-stack">
-      
       <div className="form-two"><label>Titre<input name="title" required maxLength={160}/></label><label>Catégorie<select name="category">{ARTICLE_CATEGORIES.map((category)=><option key={category}>{category}</option>)}</select></label></div>
       <label>Résumé<input name="excerpt" maxLength={320}/></label>
       <div><p className="muted" style={{margin:"0 0 6px"}}>Image de couverture</p><ImagePicker name="cover_url" max={1} folder="articles" label="Ajouter une image"/></div>
@@ -74,12 +71,11 @@ export default async function ContentPage({
       {(filters.q||status!=="all")&&<a className="button secondary" href="/content">Réinitialiser</a>}
       <span className="directory-count">{articles.length} / {rows?.length||0}</span>
     </form>
-
     <div className="editorial-list">
       {articles.map((article)=><details className="panel editorial-item" key={article.id}>
         <summary>
           <span className="hm-content-thumb" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}{article.cover_url?<img src={article.cover_url} alt="" loading="lazy"/>:<img className="cover-logo" src="/aedbvt-logo.webp" alt="" loading="lazy"/>}</span>
-          <span><small>{article.category||"Actualité"} · {new Date(article.updated_at||article.created_at).toLocaleString("fr-FR")}</small><b>{article.title}</b>{article.excerpt&&<em>{article.excerpt}</em>}</span>
+          <span><small>{article.category||"Actualité"} · {new Date(article.updated_at||article.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small><b>{article.title}</b>{article.excerpt&&<em>{article.excerpt}</em>}</span>
           <span><span className={"badge article-"+article.status}>{articleStatusLabel(article.status)}</span>{article.featured&&<span className="badge featured">À la une</span>}</span>
         </summary>
         <form action={updateEditorialArticle} className="editorial-edit-form">
@@ -94,7 +90,7 @@ export default async function ContentPage({
         </form>
         {article.status!=="archived"&&<form action={archiveEditorialArticle} className="editorial-archive"><input type="hidden" name="article_id" value={article.id}/><button className="button danger">Archiver</button></form>}
       </details>)}
-      {!articles.length&&<div className="hm-empty is-column"><span className="icon-tile solid lg" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="document"/></span><div><b>Aucun contenu</b><small>{rows?.length?"Aucun article ne correspond aux filtres.":"Rédigez votre premier article avec « Nouvel article »."}</small></div></div>}
+      {!articles.length&&<div className="hm-empty is-column"><div><b>Aucun contenu</b><small>{rows?.length?"Aucun article ne correspond aux filtres.":"Rédigez votre premier article avec « Nouvel article »."}</small></div></div>}
     </div>
   </section>;
 }

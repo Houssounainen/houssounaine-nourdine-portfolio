@@ -163,7 +163,7 @@ export async function deleteMember(formData: FormData) {
   if (error) backTo(formData, memberId, "error=" + encodeURIComponent("La suppression a échoué. Rien n’a été supprimé."));
   if (member.profile_id) await admin.from("profiles").update({ active: false }).eq("id", member.profile_id);
   // La suppression passe par la clé serveur : on note ici qui l’a faite, pour la corbeille et le journal.
-  await admin.from("audit_logs").insert({ actor_id: user.id, table_name: "members", action: "TRASH", record_id: memberId, new_data: { full_name: member.full_name }, changed_fields: ["deleted"] });
+  await admin.from("audit_logs").insert({ actor_id: user.id, table_name: "members", action: "TRASH", record_id: memberId, new_data: { full_name: member.full_name }, changed_fields: ["deleted"] }); // au mieux : ne bloque pas l’action principale
 
   revalidatePath("/members");
   revalidatePath("/dashboard");

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccessContext } from "@/lib/server-access";
+import { failBack, FEEDBACK } from "@/lib/action-feedback";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KINDS = ["tutorat", "logement", "stage", "emploi", "objet", "autre"];
@@ -15,7 +16,7 @@ function back(message: string, error = false): never {
 
 export async function createAidPost(formData: FormData) {
   const { allowed, supabase, user } = await getAccessContext();
-  if (!allowed || !user) return;
+  if (!allowed || !user) return failBack(FEEDBACK.denied);
   const kind = String(formData.get("kind") || "");
   const intent = String(formData.get("intent") || "");
   const title = String(formData.get("title") || "").trim().slice(0, 120);
@@ -37,10 +38,10 @@ export async function createAidPost(formData: FormData) {
 
 export async function setAidStatus(formData: FormData) {
   const { allowed, supabase } = await getAccessContext();
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "");
-  if (!UUID.test(id) || !["ouvert", "pourvu"].includes(status)) return;
+  if (!UUID.test(id) || !["ouvert", "pourvu"].includes(status)) return failBack(FEEDBACK.missing);
   const now = new Date();
   const patch: Record<string, string> = { status, updated_at: now.toISOString() };
   // Rouvrir une annonce expirée la rend de nouveau visible 60 jours.
@@ -55,9 +56,9 @@ export async function setAidStatus(formData: FormData) {
 
 export async function removeAidPost(formData: FormData) {
   const { allowed, supabase } = await getAccessContext();
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const id = String(formData.get("id") || "");
-  if (!UUID.test(id)) return;
+  if (!UUID.test(id)) return failBack(FEEDBACK.missing);
   const { error } = await supabase.from("mutual_aid_posts").update({ deleted_at: new Date().toISOString() }).eq("id", id);
   if (error) back("L’annonce n’a pas pu être retirée.", true);
   back("Annonce retirée");

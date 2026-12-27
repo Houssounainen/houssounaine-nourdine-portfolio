@@ -6,6 +6,7 @@ import { uploadFinancialAttachment } from "@/lib/financial-files";
 import { Sheet } from "@/components/sheet";
 import { ConfirmButton } from "@/components/confirm-button";
 import { deleteInvoice, deleteInvoiceItem, deleteInvoicePayment, updateInvoice, updateInvoiceItem } from "@/app/(protected)/finance/edit-actions";
+import { todayIso } from "@/lib/format";
 
 const fmt=(value:number)=>value.toLocaleString("fr-FR")+" Ar";
 
@@ -85,7 +86,7 @@ export default async function InvoiceDetailPage({params,searchParams}:{params:Pr
           <label>Montant (Ar)<input name="amount" type="number" min="1" max={remaining} defaultValue={remaining} required/></label>
           <label>Compte<select name="account_id" required><option value="">Choisir…</option>{(accounts||[]).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>Catégorie de recette<select name="category_id" required><option value="">Choisir…</option>{(incomeCategories||[]).map(c=><option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</select></label>
           <label>Moyen<select name="method"><option>Espèces</option><option>MVola</option><option>Orange Money</option><option>Airtel Money</option><option>Virement</option></select></label>
-          <label>Date<input name="paid_at" type="date" defaultValue={new Date().toISOString().slice(0,10)}/></label>
+          <label>Date<input name="paid_at" type="date" defaultValue={todayIso()}/></label>
           <label>Référence externe<input name="external_reference"/></label>
           <label>Note<textarea name="notes" rows={2}/></label>
           <button className="button primary">Confirmer le règlement</button>

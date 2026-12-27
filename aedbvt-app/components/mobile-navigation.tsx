@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SideNavigation, type ShellAccount } from "@/components/side-navigation";
-import { CreateMenu } from "@/components/create-menu";
 import { Avatar } from "@/components/avatar";
-import { UiIcon, routeIcon } from "@/components/ui-icon";
-import { isActiveLink, type NavLink } from "@/lib/navigation";
+import { UiIcon, type IconName } from "@/components/ui-icon";
+import type { NavLink } from "@/lib/navigation";
+import { spaceOf, type SpaceId } from "@/lib/spaces";
 
-export function MobileNavigation({ links, account, unreadCount = 0 }: { links: NavLink[]; account: ShellAccount; unreadCount?: number }) {
+export function MobileNavigation({ links, account, unreadCount = 0, unreadMessages = 0 }: { links: NavLink[]; account: ShellAccount; unreadCount?: number; unreadMessages?: number }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -25,17 +25,20 @@ export function MobileNavigation({ links, account, unreadCount = 0 }: { links: N
     return () => { element.close(); document.body.style.overflow = previousOverflow; };
   }, [open]);
 
-  const tab = (href: string, label: string) => <Link className={isActiveLink(pathname, href) ? "active" : ""} aria-current={isActiveLink(pathname, href) ? "page" : undefined} href={href}>
-    <span className="mobile-nav-icon"><UiIcon name={routeIcon(href)}/>{href === "/chat" && unreadCount > 0 && <i>{unreadCount > 9 ? "9+" : unreadCount}</i>}</span><small>{label}</small>
+  const space = spaceOf(pathname);
+  // « Accueil » ne s’allume que sur le tableau de bord : les autres pages sans espace s’ouvrent depuis le menu.
+  const isOpen = (id: SpaceId) => id === "accueil" ? pathname === "/dashboard" : space === id;
+  const tab = (id: SpaceId, href: string, label: string, icon: IconName, badge = 0) => <Link className={isOpen(id) ? "active" : ""} aria-current={isOpen(id) ? "page" : undefined} href={href}>
+    <span className="mobile-nav-icon"><UiIcon name={icon}/>{badge > 0 && <i aria-label={`${badge} non lus`}>{badge > 9 ? "9+" : badge}</i>}</span><small>{label}</small>
   </Link>;
 
   return <>
     <nav className="mobile-bottom-nav" aria-label="Navigation mobile">
-      {tab("/dashboard", "Accueil")}
-      {tab("/community", "Communauté")}
-      <div className="mobile-fab-slot"><CreateMenu staff={account.staff} contentManager={account.contentManager} variant="fab"/></div>
-      {tab("/chat", "Discussion")}
-      <button type="button" className={open ? "active" : ""} onClick={() => setOpen(true)} aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog">
+      {tab("accueil", "/dashboard", "Accueil", "home")}
+      {tab("social", "/community", "Social", "users")}
+      {tab("messages", "/messages", "Messages", "chat", unreadMessages)}
+      {tab("finances", "/pay", "Finances", "wallet")}
+      <button type="button" className={open || space === "gestion" ? "active" : ""} onClick={() => setOpen(true)} aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog">
         <span className="mobile-nav-icon"><Avatar name={account.name} url={account.avatarUrl} size={26}/></span><small>Menu</small>
       </button>
     </nav>

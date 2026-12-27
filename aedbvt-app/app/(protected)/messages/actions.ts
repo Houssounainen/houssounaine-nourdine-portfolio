@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
 import { sendPushToProfiles } from "@/lib/push";
 import { sendEmailNotice } from "@/lib/email-notifications";
+import type { VoiceFields } from "@/lib/voice";
 import { DM_MAX_LENGTH, dmErrorMessage, otherMember, type ConversationRow, type DirectMessage } from "@/lib/messages";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,7 +24,7 @@ export async function startConversation(formData: FormData) {
 
 export type SendResult = { ok: true; message: DirectMessage } | { ok: false; error: string };
 
-export async function sendDirectMessage(conversationId: string, body: string): Promise<SendResult> {
+export async function sendDirectMessage(conversationId: string, body: string, voice?: VoiceFields): Promise<SendResult> {
   const text = String(body || "").trim();
   if (!text) return { ok: false, error: "Écrivez un message avant d’envoyer." };
   if (text.length > DM_MAX_LENGTH) return { ok: false, error: `Le message dépasse ${DM_MAX_LENGTH} caractères.` };
@@ -33,8 +34,8 @@ export async function sendDirectMessage(conversationId: string, body: string): P
   if (!context.user || !context.allowed) return { ok: false, error: "Votre session a expiré. Reconnectez-vous." };
 
   const { data, error } = await context.supabase.from("direct_messages")
-    .insert({ conversation_id: conversationId, body: text })
-    .select("id,conversation_id,author_id,body,created_at,read_at")
+    .insert({ conversation_id: conversationId, body: text, ...(voice ? { audio_path: voice.audio_path, audio_seconds: voice.audio_seconds, audio_peaks: voice.audio_peaks } : {}) })
+    .select("*")
     .single();
   if (error || !data) return { ok: false, error: dmErrorMessage(error?.message) };
 
@@ -47,7 +48,7 @@ export async function sendDirectMessage(conversationId: string, body: string): P
       .eq("conversation_id", conversationId).eq("author_id", context.user.id).is("read_at", null).neq("id", data.id);
     // Le texte du message ne quitte jamais l’application : l’alerte dit seulement qui écrit.
     await Promise.allSettled([
-      sendPushToProfiles([recipient], { title: `Nouveau message de ${sender}`, body: "Ouvrez l’application pour lire le message.", url: `/messages/${conversationId}`, tag: `dm-${conversationId}` }, "messages"),
+      sendPushToProfiles([recipient], { title: `Nouveau ${voice ? "vocal" : "message"} de ${sender}`, body: "Ouvrez l’application pour le découvrir.", url: `/messages/${conversationId}`, tag: `dm-${conversationId}` }, "messages"),
       pending ? Promise.resolve(null) : sendEmailNotice([recipient], { subject: `AEDBVT · Nouveau message de ${sender}`, text: `${sender} vous a envoyé un message privé dans l’application de l’association.`, url: `/messages/${conversationId}` }, "messages"),
     ]);
   }

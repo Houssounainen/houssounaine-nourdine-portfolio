@@ -61,7 +61,6 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
 
   return <section className="page aid-page">
     <header className="page-header hm-page-head">
-      <span className="icon-tile solid lg" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="heart"/></span>
       <div><h1>Entraide</h1><p>Tutorat, logement à Tuléar, stages et coups de main entre membres.</p></div>
       {ready && <div className="header-actions"><Sheet label="Publier une annonce" title="Nouvelle annonce d’entraide" defaultOpen={params.new === "1"} successMessage="">{form}</Sheet></div>}
     </header>
@@ -78,7 +77,6 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
       <div className="segmented aid-sens" role="group" aria-label="Sens">
         {([["", "Tout"], ["demande", "Demandes"], ["offre", "Offres"]] as const).map(([value, label]) => <Link key={value || "all"} href={href(type, value)} aria-current={sens === value ? "page" : undefined} className={sens === value ? "is-on" : ""}>{label}</Link>)}
       </div>
-
       <div className="aid-grid">
         {posts.map(post => {
           const info = KIND_INFO[post.kind] || KIND_INFO.autre;
@@ -109,7 +107,7 @@ export default async function EntraidePage({ searchParams }: { searchParams: Pro
           </article>;
         })}
       </div>
-      {!posts.length && <div className="hm-empty is-column"><span className="icon-tile solid lg" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="heart"/></span><div><b>Aucune annonce {type ? "de ce type " : ""}pour l’instant</b><small>Un cours à donner, une chambre à partager, un stage à signaler ? Lancez-vous.</small></div><Link className="button primary" href={"/entraide?new=1" + (type ? "&type=" + type : "")}>Publier</Link></div>}
+      {!posts.length && <div className="hm-empty is-column"><div><b>Aucune annonce {type ? "de ce type " : ""}pour l’instant</b><small>Un cours à donner, une chambre à partager, un stage à signaler ? Lancez-vous.</small></div><Link className="button primary" href={"/entraide?new=1" + (type ? "&type=" + type : "")}>Publier</Link></div>}
     </>}
   </section>;
 }

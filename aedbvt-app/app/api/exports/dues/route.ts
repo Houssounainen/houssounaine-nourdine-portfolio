@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAccessContext } from "@/lib/server-access";
 import { csvFile, excelXmlFile, attachmentHeaders } from "@/lib/tabular-export";
+import { todayIso } from "@/lib/format";
 
 export const dynamic="force-dynamic";
 
@@ -36,7 +37,7 @@ export async function GET(request:Request){
   });
 
   const format=new URL(request.url).searchParams.get("format")==="excel"?"excel":"csv";
-  const stamp=new Date().toISOString().slice(0,10);
+  const stamp=todayIso();
 
   if(format==="excel"){
     return new NextResponse(excelXmlFile("Cotisations",headers,rows),{

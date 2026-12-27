@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
 import { sendPushToProfiles } from "@/lib/push";
+import { explainDbError, failBack, FEEDBACK } from "@/lib/action-feedback";
 
 function idsFromRpc(data:any){
   const row=Array.isArray(data)?data[0]:data;
@@ -12,14 +13,14 @@ function idsFromRpc(data:any){
 
 export async function createConfidentialCase(formData:FormData){
   const {allowed,supabase}=await getAccessContext();
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
 
   const category=String(formData.get("category")||"other");
   const subject=String(formData.get("subject")||"").trim();
   const details=String(formData.get("details")||"").trim();
   const desiredOutcome=String(formData.get("desired_outcome")||"").trim();
   const priority=String(formData.get("priority")||"normal");
-  if(!subject||!details) return;
+  if(!subject||!details) return failBack(FEEDBACK.missing);
 
   const {data,error}=await supabase.rpc("create_confidential_case",{
     p_category:category,
@@ -29,7 +30,7 @@ export async function createConfidentialCase(formData:FormData){
     p_priority:priority,
   });
 
-  if(error||!data?.length) return;
+  if(error||!data?.length) return failBack(error?explainDbError(error):FEEDBACK.failed);
 
   const managerIds=idsFromRpc(data);
   if(managerIds.length){
@@ -47,12 +48,12 @@ export async function createConfidentialCase(formData:FormData){
 
 export async function addConfidentialCaseMessage(formData:FormData){
   const {allowed,supabase}=await getAccessContext();
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
 
   const caseId=String(formData.get("case_id")||"");
   const message=String(formData.get("message")||"").trim();
   const visibility=String(formData.get("visibility")||"member");
-  if(!caseId||!message) return;
+  if(!caseId||!message) return failBack(FEEDBACK.missing);
 
   const {data,error}=await supabase.rpc("add_confidential_case_message",{
     p_case_id:caseId,
@@ -79,7 +80,7 @@ export async function addConfidentialCaseMessage(formData:FormData){
 
 export async function updateConfidentialCase(formData:FormData){
   const {allowed,supabase}=await getAccessContext("case_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
 
   const caseId=String(formData.get("case_id")||"");
   const status=String(formData.get("status")||"received");
@@ -87,7 +88,7 @@ export async function updateConfidentialCase(formData:FormData){
   const resolution=String(formData.get("resolution_summary")||"").trim();
   const message=String(formData.get("message")||"").trim();
   const visible=formData.get("visible_to_member")==="on";
-  if(!caseId) return;
+  if(!caseId) return failBack(FEEDBACK.missing);
 
   const {data,error}=await supabase.rpc("update_confidential_case",{
     p_case_id:caseId,

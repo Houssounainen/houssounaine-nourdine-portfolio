@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getPeople, type Person } from "@/lib/people";
+import type { WithVoice } from "@/lib/voice";
 
 export const DM_MAX_LENGTH = 2000;
 
-export type DirectMessage = { id: string; conversation_id: string; author_id: string; body: string; created_at: string; read_at: string | null };
+export type DirectMessage = { id: string; conversation_id: string; author_id: string; body: string; created_at: string; read_at: string | null } & WithVoice;
 export type ConversationRow = { id: string; member_a: string; member_b: string; created_at: string; last_message_at: string | null };
 export type ConversationSummary = {
   id: string;
@@ -31,7 +32,7 @@ export async function listConversations(supabase: SupabaseClient, viewerId: stri
   const ids = conversations.map(row => row.id);
   const [people, { data: recent }, { data: unreadRows }] = await Promise.all([
     getPeople(supabase, conversations.map(row => otherMember(row, viewerId))),
-    supabase.from("direct_messages").select("id,conversation_id,author_id,body,created_at,read_at").in("conversation_id", ids).order("created_at", { ascending: false }).limit(400),
+    supabase.from("direct_messages").select("*").in("conversation_id", ids).order("created_at", { ascending: false }).limit(400),
     supabase.from("direct_messages").select("conversation_id").in("conversation_id", ids).neq("author_id", viewerId).is("read_at", null),
   ]);
 
@@ -62,7 +63,7 @@ export async function getConversation(supabase: SupabaseClient, id: string, view
   const otherId = otherMember(conversation, viewerId);
   const [people, { data: messages }] = await Promise.all([
     getPeople(supabase, [otherId]),
-    supabase.from("direct_messages").select("id,conversation_id,author_id,body,created_at,read_at").eq("conversation_id", id).order("created_at", { ascending: false }).limit(200),
+    supabase.from("direct_messages").select("*").eq("conversation_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
   return {
     conversation,

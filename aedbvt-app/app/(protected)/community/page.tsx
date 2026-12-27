@@ -3,7 +3,7 @@ import { getAccessContext } from "@/lib/server-access";
 import { can, normalizeRole, ROLE_LABELS } from "@/lib/access";
 import { isMissingTable, relativeTime } from "@/lib/format";
 import { getPeople } from "@/lib/people";
-import { Avatar, AvatarStack } from "@/components/avatar";
+import { Avatar, AvatarStack, colorOf } from "@/components/avatar";
 import { Composer, PostImages } from "@/components/community";
 import { POST_CATEGORIES, POST_CATEGORY_STYLE } from "@/lib/social";
 import { PostEngagement } from "@/components/like-button";
@@ -65,6 +65,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const stories = members.filter(member => member.id !== userId)
     .sort((a, b) => (recentRank.get(a.id) ?? 9999) - (recentRank.get(b.id) ?? 9999))
     .slice(0, 14);
+  const latestPost = new Map<string, Post>();
+  for (const post of [...posts].sort((a, b) => b.created_at.localeCompare(a.created_at))) if (!latestPost.has(post.author_id)) latestPost.set(post.author_id, post);
   const newcomers = [...members].sort((a, b) => String(b.joined_at || "").localeCompare(String(a.joined_at || ""))).slice(0, 4);
   const library = (libraryRows || []) as LibraryItem[];
 
@@ -72,16 +74,25 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     {header}
     <div className="community-layout soc-layout">
       <div className="community-feed soc-feed">
-        <nav className="soc-stories panel" aria-label="Membres actifs">
+        <nav className="soc-stories panel" aria-label="Dernières nouvelles des membres">
           <Link className="soc-story is-me" href="/community?new=1#composer">
-            <span className="soc-story-ring"><Avatar name={myName} url={me?.avatar_url || null} size={58}/><i aria-hidden="true"><UiIcon name="plus"/></i></span>
-            <small>Publier</small>
+            <span className="soc-story-top"><Avatar name={myName} url={me?.avatar_url || null} size={72}/></span>
+            <i aria-hidden="true"><UiIcon name="plus"/></i>
+            <b>Publier</b>
           </Link>
-          {stories.map(member => <Link className={`soc-story${recentRank.has(member.id) ? " is-active" : ""}`} key={member.id} href={`/people/${member.id}`}>
-            <span className="soc-story-ring"><Avatar name={member.full_name} url={member.avatar_url} size={58}/></span>
-            <small>{member.full_name.split(/\s+/)[0]}</small>
-          </Link>)}
-          {!stories.length && <p className="soc-stories-empty">Les membres actifs apparaîtront ici.</p>}
+          {stories.map(member => {
+            const post = latestPost.get(member.id);
+            const photo = post?.images[0];
+            return <Link className={`soc-story${post ? " is-active" : ""}${photo ? " has-photo" : ""}`} key={member.id} href={post ? `#post-${post.id}` : `/people/${member.id}`} style={{ "--tone": colorOf(member.full_name) } as React.CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {photo && <img className="soc-story-photo" src={photo} alt="" loading="lazy"/>}
+              <Avatar name={member.full_name} url={member.avatar_url} size={post ? 40 : 64}/>
+              {!photo && post?.body && <span className="soc-story-text">{post.body}</span>}
+              {(post?.images.length || 0) > 1 && <em aria-label={`${post?.images.length} photos`}>{post?.images.length}</em>}
+              <b>{member.full_name}</b>
+            </Link>;
+          })}
+          {!stories.length && <p className="soc-stories-empty">Les nouvelles des membres apparaîtront ici.</p>}
         </nav>
 
         <Composer action={createPost} authorName={myName} authorAvatar={me?.avatar_url || null} canAnnounce={staff} defaultOpen={params.new === "1"}/>
@@ -113,7 +124,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               </div>
             </div>;
           };
-          return <article className={`soc-post panel reveal${post.pinned ? " is-pinned" : ""}`} key={post.id} id={`post-${post.id}`}>
+          return <article className={`soc-post panel${post.images.length ? " has-media" : ""}${post.pinned ? " is-pinned" : ""}`} key={post.id} id={`post-${post.id}`}>
             {post.pinned && <p className="soc-pinned"><UiIcon name="pin"/>Publication épinglée</p>}
             <header className="soc-post-head">
               <Avatar name={authorName} url={author?.avatar_url || null} size={44} href={`/people/${post.author_id}`} ring/>
@@ -123,15 +134,16 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                 <small><time dateTime={post.created_at}>{relativeTime(post.created_at)}</time><span className="soc-cat-pill" style={{ "--cat": style.color } as React.CSSProperties}><UiIcon name={style.icon}/>{POST_CATEGORIES[post.category] || "Social"}</span></small>
               </div>
               {(mine || staff) && <details className="post-menu">
-                <summary aria-label="Options de la publication"><UiIcon name="grid"/></summary>
+                <summary aria-label="Options de la publication"><UiIcon name="more"/></summary>
                 <div>
                   {staff && <form action={togglePin}><input type="hidden" name="id" value={post.id}/><input type="hidden" name="pinned" value={String(!post.pinned)}/><button type="submit"><UiIcon name="pin"/>{post.pinned ? "Désépingler" : "Épingler en haut"}</button></form>}
                   <form action={deletePost}><input type="hidden" name="id" value={post.id}/><button type="submit" className="danger"><UiIcon name="trash"/>Supprimer</button></form>
                 </div>
               </details>}
             </header>
-            <PostEngagement postId={post.id} initialLiked={Boolean(stat.liked)} initialCount={Number(stat.likes) || 0} commentCount={thread.length}>
-              {post.body && <p className={`soc-post-body${!post.images.length && post.body.length < 120 ? " is-big" : ""}`}>{post.body}</p>}
+            <PostEngagement postId={post.id} initialLiked={Boolean(stat.liked)} initialCount={Number(stat.likes) || 0} commentCount={thread.length}
+              caption={post.images.length > 0 && post.body ? <p className="soc-caption"><Link href={`/people/${post.author_id}`}>{authorName}</Link> {post.body}</p> : null}>
+              {post.body && !post.images.length && <p className={`soc-post-body${post.body.length < 120 ? " is-big" : ""}`}>{post.body}</p>}
               <PostImages images={post.images} alt={`Photo publiée par ${authorName}`}/>
             </PostEngagement>
             <div className="soc-comments" id={`comments-${post.id}`}>
@@ -151,7 +163,6 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           </article>;
         })}
         {!posts.length && <div className="panel soc-empty">
-          <span className="icon-tile lg solid" style={{ "--tile": "var(--pink)" } as React.CSSProperties}><UiIcon name="image"/></span>
           <h2>{cat ? "Rien dans cette catégorie" : "Le fil est encore vide"}</h2>
           <p>{cat ? "Aucune publication ne correspond à ce filtre pour l’instant." : "Partagez la première nouvelle, photo ou idée avec les membres."}</p>
           <Link className="button primary" href="/community?new=1#composer"><UiIcon name="plus"/>Publier</Link>

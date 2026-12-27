@@ -4,64 +4,65 @@ import { revalidatePath } from "next/cache";
 import { getAccessContext } from "@/lib/server-access";
 import { redirect } from "next/navigation";
 import { remindDue, remindedRecently, type DueRow } from "@/lib/dues-reminders";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 export async function createDuesCycle(formData:FormData){
   const {allowed,supabase,user}=await getAccessContext("finance_manage");
-  if(!allowed||!user) return;
+  if(!allowed||!user) return failBack(FEEDBACK.denied);
 
   const label=String(formData.get("label")||"").trim();
   const startsOn=String(formData.get("starts_on")||"");
   const endsOn=String(formData.get("ends_on")||"");
   const dueOn=String(formData.get("due_on")||"");
   const amount=Number(formData.get("amount")||0);
-  if(!label||!startsOn||!endsOn||!dueOn||amount<=0) return;
+  if(!label||!startsOn||!endsOn||!dueOn||amount<=0) return failBack(FEEDBACK.missing);
 
-  await supabase.from("membership_dues_cycles").insert({
+  await must(supabase.from("membership_dues_cycles").insert({
     label,
     starts_on:startsOn,
     ends_on:endsOn,
     due_on:dueOn,
     amount,
     created_by:user.id,
-  });
+  }));
 
   revalidatePath("/finance/dues");
 }
 
 export async function openDuesCycle(formData:FormData){
   const {allowed,supabase}=await getAccessContext("finance_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
   const id=String(formData.get("cycle_id")||"");
-  if(!id) return;
-  await supabase.rpc("open_dues_cycle",{p_cycle_id:id});
+  if(!id) return failBack(FEEDBACK.missing);
+  await must(supabase.rpc("open_dues_cycle",{p_cycle_id:id}));
   revalidatePath("/finance/dues");
   revalidatePath("/finance");
 }
 
 export async function closeDuesCycle(formData:FormData){
   const {allowed,supabase}=await getAccessContext("finance_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
   const id=String(formData.get("cycle_id")||"");
-  if(!id) return;
-  await supabase.rpc("close_dues_cycle",{p_cycle_id:id});
+  if(!id) return failBack(FEEDBACK.missing);
+  await must(supabase.rpc("close_dues_cycle",{p_cycle_id:id}));
   revalidatePath("/finance/dues");
   revalidatePath("/finance");
 }
 
 export async function updateMemberDue(formData:FormData){
   const {allowed,supabase}=await getAccessContext("finance_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
 
   const id=String(formData.get("due_id")||"");
   const waived=Number(formData.get("waived_amount")||0);
   const notes=String(formData.get("notes")||"").trim()||null;
-  if(!id||waived<0) return;
+  if(!id||waived<0) return failBack(FEEDBACK.missing);
 
-  await supabase.from("member_dues").update({
+  await must(supabase.from("member_dues").update({
     waived_amount:waived,
     notes,
     updated_at:new Date().toISOString(),
-  }).eq("id",id);
+  }).eq("id",id));
 
   revalidatePath("/finance/dues");
   revalidatePath("/me");
@@ -69,9 +70,9 @@ export async function updateMemberDue(formData:FormData){
 
 export async function sendDuesReminder(formData:FormData){
   const {allowed,supabase}=await getAccessContext("finance_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
   const dueId=String(formData.get("due_id")||"");
-  if(!dueId) return;
+  if(!dueId) return failBack(FEEDBACK.missing);
   const {data:due}=await supabase.from("member_dues_overview")
     .select("id,cycle_label,due_on,balance,current_status,member_id,last_reminded_at")
     .eq("id",dueId)
@@ -87,9 +88,9 @@ export async function sendDuesReminder(formData:FormData){
 /** Relance en un geste tous les membres qui doivent encore, sauf ceux relancés ces 3 derniers jours. */
 export async function sendAllDuesReminders(formData:FormData){
   const {allowed,supabase}=await getAccessContext("finance_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
   const cycleId=String(formData.get("cycle_id")||"");
-  if(!cycleId) return;
+  if(!cycleId) return failBack(FEEDBACK.missing);
   const {data:rows}=await supabase.from("member_dues_overview")
     .select("id,cycle_label,due_on,balance,current_status,member_id,last_reminded_at")
     .eq("cycle_id",cycleId)
@@ -105,7 +106,7 @@ export async function sendAllDuesReminders(formData:FormData){
 
 export async function setAutoReminders(formData:FormData){
   const {allowed,supabase}=await getAccessContext("finance_manage");
-  if(!allowed) return;
-  await supabase.rpc("set_dues_auto_reminders",{p_enabled:formData.get("enabled")==="true"});
+  if(!allowed) return failBack(FEEDBACK.denied);
+  await must(supabase.rpc("set_dues_auto_reminders",{p_enabled:formData.get("enabled")==="true"}));
   revalidatePath("/finance/dues");
 }

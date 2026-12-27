@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { failBack, FEEDBACK } from "@/lib/action-feedback";
 
 export async function updateMyProfile(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return failBack(FEEDBACK.signedOut);
 
   const { error } = await supabase.rpc("update_my_member_profile", {
     p_phone: String(formData.get("phone") || "").trim().slice(0, 40),
@@ -22,7 +23,7 @@ export async function updateMyProfile(formData: FormData) {
 export async function createMyRequest(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return failBack(FEEDBACK.signedOut);
 
   const { data: member } = await supabase.from("members").select("id").eq("profile_id", user.id).maybeSingle();
   if (!member) redirect(`/me?erreur=${encodeURIComponent("Votre compte n’est pas encore relié à une fiche de membre. Le Bureau doit d’abord compléter votre adhésion.")}`);
@@ -44,7 +45,7 @@ export async function createMyRequest(formData: FormData) {
 export async function updateMyBio(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return failBack(FEEDBACK.signedOut);
   const bio = String(formData.get("bio") || "").trim().slice(0, 280);
   // p_url = null : la photo actuelle est conservée (coalesce côté base), seule la bio change.
   const { error } = await supabase.rpc("set_my_avatar", { p_url: null, p_bio: bio });
@@ -56,7 +57,7 @@ export async function updateMyBio(formData: FormData) {
 export async function updateMyBirthday(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return failBack(FEEDBACK.signedOut);
   const raw = String(formData.get("birth_date") || "").trim();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
   const { error } = await supabase.rpc("set_my_birthday", { p_birth_date: date, p_visible: formData.get("birthday_visible") === "on" });

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { addTaskUpdate, updateTaskAssignment, updateTaskState } from "../../actions";
+import { todayIso } from "@/lib/format";
 
 const statusLabel:Record<string,string>={
   backlog:"À planifier",in_progress:"En cours",blocked:"Bloquée",done:"Terminée",cancelled:"Annulée"
@@ -38,7 +39,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
     task.assembly_id?supabase.from("assemblies").select("id,title,starts_at,status").eq("id",task.assembly_id).maybeSingle():Promise.resolve({data:null}),
   ]);
 
-  const late=!!task.due_on&&task.due_on<new Date().toISOString().slice(0,10)&&!["done","cancelled"].includes(task.status);
+  const late=!!task.due_on&&task.due_on<todayIso()&&!["done","cancelled"].includes(task.status);
 
   return <section className="page">
     <header className="page-header">
@@ -55,13 +56,13 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
             <div><dt>Échéance</dt><dd>{task.due_on?new Date(task.due_on+"T12:00:00").toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Non définie"}</dd></div>
             <div><dt>Responsable</dt><dd>{task.assignee_id===user.id?"Vous":profileMap.get(task.assignee_id||"")?.full_name||"Non attribué"}</dd></div>
             <div><dt>Commission</dt><dd>{(commissions||[]).find(c=>c.id===task.commission_id)?.name||"Aucune"}</dd></div>
-            <div><dt>Créée le</dt><dd>{new Date(task.created_at).toLocaleString("fr-FR")}</dd></div>
+            <div><dt>Créée le</dt><dd>{new Date(task.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</dd></div>
           </dl>
           {task.blocker_note&&<div className="task-blocker"><b>Blocage signalé</b><p>{task.blocker_note}</p></div>}
         </article>
 
         {decision&&<article className="panel linked-decision"><span className="eyebrow">Décision d’origine</span><h2>{decision.number} · {decision.title}</h2>{decision.summary&&<p>{decision.summary}</p>}<Link href="/governance/decisions">Voir le registre →</Link></article>}
-        {assembly&&<article className="panel linked-decision"><span className="eyebrow">Assemblée liée</span><h2>{assembly.title}</h2><p>{new Date(assembly.starts_at).toLocaleString("fr-FR")} · {assembly.status}</p><Link href={"/governance/assemblies/"+assembly.id}>Ouvrir l’assemblée →</Link></article>}
+        {assembly&&<article className="panel linked-decision"><span className="eyebrow">Assemblée liée</span><h2>{assembly.title}</h2><p>{new Date(assembly.starts_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})} · {assembly.status}</p><Link href={"/governance/assemblies/"+assembly.id}>Ouvrir l’assemblée →</Link></article>}
 
         <article className="panel">
           <div className="panel-head"><div><span className="eyebrow">Journal</span><h2>Mises à jour</h2></div><span>{updates?.length||0}</span></div>
@@ -71,7 +72,7 @@ export default async function OperationalTaskPage({params}:{params:Promise<{id:s
             <textarea name="body" rows={3} required placeholder="Ajouter une note de suivi…"/>
             <button className="button secondary">Ajouter au journal</button>
           </form>
-          <div className="task-update-list">{(updates||[]).map(update=><div key={update.id}><span className={"badge update-"+update.update_type}>{update.update_type}</span><p>{update.body}</p><small>{update.created_by===user.id?"Vous":profileMap.get(update.created_by||"")?.full_name||"Membre du projet"} · {new Date(update.created_at).toLocaleString("fr-FR")}</small></div>)}{!updates?.length&&<p>Aucune mise à jour.</p>}</div>
+          <div className="task-update-list">{(updates||[]).map(update=><div key={update.id}><span className={"badge update-"+update.update_type}>{update.update_type}</span><p>{update.body}</p><small>{update.created_by===user.id?"Vous":profileMap.get(update.created_by||"")?.full_name||"Membre du projet"} · {new Date(update.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}</small></div>)}{!updates?.length&&<p>Aucune mise à jour.</p>}</div>
         </article>
       </div>
 

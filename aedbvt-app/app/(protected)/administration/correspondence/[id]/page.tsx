@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { closeCorrespondence, dispatchCorrespondence, reviewCorrespondence, startIncomingCorrespondenceReview, submitCorrespondence, updateCorrespondenceDraft, uploadAdministrativeAttachment } from "../../actions";
+import { todayIso } from "@/lib/format";
 
 export default async function CorrespondenceDetailPage({params}:{params:Promise<{id:string}>}){
   const {id}=await params;
@@ -43,7 +44,7 @@ export default async function CorrespondenceDetailPage({params}:{params:Promise<
           <div className="approval-steps">
             <div className={item.secretary_approved_at?"done":""}><b>1. Secrétariat</b><span>{item.secretary_approved_at?"Validé par "+(profileMap.get(item.secretary_approved_by||"")?.full_name||"un responsable"):"En attente"}</span></div>
             <div className={item.presidency_approved_at?"done":""}><b>2. Présidence / Bureau</b><span>{item.presidency_approved_at?"Validé par "+(profileMap.get(item.presidency_approved_by||"")?.full_name||"un responsable"):"En attente"}</span></div>
-            <div className={item.dispatched_at?"done":""}><b>3. Envoi</b><span>{item.dispatched_at?"Envoyé le "+new Date(item.dispatched_at).toLocaleString("fr-FR"):"Non envoyé"}</span></div>
+            <div className={item.dispatched_at?"done":""}><b>3. Envoi</b><span>{item.dispatched_at?"Envoyé le "+new Date(item.dispatched_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"}):"Non envoyé"}</span></div>
           </div>
         </article>
 
@@ -75,7 +76,7 @@ export default async function CorrespondenceDetailPage({params}:{params:Promise<
 
         {item.direction==="outgoing"&&item.status==="review"&&item.secretary_approved_at&&canPresidency&&<article className="panel"><span className="eyebrow">Validation 2</span><h2>Présidence / Bureau</h2><div className="review-actions"><form action={reviewCorrespondence}><input type="hidden" name="correspondence_id" value={item.id}/><input type="hidden" name="stage" value="presidency"/><button className="button primary" name="approve" value="true">Approuver</button></form><form action={reviewCorrespondence}><input type="hidden" name="correspondence_id" value={item.id}/><input type="hidden" name="stage" value="presidency"/><button className="button secondary" name="approve" value="false">Rejeter</button></form></div></article>}
 
-        {item.direction==="outgoing"&&item.status==="approved"&&<form action={dispatchCorrespondence} className="panel form-stack"><input type="hidden" name="correspondence_id" value={item.id}/><div><span className="eyebrow">Envoi</span><h2>Marquer envoyé</h2></div><label>Date d’envoi<input name="sent_on" type="date" defaultValue={new Date().toISOString().slice(0,10)}/></label><button className="button primary">Confirmer l’envoi</button></form>}
+        {item.direction==="outgoing"&&item.status==="approved"&&<form action={dispatchCorrespondence} className="panel form-stack"><input type="hidden" name="correspondence_id" value={item.id}/><div><span className="eyebrow">Envoi</span><h2>Marquer envoyé</h2></div><label>Date d’envoi<input name="sent_on" type="date" defaultValue={todayIso()}/></label><button className="button primary">Confirmer l’envoi</button></form>}
 
         {((item.direction==="incoming"&&["registered","review"].includes(item.status))||(item.direction==="outgoing"&&item.status==="dispatched"))&&<form action={closeCorrespondence} className="panel"><input type="hidden" name="correspondence_id" value={item.id}/><button className="button secondary">Clôturer le dossier</button></form>}
 

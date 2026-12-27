@@ -7,6 +7,7 @@ import { getAccessContext } from "@/lib/server-access";
 import { sendPushToAll } from "@/lib/push";
 import { sendEmailNotice } from "@/lib/email-notifications";
 import { ARTICLE_CATEGORIES, slugifyArticle } from "@/lib/content";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 function parseStatus(formData:FormData){
   const status=String(formData.get("status")||"draft");
@@ -69,11 +70,11 @@ async function withCover<T extends {error:{code?:string}|null}>(cover:string|nul
 
 export async function createEditorialArticle(formData:FormData){
   const {allowed,supabase,user}=await getAccessContext("content_manage");
-  if(!allowed||!user) return;
+  if(!allowed||!user) return failBack(FEEDBACK.denied);
 
   const fields=articleFields(formData);
-  if(!fields.title||!fields.body) return;
-  if(fields.status==="scheduled"&&!fields.scheduledFor) return;
+  if(!fields.title||!fields.body) return failBack(FEEDBACK.missing);
+  if(fields.status==="scheduled"&&!fields.scheduledFor) return failBack(FEEDBACK.missing);
 
   const slug=slugifyArticle(fields.title)+"-"+Date.now().toString(36);
   const cover=coverUrl(formData);
@@ -103,20 +104,20 @@ export async function createEditorialArticle(formData:FormData){
 
 export async function updateEditorialArticle(formData:FormData){
   const {allowed,supabase,user}=await getAccessContext("content_manage");
-  if(!allowed||!user) return;
+  if(!allowed||!user) return failBack(FEEDBACK.denied);
 
   const id=String(formData.get("article_id")||"");
-  if(!id) return;
+  if(!id) return failBack(FEEDBACK.missing);
 
   const {data:before}=await supabase.from("articles")
     .select("id,slug,status")
     .eq("id",id)
     .maybeSingle();
-  if(!before) return;
+  if(!before) return failBack(FEEDBACK.missing);
 
   const fields=articleFields(formData);
-  if(!fields.title||!fields.body) return;
-  if(fields.status==="scheduled"&&!fields.scheduledFor) return;
+  if(!fields.title||!fields.body) return failBack(FEEDBACK.missing);
+  if(fields.status==="scheduled"&&!fields.scheduledFor) return failBack(FEEDBACK.missing);
 
   const cover=coverUrl(formData);
   const {data,error}=await withCover(cover,(extra)=>supabase.from("articles").update({
@@ -144,15 +145,15 @@ export async function updateEditorialArticle(formData:FormData){
 
 export async function archiveEditorialArticle(formData:FormData){
   const {allowed,supabase}=await getAccessContext("content_manage");
-  if(!allowed) return;
+  if(!allowed) return failBack(FEEDBACK.denied);
   const id=String(formData.get("article_id")||"");
-  if(!id) return;
+  if(!id) return failBack(FEEDBACK.missing);
 
-  const {data}=await supabase.from("articles")
+  const {data}=await must(supabase.from("articles")
     .update({status:"archived"})
     .eq("id",id)
     .select("slug")
-    .maybeSingle();
+    .maybeSingle());
 
   revalidatePath("/content");
   revalidatePath("/news");

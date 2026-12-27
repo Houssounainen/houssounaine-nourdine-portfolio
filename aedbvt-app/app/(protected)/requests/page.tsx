@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
 import { processRequest } from "./actions";
 import { createIssuanceFromRequest } from "../administration/actions";
-import { PageIcon } from "@/components/manage/page-icon";
 import { Avatar } from "@/components/avatar";
 
 const labels: Record<string,string>={attestation:"Attestation",information:"Information",correction:"Correction",aide:"Aide",document:"Document",autre:"Autre"};
@@ -47,7 +46,7 @@ export default async function RequestsPage({
   });
 
   return <section className="page">
-    <header className="page-header"><div><PageIcon href="/requests"/><h1>Demandes</h1></div><span className="status-pill">{pending} {Number(pending)>1?"reçues":"reçue"} · {inReview} en traitement</span></header>
+    <header className="page-header"><div><h1>Demandes</h1></div><span className="status-pill">{pending} {Number(pending)>1?"reçues":"reçue"} · {inReview} en traitement</span></header>
 
     <form className="panel request-filter-bar" method="get">
       <label className="request-filter-search"><span className="sr-only">Rechercher</span><input name="q" defaultValue={filters.q||""} placeholder="Nom, numéro membre, objet…"/></label>
@@ -57,7 +56,6 @@ export default async function RequestsPage({
       {(filters.q||status!=="all"||type!=="all")&&<a className="button secondary" href="/requests">Réinitialiser</a>}
       <span className="directory-count">{filtered.length} / {rows.length}</span>
     </form>
-
     <div className="request-admin-grid">
       {filtered.map((request:any)=>{
         const member=Array.isArray(request.members)?request.members[0]:request.members;

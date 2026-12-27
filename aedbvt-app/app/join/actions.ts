@@ -125,7 +125,7 @@ async function submitApplication(
   });
 
   if(authError||!authData.user){
-    await admin.from("membership_applications").delete().eq("reference",result.reference);
+    await admin.from("membership_applications").delete().eq("reference",result.reference); // au mieux : ne bloque pas l’action principale
 
     const code=(authError as {code?:string}|null)?.code||"";
     const message=authError?.message?.toLowerCase()||"";

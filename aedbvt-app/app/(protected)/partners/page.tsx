@@ -8,7 +8,6 @@ import { UiIcon } from "@/components/ui-icon";
 import { FilterList } from "@/components/manage/filter-list";
 import { createPartner } from "./actions";
 import "@/app/manage.css";
-import { PageIcon } from "@/components/manage/page-icon";
 
 const typeLabels:Record<string,string>={donor:"Donateur",sponsor:"Sponsor",institution:"Institution",business:"Entreprise",ngo:"ONG / association",other:"Autre"};
 const statusLabels:Record<string,string>={prospect:"Prospect",contacted:"Contacté",active:"Actif",inactive:"Inactif"};
@@ -128,15 +127,14 @@ export default async function PartnersPage({
 
   return <section className="page manage-page">
     <header className="page-header">
-      <div><PageIcon href="/partners"/><h1>Partenaires</h1><p>{partners?.length||0} {Number(partners?.length||0)>1?"partenaires":"partenaire"}, {openCommitments.length} {Number(openCommitments.length)>1?"engagements en attente d’encaissement":"engagement en attente d’encaissement"}.</p></div>
+      <div><h1>Partenaires</h1><p>{partners?.length||0} {Number(partners?.length||0)>1?"partenaires":"partenaire"}, {openCommitments.length} {Number(openCommitments.length)>1?"engagements en attente d’encaissement":"engagement en attente d’encaissement"}.</p></div>
       <div className="header-actions"><a className="button secondary" href="/api/exports/partners?format=csv"><UiIcon name="download"/>Exporter</a>{partnerSheet()}</div>
     </header>
-
     <div className="mg-stats stat-grid manage-stats">
-      <article><a className="stat-link" href="#partenaires"><span className="icon-tile" style={{"--tile":"var(--pink)"} as React.CSSProperties}><UiIcon name="heart"/></span><small>Partenaires actifs</small><strong>{active}</strong><span>relations en cours</span></a></article>
-      <article><a className="stat-link" href="#prospects"><span className="icon-tile" style={{"--tile":"var(--sky)"} as React.CSSProperties}><UiIcon name="users"/></span><small>Prospects / contacts</small><strong>{prospects}</strong><span>à suivre</span></a></article>
-      <article><a className="stat-link" href="#engagements"><span className="icon-tile" style={{"--tile":"var(--violet)"} as React.CSSProperties}><UiIcon name="receipt"/></span><small>Engagements monétaires</small><strong>{money(pledged)}</strong><span>hors apports en nature</span></a></article>
-      <article><a className="stat-link" href="#engagements"><span className="icon-tile" style={{"--tile":"var(--ok)"} as React.CSSProperties}><UiIcon name="check"/></span><small>Reçu</small><strong>{money(received)}</strong><span>{pledged?Math.round(received/pledged*100):0} % des engagements</span></a></article>
+      <article><a className="stat-link" href="#partenaires"><small>Partenaires actifs</small><strong>{active}</strong><span>relations en cours</span></a></article>
+      <article><a className="stat-link" href="#prospects"><small>Prospects / contacts</small><strong>{prospects}</strong><span>à suivre</span></a></article>
+      <article><a className="stat-link" href="#engagements"><small>Engagements monétaires</small><strong>{money(pledged)}</strong><span>hors apports en nature</span></a></article>
+      <article><a className="stat-link" href="#engagements"><small>Reçu</small><strong>{money(received)}</strong><span>{pledged?Math.round(received/pledged*100):0} % des engagements</span></a></article>
     </div>
 
     <Tabs tabs={[

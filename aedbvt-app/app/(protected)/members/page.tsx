@@ -8,7 +8,7 @@ import { MemberDirectory } from "@/components/member-directory";
 import { Sheet } from "@/components/sheet";
 import { UiIcon, type IconName } from "@/components/ui-icon";
 import { getPeople } from "@/lib/people";
-import { PageIcon } from "@/components/manage/page-icon";
+import { todayIso } from "@/lib/format";
 
 export default async function MembersPage({
   searchParams,
@@ -39,7 +39,7 @@ export default async function MembersPage({
   return (
     <section className="page">
       <header className="page-header">
-        <div><PageIcon href="/members"/><h1>Membres</h1><p>{members?.length || 0} fiches au registre · {(members||[]).filter((m)=>m.status==="active").length} actives</p></div>
+        <div><h1>Membres</h1><p>{members?.length || 0} fiches au registre · {(members||[]).filter((m)=>m.status==="active").length} actives</p></div>
         <div className="header-actions">
           <details className="menu-button">
             <summary className="button secondary"><UiIcon name="download"/>Exporter</summary>
@@ -56,7 +56,7 @@ export default async function MembersPage({
               <div className="form-two"><label>N° membre<input name="member_number" placeholder="Attribué automatiquement si vide" /></label><label>Village<select name="village"><option>Darsalama</option><option>Bandrani-Vouani</option></select></label></div>
               <div className="form-two"><label>Filière<input name="program" /></label><label>Niveau<input name="study_level" /></label></div>
               <div className="form-two"><label>Téléphone<input name="phone" type="tel" /></label><label>Email<input name="email" type="email" placeholder="Nécessaire pour l’accès à l’app" /></label></div>
-              <div className="form-two"><label>Statut<select name="status" defaultValue="active"><option value="active">Actif</option><option value="pending">En attente</option><option value="inactive">Inactif</option></select></label><label>Date d’adhésion<input name="joined_at" type="date" defaultValue={new Date().toISOString().slice(0,10)}/></label></div>
+              <div className="form-two"><label>Statut<select name="status" defaultValue="active"><option value="active">Actif</option><option value="pending">En attente</option><option value="inactive">Inactif</option></select></label><label>Date d’adhésion<input name="joined_at" type="date" defaultValue={todayIso()}/></label></div>
               <label>Accès à l’application<select name="access" defaultValue="link"><option value="link">Créer un lien à copier et envoyer moi-même</option><option value="email">Envoyer l’invitation par email</option><option value="none">Plus tard</option></select></label>
               <button className="button primary" type="submit">Ajouter le membre</button>
             </form>
@@ -72,8 +72,7 @@ export default async function MembersPage({
       {params.saved==="compte"&&<article className="panel"><span className="badge ok">Accès au compte mis à jour</span></article>}
       {params.deleted&&<article className="panel"><span className="badge ok">Membre supprimé</span><p>La fiche de {params.deleted} a été mise dans la corbeille et son compte de connexion désactivé. <a href="/admin/roles#corbeille">Restaurer</a></p></article>}
 
-
-      <div className="stat-grid mg-stats">{stats.map(stat=><article key={stat.label} style={{"--stat-color":stat.tone} as React.CSSProperties}><span className="icon-tile" style={{"--tile":stat.tone} as React.CSSProperties}><UiIcon name={stat.icon}/></span><strong>{stat.value}</strong><small>{stat.label}</small></article>)}</div>
+      <div className="stat-grid mg-stats">{stats.map(stat=><article key={stat.label} style={{"--stat-color":stat.tone} as React.CSSProperties}><strong>{stat.value}</strong><small>{stat.label}</small></article>)}</div>
 
       <MemberDirectory members={list} avatars={avatars} inviteAction={inviteMember} linkAction={createMemberAccessLink}
         statusAction={setMemberStatus} accessAction={isAdmin?setMemberAccess:undefined} deleteAction={isAdmin?deleteMember:undefined} accountStates={accountStates}/>

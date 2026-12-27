@@ -1,7 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/access";
-import { PageIcon } from "@/components/manage/page-icon";
 
 export default async function ExportsPage(){
   const supabase=await createClient();
@@ -14,8 +13,7 @@ export default async function ExportsPage(){
   const admin=can(profile?.role,"admin_manage");
 
   return <section className="page">
-    <header className="page-header"><div><PageIcon href="/exports"/><h1>Exports</h1></div><span className="status-pill">Accès contrôlé</span></header>
-
+    <header className="page-header"><div><h1>Exports</h1></div><span className="status-pill">Accès contrôlé</span></header>
     <div className="export-grid">
       <article className="panel export-card">
         <span className="eyebrow">Registre</span><h2>Membres</h2><p>Numéro, identité, village, études, contact, statut et état d’activation du compte.</p>

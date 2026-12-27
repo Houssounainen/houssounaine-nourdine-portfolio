@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth";
 import { sendPushToAll } from "@/lib/push";
 import { sendEmailNotice } from "@/lib/email-notifications";
+import { failBack, FEEDBACK, must } from "@/lib/action-feedback";
 
 async function staffContext() {
   const supabase = await createClient();
@@ -16,10 +17,10 @@ async function staffContext() {
 
 export async function createAnnouncement(formData: FormData) {
   const { supabase, user, allowed } = await staffContext();
-  if (!user || !allowed) return;
+  if (!user || !allowed) return failBack(FEEDBACK.denied);
   const title = String(formData.get("title") || "").trim();
   const message = String(formData.get("message") || "").trim();
-  if (!title || !message) return;
+  if (!title || !message) return failBack(FEEDBACK.missing);
 
   const level=String(formData.get("level") || "info");
   const {error}=await supabase.from("announcements").insert({
@@ -51,11 +52,11 @@ export async function createAnnouncement(formData: FormData) {
 
 export async function toggleAnnouncementPin(formData: FormData) {
   const { supabase, allowed } = await staffContext();
-  if (!allowed) return;
+  if (!allowed) return failBack(FEEDBACK.denied);
   const id = String(formData.get("id") || "");
   const next = String(formData.get("next") || "false") === "true";
-  if (!id) return;
-  await supabase.from("announcements").update({ pinned: next, updated_at: new Date().toISOString() }).eq("id", id);
+  if (!id) return failBack(FEEDBACK.missing);
+  await must(supabase.from("announcements").update({ pinned: next, updated_at: new Date().toISOString() }).eq("id", id));
   revalidatePath("/announcements");
   revalidatePath("/dashboard");
 }

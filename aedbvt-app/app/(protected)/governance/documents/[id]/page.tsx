@@ -76,7 +76,7 @@ export default async function GovernanceDocumentDetailPage({params}:{params:Prom
 
             {canPublish&&version.status==="approved"&&<form action={publishVersion}><input type="hidden" name="version_id" value={version.id}/><input type="hidden" name="document_id" value={doc.id}/><button className="button primary">Publier cette version</button></form>}
 
-            {staff&&versionApprovals.length>0&&<div className="approval-log"><b>Journal de validation</b>{versionApprovals.map((a:any)=>{const p=Array.isArray(a.profiles)?a.profiles[0]:a.profiles;return <div key={a.id}><span>{p?.full_name||"Validateur"} · {a.role_at_decision}</span><span className={"badge status-"+a.decision}>{a.decision}</span><small>{new Date(a.decided_at).toLocaleString("fr-FR")}{a.note?" · "+a.note:""}</small></div>})}</div>}
+            {staff&&versionApprovals.length>0&&<div className="approval-log"><b>Journal de validation</b>{versionApprovals.map((a:any)=>{const p=Array.isArray(a.profiles)?a.profiles[0]:a.profiles;return <div key={a.id}><span>{p?.full_name||"Validateur"} · {a.role_at_decision}</span><span className={"badge status-"+a.decision}>{a.decision}</span><small>{new Date(a.decided_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"})}{a.note?" · "+a.note:""}</small></div>})}</div>}
           </article>
         })}
       </div>

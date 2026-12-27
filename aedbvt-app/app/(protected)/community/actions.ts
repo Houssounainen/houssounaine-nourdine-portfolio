@@ -5,6 +5,7 @@ import { getAccessContext } from "@/lib/server-access";
 import { can } from "@/lib/access";
 import { safeImageUrls } from "@/lib/format";
 import { sendPushToAll } from "@/lib/push";
+import { failBack, FEEDBACK } from "@/lib/action-feedback";
 
 const CATEGORIES = ["annonce", "fete", "social", "partage", "photo"];
 
@@ -28,30 +29,30 @@ export async function createPost(formData: FormData) {
 
 export async function deletePost(formData: FormData) {
   const context = await getAccessContext();
-  if (!context.allowed) return;
+  if (!context.allowed) return failBack(FEEDBACK.denied);
   await context.supabase.from("community_posts").update({ deleted_at: new Date().toISOString() }).eq("id", String(formData.get("id")));
   revalidatePath("/community");
 }
 
 export async function togglePin(formData: FormData) {
   const context = await getAccessContext("staff");
-  if (!context.allowed) return;
+  if (!context.allowed) return failBack(FEEDBACK.denied);
   await context.supabase.from("community_posts").update({ pinned: formData.get("pinned") === "true" }).eq("id", String(formData.get("id")));
   revalidatePath("/community");
 }
 
 export async function addComment(formData: FormData) {
   const context = await getAccessContext();
-  if (!context.allowed) return;
+  if (!context.allowed) return failBack(FEEDBACK.denied);
   const body = String(formData.get("body") || "").trim().slice(0, 1000);
-  if (!body) return;
+  if (!body) return failBack(FEEDBACK.missing);
   await context.supabase.from("community_post_comments").insert({ post_id: String(formData.get("post_id")), body });
   revalidatePath("/community");
 }
 
 export async function deleteComment(formData: FormData) {
   const context = await getAccessContext();
-  if (!context.allowed) return;
+  if (!context.allowed) return failBack(FEEDBACK.denied);
   await context.supabase.from("community_post_comments").update({ deleted_at: new Date().toISOString() }).eq("id", String(formData.get("id")));
   revalidatePath("/community");
 }
