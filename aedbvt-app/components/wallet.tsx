@@ -103,7 +103,7 @@ export function MonthFlows({ months }: { months: MonthFlow[] }) {
         aria-label={`${month.label} : entrées ${ar(month.income)}, sorties ${ar(month.expense)}`}>
         <span className="up"><i style={{ height: `${month.income / top * 100}%` }}/></span>
         <span className="down"><i style={{ height: `${month.expense / top * 100}%` }}/></span>
-        <small>{month.label.slice(0, 3)}</small>
+        <small>{month.label.slice(0, /^jui/.test(month.label) ? 4 : 3)}</small>
       </button>)}
     </div>
   </div>;

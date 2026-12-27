@@ -39,7 +39,7 @@ export function MessageInbox({ inbox, activeId }: { inbox: Inbox; activeId?: str
       {!needle && !unreadOnly && <Link href="/chat" className={`msg-row${activeId === "general" ? " is-active" : ""}`} aria-current={activeId === "general" ? "page" : undefined}>
         <span className="msg-room-icon" aria-hidden="true"><UiIcon name="users"/></span>
         <span className="msg-row-text"><b>Salon général</b><span>{inbox.room?.preview || "Tous les membres de l’association"}</span></span>
-        <span className="msg-row-meta">{inbox.room && <time dateTime={inbox.room.date}>{inbox.room.when}</time>}<UiIcon name="pin"/></span>
+        <span className="msg-row-meta">{inbox.room && <time dateTime={inbox.room.date}>{inbox.room.when}</time>}</span>
       </Link>}
       {rows.map(row => <Link key={row.id} href={`/messages/${row.id}`} className={`msg-row${row.unread ? " is-unread" : ""}${activeId === row.id ? " is-active" : ""}`} aria-current={activeId === row.id ? "page" : undefined}>
         <Avatar name={row.name} url={row.avatar} size={54}/>

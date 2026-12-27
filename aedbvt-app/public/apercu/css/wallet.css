@@ -81,7 +81,7 @@
 .flows-plot small { font-size: 12.5px; text-transform: capitalize; }
 
 /* Carte de cotisation */
-.pay-card { display: grid; align-content: start; width: min(430px, 100%); aspect-ratio: 1.62; padding: 24px 26px; border-radius: 24px; background: var(--wallet); color: var(--wallet-ink); }
+.pay-card { display: flex; flex-direction: column; width: min(430px, 100%); aspect-ratio: 1.62; padding: 24px 26px; border-radius: 24px; background: var(--wallet); color: var(--wallet-ink); }
 .pay-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: auto; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 .pay-card-top svg { width: 26px; height: 26px; color: var(--brand-gold); }
 .pay-card small { color: var(--wallet-dim); font-size: 13.5px; }

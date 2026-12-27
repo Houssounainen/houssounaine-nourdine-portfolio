@@ -113,6 +113,8 @@
 
 /* Vocal : lecture */
 .voice-msg { display: inline-grid; grid-template-columns: 44px minmax(120px, 190px) 40px; align-items: center; gap: 10px; vertical-align: middle; }
+.msg-bubble.is-voice { display: flex; flex-direction: column; padding-bottom: 7px; }
+.msg-bubble.is-voice .msg-meta { float: none; align-self: flex-end; margin: -7px 0 0; }
 .voice-play { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--msg-mine); color: #fff; cursor: pointer; }
 .voice-play svg { width: 21px; height: 21px; }
 .is-mine .voice-play, .is-own .voice-play { background: #fff; color: var(--msg-mine); }
@@ -143,7 +145,12 @@
   .soc-chat .soc-chat-layout { grid-template-columns: minmax(0, 1fr); }
   .msg-inbox { border-right: 0; }
   .msg-list { overflow: visible; }
-  .msg-inbox > header { padding: 6px 12px 10px 18px; }
+  /* Le titre est déjà dans la barre du haut : le bouton « nouveau » rejoint la recherche. */
+  .msg-inbox { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; padding-top: 8px; }
+  .msg-inbox > header { grid-area: 1 / 2; padding: 0 16px 8px 0; }
+  .msg-inbox h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .msg-search { grid-area: 1 / 1; margin-right: 10px; }
+  .msg-list { grid-column: 1 / -1; min-width: 0; }
   .msg-app.is-list .msg-blank, .msg-app.is-open .msg-inbox, .soc-chat .msg-inbox { display: none; }
   .msg-back { display: grid; }
   /* Conversation en plein écran : ni barre du haut, ni menu du bas. */

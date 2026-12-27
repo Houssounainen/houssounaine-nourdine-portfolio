@@ -261,6 +261,7 @@ p { text-wrap: pretty; }
   .workspace-breadcrumb > span:last-child { font-weight: 700; }
   .notification-button i { box-shadow: 0 0 0 2px var(--bg); }
   .workspace-main .app-main { padding: 0 !important; }
+  .page-header { align-items: flex-start; }
   .page-header .header-actions { justify-content: flex-start; }
   .workspace-main .page, .page { width: calc(100% - 32px); padding-top: 12px; }
   .workspace-main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
